@@ -1,0 +1,344 @@
+"""The graph's nodes: validate, resolve, classify, write, verify, review, assemble.
+
+Control flow lives in the graph, not in a model. The only decision a node makes about where
+the run goes next is ``verify``'s, which records who should try again; the router reads that
+and sends the run back to those agents alone, never the whole graph.
+"""
+
+import datetime as dt
+import hashlib
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+from sds_agent.agents.base import DEFAULT_AGENTS, SectionAgent
+from sds_agent.data.snapshot import SNAPSHOT_PATH, load_snapshot
+from sds_agent.graph.events import node_started, retrying, validation_failed
+from sds_agent.graph.state import SDSState
+from sds_agent.models import (
+    SECTION_MODELS,
+    ComplianceReport,
+    MixtureInput,
+    RunManifest,
+    SafetyDataSheet,
+    SectionStatus,
+    SubstanceRecord,
+    VerificationIssue,
+)
+from sds_agent.rule_engine import build_mixture_classification, classify_hazards
+
+MAX_RETRIES = 2
+"""How many times one agent may be sent back. After this its sections need review."""
+
+STUB_MODEL = "stub"
+"""What the manifest records for an agent that is not an LLM yet."""
+
+SubstanceProvider = Callable[[MixtureInput], dict[str, SubstanceRecord]]
+"""Resolves a mixture's components to substance records."""
+
+Verifier = Callable[[SDSState], list[VerificationIssue]]
+"""Checks a draft and reports what is wrong with it. Reports only; never edits."""
+
+
+# ------------------------------------------------------------------------------------------
+# Providers and verifier defaults
+# ------------------------------------------------------------------------------------------
+
+
+def snapshot_provider(path: Path | str = SNAPSHOT_PATH) -> SubstanceProvider:
+    """Resolve components from the committed snapshot, so a run needs no network."""
+
+    def provide(mixture: MixtureInput) -> dict[str, SubstanceRecord]:
+        snapshot = load_snapshot(path)
+        resolved: dict[str, SubstanceRecord] = {}
+        for component in mixture.components:
+            key = component.iupac_name.strip().casefold()
+            record = snapshot.get(key)
+            if record is not None:
+                resolved[key] = record
+        return resolved
+
+    return provide
+
+
+def live_provider(curated_path: Path | str | None = None) -> SubstanceProvider:
+    """Resolve components through the live data service.
+
+    Off the default path on purpose: it reaches PubChem, so only a caller that wants network
+    access should ask for it.
+    """
+
+    def provide(mixture: MixtureInput) -> dict[str, SubstanceRecord]:
+        from sds_agent.data.http import CachedHttpClient
+        from sds_agent.data.service import CURATED_PATH, get_substance
+
+        resolved: dict[str, SubstanceRecord] = {}
+        with CachedHttpClient() as client:
+            for component in mixture.components:
+                record = get_substance(
+                    component.iupac_name,
+                    client,
+                    curated_path=curated_path if curated_path is not None else CURATED_PATH,
+                )
+                resolved[component.iupac_name.strip().casefold()] = record
+        return resolved
+
+    return provide
+
+
+def no_issues(state: SDSState) -> list[VerificationIssue]:
+    """The default verifier: report nothing.
+
+    The real L0 to L3 checks arrive with the verification issue. Until then the graph's retry
+    path is exercised by tests that inject a verifier, not by a half-written one here.
+    """
+    return []
+
+
+def snapshot_id(path: Path | str = SNAPSHOT_PATH) -> str:
+    """An identifier for the substance data a run used.
+
+    The snapshot records the date it was built; that plus a digest of the file pins exactly
+    which data produced a document.
+    """
+    file_path = Path(path)
+    if not file_path.exists():
+        return "unavailable"
+    digest = hashlib.sha256(file_path.read_bytes()).hexdigest()[:16]
+    return f"{file_path.name}@{digest}"
+
+
+def input_sha256(mixture: MixtureInput) -> str:
+    """A digest of the input, stable across runs and independent of field order."""
+    canonical = mixture.model_dump_json()
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------
+# Nodes
+# ------------------------------------------------------------------------------------------
+
+
+def validate_input(state: SDSState) -> dict[str, Any]:
+    """Check the input can be classified at all.
+
+    ``MixtureInput`` already enforces its own shape, so what is left is whether the mixture
+    carries enough to run a rule against: every mixture rule works on concentrations, and with
+    none given there is nothing to sum.
+    """
+    node_started("validate_input", "checking the mixture input")
+    issues: list[VerificationIssue] = []
+    if not any(component.concentration_pct is not None for component in state.input.components):
+        message = (
+            "no component has a concentration, so no mixture rule can be evaluated; "
+            "the result will be a document with no classification"
+        )
+        issues.append(
+            VerificationIssue(
+                layer="L0",
+                section=None,
+                field="components",
+                rule_id="L0.input.no_concentrations",
+                message=message,
+                severity="error",
+            )
+        )
+        validation_failed("validate_input", message, components=len(state.input.components))
+    return {"input_issues": issues}
+
+
+def make_resolve_substances(provider: SubstanceProvider) -> Callable[[SDSState], dict[str, Any]]:
+    """The resolve node, bound to one substance provider."""
+
+    def resolve_substances(state: SDSState) -> dict[str, Any]:
+        """Resolve every component to a substance record."""
+        node_started("resolve_substances", "resolving components")
+        return {"substances": provider(state.input)}
+
+    return resolve_substances
+
+
+def classify(state: SDSState) -> dict[str, Any]:
+    """Run the rule engine and build the label. The only place a hazard is assigned."""
+    node_started("classify", "classifying the mixture")
+    result = classify_hazards(state.input.components, state.substances)
+    classification, notes = build_mixture_classification(result)
+    return {"classification": classification, "label_notes": notes}
+
+
+def make_agent_node(agent: SectionAgent) -> Callable[[SDSState], dict[str, Any]]:
+    """A node that runs one section agent over its own sections only."""
+
+    def run_agent(state: SDSState) -> dict[str, Any]:
+        """Write this agent's sections, with any feedback from its last attempt."""
+        feedback = state.feedback.get(agent.name) or None
+        attempt = state.retry_counts.get(agent.name, 0)
+        node_started(
+            agent.name,
+            f"writing sections {', '.join(str(s) for s in agent.owned_sections)}",
+            attempt=attempt,
+            sections=list(agent.owned_sections),
+        )
+        written = agent.run(state, feedback)
+        unexpected = sorted(set(written) - set(agent.owned_sections))
+        if unexpected:
+            raise ValueError(f"agent {agent.name!r} wrote sections it does not own: {unexpected}")
+        return {"sections": dict(written)}
+
+    return run_agent
+
+
+def make_verify(
+    verifier: Verifier, agents: Sequence[SectionAgent]
+) -> Callable[[SDSState], dict[str, Any]]:
+    """The verify node, bound to one verifier and the agents that own the sections."""
+    owner_of = {section: agent.name for agent in agents for section in agent.owned_sections}
+
+    def verify(state: SDSState) -> dict[str, Any]:
+        """Check the draft, then decide which agents should try again.
+
+        An agent is sent back only for a section it owns, and only while it has retries left.
+        Issues are recomputed in full, so a problem fixed on a retry stops being reported.
+        """
+        node_started("verify", "checking the draft")
+        issues = list(verifier(state))
+
+        blocked: dict[str, list[VerificationIssue]] = {}
+        for issue in issues:
+            if issue.severity != "error" or issue.section is None:
+                continue
+            owner = owner_of.get(issue.section)
+            if owner is None:
+                continue
+            blocked.setdefault(owner, []).append(issue)
+
+        retries = dict(state.retry_counts)
+        feedback: dict[str, list[VerificationIssue]] = {}
+        pending: list[str] = []
+        for agent_name, agent_issues in blocked.items():
+            if retries.get(agent_name, 0) >= MAX_RETRIES:
+                continue
+            retries[agent_name] = retries.get(agent_name, 0) + 1
+            feedback[agent_name] = agent_issues
+            pending.append(agent_name)
+            retrying(
+                agent_name,
+                retries[agent_name],
+                f"{len(agent_issues)} issue(s) to fix in "
+                f"section(s) {sorted({i.section for i in agent_issues if i.section})}",
+                rule_ids=[issue.rule_id for issue in agent_issues],
+            )
+
+        return {
+            "issues": issues,
+            "retry_counts": retries,
+            "feedback": feedback,
+            "pending_retries": sorted(pending),
+        }
+
+    return verify
+
+
+def route_after_verify(state: SDSState) -> list[str]:
+    """Send the run back to the agents that must try again, or on to the auditor.
+
+    Returning several names fans the retry out: each agent reruns on its own sections, and
+    nothing else in the graph repeats.
+    """
+    return list(state.pending_retries) if state.pending_retries else ["auditor"]
+
+
+def auditor(state: SDSState) -> dict[str, Any]:
+    """L4: an independent read of the whole draft. Reports; never edits.
+
+    A stub in this issue — the real auditor is an LLM and arrives with the agents.
+    """
+    node_started("auditor", "reviewing the draft")
+    return {}
+
+
+def make_supervisor_final(
+    agents: Sequence[SectionAgent],
+) -> Callable[[SDSState], dict[str, Any]]:
+    """The supervisor node, bound to the agents so it can attribute exhausted retries."""
+
+    def supervisor_final(state: SDSState) -> dict[str, Any]:
+        """L5: decide whether the document passes, and flag what needs a human.
+
+        A section needs review when the agent that owns it ran out of retries with errors
+        still outstanding. Everything else is marked ok, including a section the verifier never
+        looked at — the stubs state their own absences, so an empty section is not a failure.
+        """
+        node_started("supervisor_final", "final compliance review")
+        errors = state.error_issues
+        exhausted = {
+            agent.name for agent in agents if state.retry_counts.get(agent.name, 0) >= MAX_RETRIES
+        }
+        failing_sections = {issue.section for issue in errors if issue.section is not None}
+
+        status: dict[int, SectionStatus] = {}
+        for agent in agents:
+            needs_review = agent.name in exhausted and bool(
+                failing_sections & set(agent.owned_sections)
+            )
+            for section in agent.owned_sections:
+                if needs_review and section in failing_sections:
+                    status[section] = "needs_review"
+                else:
+                    status[section] = "ok"
+
+        summary = (
+            "no blocking issues"
+            if not errors
+            else f"{len(errors)} blocking issue(s) across {len(failing_sections) or 1} section(s)"
+        )
+        return {
+            "section_status": status,
+            "compliance": ComplianceReport(
+                passed=not errors,
+                issues=[*state.input_issues, *state.issues],
+                summary=summary,
+            ),
+        }
+
+    return supervisor_final
+
+
+def make_assemble(
+    agents: Sequence[SectionAgent], snapshot_path: Path | str = SNAPSHOT_PATH
+) -> Callable[[SDSState], dict[str, Any]]:
+    """The assemble node, bound to the agents it records in the manifest."""
+
+    def assemble(state: SDSState) -> dict[str, Any]:
+        """Build the finished document, failing loudly if a section is missing."""
+        node_started("assemble", "assembling the safety data sheet")
+        missing = sorted(set(SECTION_MODELS) - set(state.sections))
+        if missing:
+            raise ValueError(f"cannot assemble: sections {missing} were never written")
+        if state.classification is None:
+            raise ValueError("cannot assemble: the mixture was never classified")
+
+        manifest = RunManifest(
+            input_sha256=input_sha256(state.input),
+            substance_snapshot_id=snapshot_id(snapshot_path),
+            rule_pack=state.classification.rule_pack,
+            models={agent.name: STUB_MODEL for agent in agents},
+            prompt_versions={},
+            created_at=dt.datetime.now(dt.UTC),
+        )
+        compliance = state.compliance or ComplianceReport(
+            passed=not state.error_issues, issues=[], summary="not reviewed"
+        )
+        sds = SafetyDataSheet(
+            **{f"section_{number}": state.sections[number] for number in SECTION_MODELS},
+            section_status=dict(state.section_status),
+            compliance=compliance,
+            manifest=manifest,
+        )
+        return {"manifest": manifest, "sds": sds}
+
+    return assemble
+
+
+DEFAULT_AGENT_SEQUENCE = DEFAULT_AGENTS
+"""Re-exported so a caller can build a graph without importing the agents package."""
