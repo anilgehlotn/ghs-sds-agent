@@ -38,6 +38,7 @@ dev = [
     "types-pyyaml>=6.0.12.20261122",
     "hypothesis>=6.170.27",
     "pytest-cov>=7.1.0",
+    "openpyxl>=3.1.5",
 ]
 
 [tool.ruff]

@@ -1,0 +1,14 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 962,
+        "MolecularFormula": "H2O",
+        "SMILES": "O",
+        "ConnectivitySMILES": "O",
+        "InChIKey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+        "Title": "Water"
+      }
+    ]
+  }
+}

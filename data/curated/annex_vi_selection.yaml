@@ -1,0 +1,29 @@
+selections:
+  7647-01-0:
+    alternatives:
+    - ates: []
+      atp: CLP00
+      classifications:
+      - Acute Tox. 3; H331 (minimum classification *)
+      - Skin Corr. 1A; H314
+      index_number: 017-002-00-2
+      m_factors: {}
+      name: hydrogen chloride
+      scls: []
+    - ates: []
+      atp: CLP00
+      classifications:
+      - STOT SE 3; H335
+      - Skin Corr. 1B; H314
+      index_number: 017-002-01-X
+      m_factors: {}
+      name: hydrochloric acid ... %
+      scls:
+      - 'Skin Corr. 1B; H314: C ≥ 25.0%'
+      - 'Skin Irrit. 2; H315: 10.0% ≤ C < 25.0%'
+      - 'Eye Irrit. 2; H319: 10.0% ≤ C < 25.0%'
+      - 'STOT SE 3; H335: C ≥ 10.0%'
+    index_number: 017-002-01-X
+    reason: 'Aqueous hydrochloric acid entry chosen: all evaluation mixtures are aqueous solutions and
+      supplier SDSs for hydrochloric acid use this entry. Not valid for hydrogen chloride gas.'
+    substance: chlorane (hydrogen chloride)

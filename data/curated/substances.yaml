@@ -1,0 +1,512 @@
+metadata:
+  local_file: data/cache/annex_vi_table3.xlsx
+  name: EU CLP Annex VI, Table 3 (harmonised classification and labelling)
+  not_harmonised:
+    7732-18-5: oxidane (water)
+  not_harmonised_note: These evaluation substances have no Annex VI entry, so they carry no harmonised
+    classification. Their classifications come from PubChem instead.
+  retrieved_date: '2026-12-02'
+  url: https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp
+  version: ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)
+substances:
+  100-41-4:
+    ates: []
+    atp: ATP06
+    classifications:
+    - abbreviation: Flam. Liq.
+      category: '2'
+      h_code: H225
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H332
+      notes: '*'
+    - abbreviation: Asp. Tox.
+      category: '1'
+      h_code: H304
+      notes: ''
+    - abbreviation: STOT RE
+      category: '2'
+      h_code: H373
+      notes: ''
+    ec_number: 202-849-4
+    index_number: 601-023-00-4
+    m_factors: {}
+    name: ethylbenzene
+    notes: ''
+    parse_notes: []
+    raw_limits_text: ''
+    scls: []
+    source: &id001
+      local_file: data/cache/annex_vi_table3.xlsx
+      name: EU CLP Annex VI, Table 3 (harmonised classification and labelling)
+      retrieved_date: '2026-12-02'
+      url: https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp
+      version: ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)
+  106-42-3:
+    ates: &id002 []
+    atp: CLP00
+    classifications: &id003
+    - abbreviation: Flam. Liq.
+      category: '3'
+      h_code: H226
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H332
+      notes: '*'
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H312
+      notes: '*'
+    - abbreviation: Skin Irrit.
+      category: '2'
+      h_code: H315
+      notes: ''
+    ec_number: '202-422-2 [1]
+
+      203-396-5 [2]
+
+      203-576-3 [3]
+
+      215-535-7 [4]'
+    index_number: 601-022-00-9
+    m_factors: &id004 {}
+    name: 'o-xylene [1]
+
+      p-xylene [2]
+
+      m-xylene [3]
+
+      xylene [4]'
+    notes: C
+    parse_notes: &id005 []
+    raw_limits_text: '*'
+    scls: &id006 []
+    source: *id001
+  108-38-3:
+    ates: *id002
+    atp: CLP00
+    classifications: *id003
+    ec_number: '202-422-2 [1]
+
+      203-396-5 [2]
+
+      203-576-3 [3]
+
+      215-535-7 [4]'
+    index_number: 601-022-00-9
+    m_factors: *id004
+    name: 'o-xylene [1]
+
+      p-xylene [2]
+
+      m-xylene [3]
+
+      xylene [4]'
+    notes: C
+    parse_notes: *id005
+    raw_limits_text: '*'
+    scls: *id006
+    source: *id001
+  1310-73-2:
+    ates: []
+    atp: CLP00
+    classifications:
+    - abbreviation: Skin Corr.
+      category: 1A
+      h_code: H314
+      notes: ''
+    ec_number: 215-185-5
+    index_number: 011-002-00-6
+    m_factors: {}
+    name: sodium hydroxide; caustic soda
+    notes: ''
+    parse_notes: []
+    raw_limits_text: 'Skin Corr. 1A; H314: C ≥ 5.0%
+
+      Skin Corr. 1B; H314: 2.0% ≤ C < 5.0%
+
+      Skin Irrit. 2; H315: 0.5% ≤ C < 2.0%
+
+      Eye Irrit. 2; H319: 0.5% ≤ C < 2.0%'
+    scls:
+    - abbreviation: Skin Corr.
+      category: 1A
+      h_code: H314
+      lower_pct: 5.0
+      raw_text: 'Skin Corr. 1A; H314: C ≥ 5.0%'
+      upper_pct: null
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      lower_pct: 2.0
+      raw_text: 'Skin Corr. 1B; H314: 2.0% ≤ C < 5.0%'
+      upper_pct: 5.0
+    - abbreviation: Skin Irrit.
+      category: '2'
+      h_code: H315
+      lower_pct: 0.5
+      raw_text: 'Skin Irrit. 2; H315: 0.5% ≤ C < 2.0%'
+      upper_pct: 2.0
+    - abbreviation: Eye Irrit.
+      category: '2'
+      h_code: H319
+      lower_pct: 0.5
+      raw_text: 'Eye Irrit. 2; H319: 0.5% ≤ C < 2.0%'
+      upper_pct: 2.0
+    source: *id001
+  50-00-0:
+    ates:
+    - route: inhalation_gas
+      unit: ppmV
+      value: 100.0
+    - route: oral
+      unit: mg/kg
+      value: 500.0
+    atp: ATP22
+    classifications:
+    - abbreviation: Carc.
+      category: 1B
+      h_code: H350
+      notes: ''
+    - abbreviation: Muta.
+      category: '2'
+      h_code: H341
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '2'
+      h_code: H330
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H302
+      notes: ''
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      notes: ''
+    - abbreviation: Skin Sens.
+      category: 1A
+      h_code: H317
+      notes: ''
+    ec_number: 200-001-8
+    index_number: 605-001-00-5
+    m_factors: {}
+    name: formaldehyde … %
+    notes: 'B
+
+      D
+
+      F'
+    parse_notes: []
+    raw_limits_text: 'inhalation: ATE = 100.0 ppmV gases
+
+      oral: ATE = 500.0 mg/kg bw
+
+      STOT SE 3; H335: C ≥ 5.0%
+
+      Skin Corr. 1B; H314: C ≥ 25.0%
+
+      Skin Irrit. 2; H315: 5.0% ≤ C < 25.0%
+
+      Eye Irrit. 2; H319: 5.0% ≤ C < 25.0%'
+    scls:
+    - abbreviation: STOT SE
+      category: '3'
+      h_code: H335
+      lower_pct: 5.0
+      raw_text: 'STOT SE 3; H335: C ≥ 5.0%'
+      upper_pct: null
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      lower_pct: 25.0
+      raw_text: 'Skin Corr. 1B; H314: C ≥ 25.0%'
+      upper_pct: null
+    - abbreviation: Skin Irrit.
+      category: '2'
+      h_code: H315
+      lower_pct: 5.0
+      raw_text: 'Skin Irrit. 2; H315: 5.0% ≤ C < 25.0%'
+      upper_pct: 25.0
+    - abbreviation: Eye Irrit.
+      category: '2'
+      h_code: H319
+      lower_pct: 5.0
+      raw_text: 'Eye Irrit. 2; H319: 5.0% ≤ C < 25.0%'
+      upper_pct: 25.0
+    source: *id001
+  64-17-5:
+    ates: []
+    atp: CLP00
+    classifications:
+    - abbreviation: Flam. Liq.
+      category: '2'
+      h_code: H225
+      notes: ''
+    ec_number: 200-578-6
+    index_number: 603-002-00-5
+    m_factors: {}
+    name: ethanol; ethyl alcohol
+    notes: ''
+    parse_notes: []
+    raw_limits_text: ''
+    scls: []
+    source: *id001
+  67-56-1:
+    ates: []
+    atp: CLP00
+    classifications:
+    - abbreviation: Flam. Liq.
+      category: '2'
+      h_code: H225
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '3'
+      h_code: H331
+      notes: '*'
+    - abbreviation: Acute Tox.
+      category: '3'
+      h_code: H311
+      notes: '*'
+    - abbreviation: Acute Tox.
+      category: '3'
+      h_code: H301
+      notes: '*'
+    - abbreviation: STOT SE
+      category: '1'
+      h_code: H370
+      notes: ''
+    ec_number: 200-659-6
+    index_number: 603-001-00-X
+    m_factors: {}
+    name: methanol
+    notes: ''
+    parse_notes: []
+    raw_limits_text: '*
+
+      STOT SE 1; H370: C ≥ 10.0%
+
+      STOT SE 2; H371: 3.0% ≤ C < 10.0%'
+    scls:
+    - abbreviation: STOT SE
+      category: '1'
+      h_code: H370
+      lower_pct: 10.0
+      raw_text: 'STOT SE 1; H370: C ≥ 10.0%'
+      upper_pct: null
+    - abbreviation: STOT SE
+      category: '2'
+      h_code: H371
+      lower_pct: 3.0
+      raw_text: 'STOT SE 2; H371: 3.0% ≤ C < 10.0%'
+      upper_pct: 10.0
+    source: *id001
+  7647-01-0:
+    ates: []
+    atp: CLP00
+    classifications:
+    - abbreviation: STOT SE
+      category: '3'
+      h_code: H335
+      notes: ''
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      notes: ''
+    ec_number: 231-595-7
+    index_number: 017-002-01-X
+    m_factors: {}
+    name: hydrochloric acid ... %
+    notes: B
+    parse_notes: []
+    raw_limits_text: 'Skin Corr. 1B; H314: C ≥ 25.0%
+
+      Skin Irrit. 2; H315: 10.0% ≤ C < 25.0%
+
+      Eye Irrit. 2; H319: 10.0% ≤ C < 25.0%
+
+      STOT SE 3; H335: C ≥ 10.0%'
+    scls:
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      lower_pct: 25.0
+      raw_text: 'Skin Corr. 1B; H314: C ≥ 25.0%'
+      upper_pct: null
+    - abbreviation: Skin Irrit.
+      category: '2'
+      h_code: H315
+      lower_pct: 10.0
+      raw_text: 'Skin Irrit. 2; H315: 10.0% ≤ C < 25.0%'
+      upper_pct: 25.0
+    - abbreviation: Eye Irrit.
+      category: '2'
+      h_code: H319
+      lower_pct: 10.0
+      raw_text: 'Eye Irrit. 2; H319: 10.0% ≤ C < 25.0%'
+      upper_pct: 25.0
+    - abbreviation: STOT SE
+      category: '3'
+      h_code: H335
+      lower_pct: 10.0
+      raw_text: 'STOT SE 3; H335: C ≥ 10.0%'
+      upper_pct: null
+    source: *id001
+  7681-52-9:
+    ates: []
+    atp: ATP13
+    classifications:
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      notes: ''
+    - abbreviation: Eye Dam.
+      category: '1'
+      h_code: H318
+      notes: ''
+    - abbreviation: Aquatic Acute
+      category: '1'
+      h_code: H400
+      notes: ''
+    - abbreviation: Aquatic Chronic
+      category: '1'
+      h_code: H410
+      notes: ''
+    ec_number: 231-668-3
+    index_number: 017-011-00-1
+    m_factors:
+      acute: 10
+      chronic: 1
+    name: sodium hypochlorite, solution … % Cl active
+    notes: B
+    parse_notes:
+    - M = 10 paired with Aquatic Acute by position
+    - M = 1 paired with Aquatic Chronic by position
+    - 'limit not applicable to this engine: EUH031: C ≥ 5.0%'
+    raw_limits_text: 'M = 10
+
+      M = 1
+
+      EUH031: C ≥ 5.0%'
+    scls: []
+    source: *id001
+  7722-84-1:
+    ates: []
+    atp: CLP00
+    classifications:
+    - abbreviation: Ox. Liq.
+      category: '1'
+      h_code: H271
+      notes: ''
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H332
+      notes: '*'
+    - abbreviation: Acute Tox.
+      category: '4'
+      h_code: H302
+      notes: '*'
+    - abbreviation: Skin Corr.
+      category: 1A
+      h_code: H314
+      notes: ''
+    ec_number: 231-765-0
+    index_number: 008-003-00-9
+    m_factors: {}
+    name: hydrogen peroxide solution … %
+    notes: B
+    parse_notes: []
+    raw_limits_text: 'Ox. Liq. 1; H271: C ≥ 70.0% ****
+
+      Ox. Liq. 2; H272: 50.0% ≤ C < 70.0% ****
+
+      *
+
+      Skin Corr. 1A; H314: C ≥ 70.0%
+
+      Skin Corr. 1B; H314: 50.0% ≤ C < 70.0%
+
+      Skin Irrit. 2; H315: 35.0% ≤ C < 50.0%
+
+      Eye Dam. 1; H318: 8.0% ≤ C < 50.0%
+
+      Eye Irrit. 2; H319: 5.0% ≤ C < 8.0%
+
+      STOT SE 3; H335: C ≥ 35.0%'
+    scls:
+    - abbreviation: Ox. Liq.
+      category: '1'
+      h_code: H271
+      lower_pct: 70.0
+      raw_text: 'Ox. Liq. 1; H271: C ≥ 70.0% ****'
+      upper_pct: null
+    - abbreviation: Ox. Liq.
+      category: '2'
+      h_code: H272
+      lower_pct: 50.0
+      raw_text: 'Ox. Liq. 2; H272: 50.0% ≤ C < 70.0% ****'
+      upper_pct: 70.0
+    - abbreviation: Skin Corr.
+      category: 1A
+      h_code: H314
+      lower_pct: 70.0
+      raw_text: 'Skin Corr. 1A; H314: C ≥ 70.0%'
+      upper_pct: null
+    - abbreviation: Skin Corr.
+      category: 1B
+      h_code: H314
+      lower_pct: 50.0
+      raw_text: 'Skin Corr. 1B; H314: 50.0% ≤ C < 70.0%'
+      upper_pct: 70.0
+    - abbreviation: Skin Irrit.
+      category: '2'
+      h_code: H315
+      lower_pct: 35.0
+      raw_text: 'Skin Irrit. 2; H315: 35.0% ≤ C < 50.0%'
+      upper_pct: 50.0
+    - abbreviation: Eye Dam.
+      category: '1'
+      h_code: H318
+      lower_pct: 8.0
+      raw_text: 'Eye Dam. 1; H318: 8.0% ≤ C < 50.0%'
+      upper_pct: 50.0
+    - abbreviation: Eye Irrit.
+      category: '2'
+      h_code: H319
+      lower_pct: 5.0
+      raw_text: 'Eye Irrit. 2; H319: 5.0% ≤ C < 8.0%'
+      upper_pct: 8.0
+    - abbreviation: STOT SE
+      category: '3'
+      h_code: H335
+      lower_pct: 35.0
+      raw_text: 'STOT SE 3; H335: C ≥ 35.0%'
+      upper_pct: null
+    source: *id001
+  95-47-6:
+    ates: *id002
+    atp: CLP00
+    classifications: *id003
+    ec_number: '202-422-2 [1]
+
+      203-396-5 [2]
+
+      203-576-3 [3]
+
+      215-535-7 [4]'
+    index_number: 601-022-00-9
+    m_factors: *id004
+    name: 'o-xylene [1]
+
+      p-xylene [2]
+
+      m-xylene [3]
+
+      xylene [4]'
+    notes: C
+    parse_notes: *id005
+    raw_limits_text: '*'
+    scls: *id006
+    source: *id001

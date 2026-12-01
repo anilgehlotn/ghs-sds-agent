@@ -1,0 +1,14 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 702,
+        "MolecularFormula": "C2H6O",
+        "SMILES": "CCO",
+        "ConnectivitySMILES": "CCO",
+        "InChIKey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+        "Title": "Ethanol"
+      }
+    ]
+  }
+}

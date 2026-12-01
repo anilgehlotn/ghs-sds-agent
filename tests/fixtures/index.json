@@ -1,0 +1,11 @@
+{
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/synonyms/JSON": "pubchem_synonyms_313.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/702/synonyms/JSON": "pubchem_synonyms_702.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962/synonyms/JSON": "pubchem_synonyms_962.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey/VEXZGXHMUGYJMC-UHFFFAOYSA-N/property/MolecularFormula,ConnectivitySMILES,SMILES,InChIKey,Title/JSON": "pubchem_inchikey_hcl.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/ethanol/property/MolecularFormula,ConnectivitySMILES,SMILES,InChIKey,Title/JSON": "pubchem_name_ethanol.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/oxidane/property/MolecularFormula,ConnectivitySMILES,SMILES,InChIKey,Title/JSON": "pubchem_name_oxidane.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/313/JSON?heading=GHS+Classification": "pugview_ghs_313.json",
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/962/JSON?heading=GHS+Classification": "pugview_ghs_962.json",
+  "https://www.ebi.ac.uk/opsin/ws/chlorane.json": "opsin_chlorane.json"
+}
