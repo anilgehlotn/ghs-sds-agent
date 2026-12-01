@@ -169,9 +169,9 @@ async def test_an_error_is_announced_and_then_raised(mixture: MixtureInput) -> N
             """Fail."""
             raise RuntimeError("model unavailable")
 
-    from sds_agent.agents.base import DEFAULT_AGENTS
+    from sds_agent.agents.base import default_agents
 
-    agents = [a for a in DEFAULT_AGENTS if a.name != "tox_eco_reg"] + [Exploding()]
+    agents = [a for a in default_agents() if a.name != "tox_eco_reg"] + [Exploding()]
     seen: list[StreamEvent] = []
     with pytest.raises(RuntimeError, match="model unavailable"):
         async for event in stream_sds(mixture, agents=agents):

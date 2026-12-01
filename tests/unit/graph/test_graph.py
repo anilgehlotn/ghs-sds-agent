@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from sds_agent.agents.base import DEFAULT_AGENTS
+from sds_agent.agents.base import default_agents
+from sds_agent.agents.sections import PROMPT_VERSION
 from sds_agent.graph import MAX_RETRIES, NODE_ORDER, build_graph, final_state, run_sds
 from sds_agent.graph.nodes import input_sha256
 from sds_agent.models import (
     SECTION_MODELS,
+    CitedText,
     MixtureInput,
     NotDetermined,
     SafetyDataSheet,
@@ -74,12 +76,12 @@ def _snapshot_for(mixture: MixtureInput) -> dict:
     return snapshot_provider()(mixture)
 
 
-def test_stub_sections_state_their_absence(mixture: MixtureInput) -> None:
-    """A stub does not invent advice; it says it has none."""
+def test_prose_sections_are_written_not_stubbed(mixture: MixtureInput) -> None:
+    """Template mode writes real cited advice, so Section 4 is prose rather than an absence."""
     sheet = run_sds(mixture)
-    assert isinstance(sheet.section_4.inhalation, NotDetermined)
-    assert "stub" in sheet.section_4.inhalation.reason
-    assert isinstance(sheet.section_13.disposal_methods, NotDetermined)
+    assert isinstance(sheet.section_4.inhalation, CitedText)
+    assert sheet.section_4.inhalation.citations
+    assert isinstance(sheet.section_13.disposal_methods, CitedText | NotDetermined)
 
 
 def test_section_9_states_an_absence_per_property(mixture: MixtureInput) -> None:
@@ -93,7 +95,7 @@ def test_section_9_states_an_absence_per_property(mixture: MixtureInput) -> None
 
 
 def test_section_14_gives_the_real_reason(mixture: MixtureInput) -> None:
-    """Transport is out of scope, and the section says so rather than calling itself a stub."""
+    """Transport is out of scope, and the section says so."""
     sheet = run_sds(mixture)
     reason = sheet.section_14.un_number.reason
     assert "transport classification" in reason
@@ -150,7 +152,7 @@ def test_an_agent_may_not_write_a_section_it_does_not_own(mixture: MixtureInput)
             """Return a section this agent has no business writing."""
             return {2: "not a section model"}
 
-    agents = [agent for agent in DEFAULT_AGENTS if agent.name != "emergency_response"] + [
+    agents = [agent for agent in default_agents() if agent.name != "emergency_response"] + [
         Trespasser()
     ]
     with pytest.raises(ValueError, match="wrote sections it does not own"):
@@ -285,8 +287,9 @@ def test_the_manifest_records_the_run(mixture: MixtureInput) -> None:
     manifest = sheet.manifest
     assert manifest.rule_pack == sheet.section_2.classification.rule_pack
     assert manifest.substance_snapshot_id.startswith("substances.json@")
-    assert set(manifest.models) == {agent.name for agent in DEFAULT_AGENTS}
-    assert set(manifest.models.values()) == {"stub"}, "no LLM is involved in this issue"
+    assert set(manifest.models) == {agent.name for agent in default_agents()}
+    assert set(manifest.models.values()) == {"template"}, "template mode calls no model"
+    assert manifest.prompt_versions["emergency_response"] == PROMPT_VERSION
 
 
 def test_the_committed_diagram_matches_the_graph() -> None:
