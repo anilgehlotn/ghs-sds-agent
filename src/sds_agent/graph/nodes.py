@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from sds_agent.agents.base import DEFAULT_AGENTS, SectionAgent
+from sds_agent.agents.base import SectionAgent
 from sds_agent.data.snapshot import SNAPSHOT_PATH, load_snapshot
 from sds_agent.graph.events import node_started, retrying, validation_failed
 from sds_agent.graph.state import SDSState
@@ -30,8 +30,11 @@ from sds_agent.rule_engine import build_mixture_classification, classify_hazards
 MAX_RETRIES = 2
 """How many times one agent may be sent back. After this its sections need review."""
 
-STUB_MODEL = "stub"
-"""What the manifest records for an agent that is not an LLM yet."""
+TEMPLATE_MODEL = "template"
+"""What the manifest records when prose came from the GHS statements, with no model."""
+
+UNCALLED_MODEL = "none"
+"""An agent that has a client but never called it: deterministic sections only."""
 
 SubstanceProvider = Callable[[MixtureInput], dict[str, SubstanceRecord]]
 """Resolves a mixture's components to substance records."""
@@ -87,12 +90,29 @@ def live_provider(curated_path: Path | str | None = None) -> SubstanceProvider:
 
 
 def no_issues(state: SDSState) -> list[VerificationIssue]:
-    """The default verifier: report nothing.
-
-    The real L0 to L3 checks arrive with the verification issue. Until then the graph's retry
-    path is exercised by tests that inject a verifier, not by a half-written one here.
-    """
+    """A verifier that reports nothing, for a run that should not be checked."""
     return []
+
+
+def agent_checks(agents: Sequence[SectionAgent]) -> Verifier:
+    """The default verifier: whatever the agents' own L1 and L3 checks found.
+
+    An agent validates its prose as it builds its sections — every citation against the
+    passages it was actually given, every H-code against the classification the rule engine
+    assigned — and keeps what failed. Collecting it here is what turns an unverifiable citation
+    into a retry with that citation quoted back, instead of a line in a finished document.
+
+    The full L0 to L4 layers arrive in #12; this is the part the agents can check themselves.
+    """
+
+    def verify(state: SDSState) -> list[VerificationIssue]:
+        """Collect each agent's own findings."""
+        issues: list[VerificationIssue] = []
+        for agent in agents:
+            issues.extend(getattr(agent, "last_issues", []))
+        return issues
+
+    return verify
 
 
 def snapshot_id(path: Path | str = SNAPSHOT_PATH) -> str:
@@ -322,8 +342,8 @@ def make_assemble(
             input_sha256=input_sha256(state.input),
             substance_snapshot_id=snapshot_id(snapshot_path),
             rule_pack=state.classification.rule_pack,
-            models={agent.name: STUB_MODEL for agent in agents},
-            prompt_versions={},
+            models=_models_used(agents),
+            prompt_versions=_prompt_versions_used(agents),
             created_at=dt.datetime.now(dt.UTC),
         )
         compliance = state.compliance or ComplianceReport(
@@ -340,5 +360,32 @@ def make_assemble(
     return assemble
 
 
-DEFAULT_AGENT_SEQUENCE = DEFAULT_AGENTS
-"""Re-exported so a caller can build a graph without importing the agents package."""
+def _models_used(agents: Sequence[SectionAgent]) -> dict[str, str]:
+    """What actually wrote each agent's prose, read off the calls that were made.
+
+    An agent with no LLM client records ``template``: the prose came from the precautionary
+    statements the rule engine selected, which is a different provenance from a model writing
+    it, and the manifest must not blur the two.
+    """
+    used: dict[str, str] = {}
+    for agent in agents:
+        client = getattr(agent, "client", None)
+        records = getattr(client, "records", None) if client is not None else None
+        if not records:
+            used[agent.name] = TEMPLATE_MODEL if client is None else UNCALLED_MODEL
+            continue
+        latest = records[-1]
+        used[agent.name] = f"{latest.provider}/{latest.model}" + (
+            " (cached)" if latest.cache_hit else ""
+        )
+    return used
+
+
+def _prompt_versions_used(agents: Sequence[SectionAgent]) -> dict[str, str]:
+    """The prompt version behind each agent's sections."""
+    versions: dict[str, str] = {}
+    for agent in agents:
+        version = getattr(agent, "prompt_version", None)
+        if version:
+            versions[agent.name] = str(version)
+    return versions

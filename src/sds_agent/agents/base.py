@@ -15,61 +15,18 @@ real agents will follow when they have no grounding for a claim.
 from typing import Protocol, runtime_checkable
 
 from sds_agent.models import (
-    STUB_REASON,
-    AccidentalRelease,
     CitedText,
     Composition,
     CompositionEntry,
-    Disposal,
-    Ecological,
-    ExposureControls,
-    FireFighting,
-    FirstAid,
-    HandlingStorage,
     HazardIdentification,
     Identification,
     MixtureClassification,
     MixtureInput,
-    OtherInfo,
-    PhysicalChemical,
-    PropertyValue,
-    Regulatory,
     SourceRef,
-    StabilityReactivity,
     SubstanceRecord,
-    Toxicological,
-    Transport,
     VerificationIssue,
     not_determined,
 )
-from sds_agent.models.sds import SectionValue
-
-TRANSPORT_NOT_CLASSIFIED = (
-    "Not determined — transport classification under the UN Model Regulations is outside "
-    "this system's scope and must be assigned separately"
-)
-"""Why Section 14 is empty. This is a scope boundary, not a missing agent."""
-
-SECTION_9_PROPERTIES = (
-    "Physical state",
-    "Colour",
-    "Odour",
-    "pH",
-    "Melting point/freezing point",
-    "Initial boiling point and boiling range",
-    "Flash point",
-    "Evaporation rate",
-    "Flammability",
-    "Vapour pressure",
-    "Vapour density",
-    "Relative density",
-    "Solubility",
-    "Partition coefficient: n-octanol/water",
-    "Auto-ignition temperature",
-    "Decomposition temperature",
-    "Kinematic viscosity",
-)
-"""The properties UN GHS Annex 4 Section 9 asks for, in the order it lists them."""
 
 
 @runtime_checkable
@@ -89,11 +46,6 @@ class SectionAgent(Protocol):
         each owned section number to its section model, and must contain no other section.
         """
         ...
-
-
-def _stub(section_value_fields: tuple[str, ...]) -> dict[str, SectionValue]:
-    """Every named field, each stating that the agent has not been written."""
-    return {field: not_determined(STUB_REASON) for field in section_value_fields}
 
 
 class IdentificationHazardsAgent:
@@ -140,14 +92,10 @@ class IdentificationHazardsAgent:
                 source_type="user",
             ),
             other_identifiers=[],
-            recommended_use=not_determined(STUB_REASON),
-            restrictions_on_use=not_determined(STUB_REASON),
-            supplier_details=not_determined(
-                "Not determined — supplied by the issuer of the safety data sheet"
-            ),
-            emergency_phone=not_determined(
-                "Not determined — supplied by the issuer of the safety data sheet"
-            ),
+            recommended_use=not_determined(SUPPLIED_BY_ISSUER),
+            restrictions_on_use=not_determined(SUPPLIED_BY_ISSUER),
+            supplier_details=not_determined(SUPPLIED_BY_ISSUER),
+            emergency_phone=not_determined(SUPPLIED_BY_ISSUER),
         )
 
     def _composition(
@@ -188,145 +136,46 @@ class IdentificationHazardsAgent:
         return Composition(components=entries)
 
 
-class EmergencyResponseAgent:
-    """Sections 4 to 6: first aid, fire fighting and accidental release."""
+SUPPLIED_BY_ISSUER = "Not determined — supplied by the issuer of the safety data sheet"
+"""Why parts of Section 1 are blank.
 
-    name: str = "emergency_response"
-    owned_sections: tuple[int, ...] = (4, 5, 6)
-
-    def run(
-        self, state: object, feedback: list[VerificationIssue] | None = None
-    ) -> dict[int, object]:
-        """Stubs: emergency advice needs a model to write and provisions to cite."""
-        return {
-            4: FirstAid(
-                **_stub(
-                    (
-                        "inhalation",
-                        "skin_contact",
-                        "eye_contact",
-                        "ingestion",
-                        "symptoms_and_effects",
-                        "immediate_medical_attention",
-                    )
-                )
-            ),
-            5: FireFighting(
-                **_stub(
-                    (
-                        "suitable_media",
-                        "unsuitable_media",
-                        "specific_hazards",
-                        "protective_equipment",
-                    )
-                )
-            ),
-            6: AccidentalRelease(
-                **_stub(
-                    (
-                        "personal_precautions",
-                        "environmental_precautions",
-                        "containment_and_cleanup",
-                    )
-                )
-            ),
-        }
+The product's intended use, its restrictions, the supplier and the emergency number all belong
+to whoever places the mixture on the market. They are not missing data; they are the issuer's
+to fill in, and inventing them would put a fictitious company on a compliance document.
+"""
 
 
-class HandlingExposureAgent:
-    """Sections 7 to 10: handling and storage, exposure, properties, stability."""
-
-    name: str = "handling_exposure"
-    owned_sections: tuple[int, ...] = (7, 8, 9, 10)
-
-    def run(
-        self, state: object, feedback: list[VerificationIssue] | None = None
-    ) -> dict[int, object]:
-        """Stubs. Section 9 states the absence per property, not once for the section."""
-        return {
-            7: HandlingStorage(
-                **_stub(("safe_handling", "storage_conditions", "incompatibilities"))
-            ),
-            8: ExposureControls(
-                control_parameters=not_determined(STUB_REASON),
-                **_stub(
-                    (
-                        "engineering_controls",
-                        "eye_protection",
-                        "skin_protection",
-                        "respiratory_protection",
-                    )
-                ),
-            ),
-            9: PhysicalChemical(
-                properties=[
-                    PropertyValue(name=name, not_determined_reason=STUB_REASON)
-                    for name in SECTION_9_PROPERTIES
-                ]
-            ),
-            10: StabilityReactivity(
-                **_stub(
-                    (
-                        "reactivity",
-                        "chemical_stability",
-                        "hazardous_reactions",
-                        "conditions_to_avoid",
-                        "incompatible_materials",
-                        "decomposition_products",
-                    )
-                )
-            ),
-        }
-
-
-class ToxEcoRegAgent:
-    """Sections 11 to 16: toxicology, ecology, disposal, transport, regulatory, other."""
-
-    name: str = "tox_eco_reg"
-    owned_sections: tuple[int, ...] = (11, 12, 13, 14, 15, 16)
-
-    def run(
-        self, state: object, feedback: list[VerificationIssue] | None = None
-    ) -> dict[int, object]:
-        """Stubs. Section 14 states its real reason: transport is out of scope."""
-        return {
-            11: Toxicological(summaries=[], acute_toxicity_estimates=[]),
-            12: Ecological(
-                **_stub(
-                    (
-                        "ecotoxicity",
-                        "persistence_degradability",
-                        "bioaccumulation",
-                        "mobility",
-                        "other_effects",
-                    )
-                )
-            ),
-            13: Disposal(disposal_methods=not_determined(STUB_REASON)),
-            14: Transport(
-                un_number=not_determined(TRANSPORT_NOT_CLASSIFIED),
-                proper_shipping_name=not_determined(TRANSPORT_NOT_CLASSIFIED),
-                transport_hazard_class=not_determined(TRANSPORT_NOT_CLASSIFIED),
-                packing_group=not_determined(TRANSPORT_NOT_CLASSIFIED),
-                environmental_hazards=not_determined(TRANSPORT_NOT_CLASSIFIED),
-            ),
-            15: Regulatory(regulations=[]),
-            16: OtherInfo(
-                revision_date=None,
-                data_sources=[],
-                abbreviations=[],
-                disclaimer="",
-            ),
-        }
-
-
-DEFAULT_AGENTS: tuple[SectionAgent, ...] = (
-    IdentificationHazardsAgent(),
-    EmergencyResponseAgent(),
-    HandlingExposureAgent(),
-    ToxEcoRegAgent(),
+DEFAULT_AGENT_NAMES = (
+    "identification_hazards",
+    "emergency_response",
+    "handling_exposure",
+    "tox_eco_reg",
 )
-"""The four section agents, in the order the graph runs them."""
+"""Every agent, in the order the graph runs them. The last three run in parallel."""
 
 FANOUT_AGENT_NAMES = ("emergency_response", "handling_exposure", "tox_eco_reg")
 """The three agents that run in parallel once Sections 1 to 3 are written."""
+
+
+def default_agents(
+    client: object | None = None, grounding: object | None = None
+) -> tuple[SectionAgent, ...]:
+    """The four section agents.
+
+    ``client`` is None in template mode, which needs no key and makes no network call; the
+    three prose agents then build their text from the statements the rule engine selected.
+    """
+    from sds_agent.agents.grounding import Grounding
+    from sds_agent.agents.sections import (
+        EmergencyResponseAgent,
+        HandlingExposureAgent,
+        ToxEcoRegAgent,
+    )
+
+    shared = grounding if grounding is not None else Grounding()
+    return (
+        IdentificationHazardsAgent(),
+        EmergencyResponseAgent(client=client, grounding=shared),  # type: ignore[arg-type]
+        HandlingExposureAgent(client=client, grounding=shared),  # type: ignore[arg-type]
+        ToxEcoRegAgent(client=client, grounding=shared),  # type: ignore[arg-type]
+    )

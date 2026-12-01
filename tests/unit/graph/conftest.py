@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 import yaml
 
-from sds_agent.agents.base import DEFAULT_AGENTS, SectionAgent
+from sds_agent.agents.base import SectionAgent, default_agents
 from sds_agent.graph.state import SDSState
 from sds_agent.models import Component, MixtureInput, VerificationIssue
 
@@ -54,7 +54,7 @@ class RecordingAgent:
 @pytest.fixture
 def recording_agents() -> list[RecordingAgent]:
     """The four real agents, each wrapped so a test can count its runs."""
-    return [RecordingAgent(agent) for agent in DEFAULT_AGENTS]
+    return [RecordingAgent(agent) for agent in default_agents()]
 
 
 def by_name(agents: list[RecordingAgent]) -> dict[str, RecordingAgent]:

@@ -233,3 +233,6 @@ eval/ground_truth/sds/*
 
 # RAG index and the Purple Book PDF (rebuilt locally, never committed)
 data/index/
+
+# Cached LLM responses (rebuilt by running; eval replays are exported deliberately)
+data/llm_cache/

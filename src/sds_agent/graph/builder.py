@@ -18,12 +18,14 @@ from typing import Any
 
 from langgraph.graph import END, START, StateGraph
 
-from sds_agent.agents.base import DEFAULT_AGENTS, FANOUT_AGENT_NAMES, SectionAgent
+from sds_agent.agents.base import FANOUT_AGENT_NAMES, SectionAgent, default_agents
+from sds_agent.config import Settings
 from sds_agent.data.snapshot import SNAPSHOT_PATH
 from sds_agent.graph.events import StreamEvent
 from sds_agent.graph.nodes import (
     SubstanceProvider,
     Verifier,
+    agent_checks,
     auditor,
     classify,
     make_agent_node,
@@ -31,7 +33,6 @@ from sds_agent.graph.nodes import (
     make_resolve_substances,
     make_supervisor_final,
     make_verify,
-    no_issues,
     route_after_verify,
     snapshot_provider,
     validate_input,
@@ -56,19 +57,41 @@ NODE_ORDER = (
 """Every node, in the order a run without retries visits them."""
 
 
+def configured_agents(
+    settings: Settings | None = None, *, grounding: Any = None
+) -> tuple[SectionAgent, ...]:
+    """The agents the current settings call for.
+
+    A hosted provider is checked before anything is built, so a missing key is an error here
+    rather than three quarters of the way through a run. ``template`` needs no key and no
+    network: the prose agents then write from the statements the rule engine selected.
+    """
+    from sds_agent.llm.client import LLMClient
+    from sds_agent.llm.providers import NO_KEY_PROVIDERS, check_configuration
+
+    active = settings or Settings()
+    check_configuration(active)
+    client = None if active.LLM_PROVIDER in NO_KEY_PROVIDERS else LLMClient(settings=active)
+    return default_agents(client=client, grounding=grounding)
+
+
 def build_graph(
     *,
     substance_provider: SubstanceProvider | None = None,
     agents: Sequence[SectionAgent] | None = None,
     verifier: Verifier | None = None,
     snapshot_path: Path | str = SNAPSHOT_PATH,
+    settings: Settings | None = None,
+    grounding: Any = None,
 ) -> Any:
     """Compile the graph.
 
     Every collaborator is injectable, which is what lets the tests drive the retry path with a
     verifier that fails on demand and no network anywhere.
     """
-    chosen = tuple(agents) if agents is not None else DEFAULT_AGENTS
+    chosen = (
+        tuple(agents) if agents is not None else configured_agents(settings, grounding=grounding)
+    )
     by_name = {agent.name: agent for agent in chosen}
     lead = by_name.get(LEAD_AGENT_NAME)
     if lead is None:
@@ -87,7 +110,7 @@ def build_graph(
     graph.add_node("classify", classify)
     for agent in chosen:
         graph.add_node(agent.name, make_agent_node(agent))
-    graph.add_node("verify", make_verify(verifier or no_issues, chosen))
+    graph.add_node("verify", make_verify(verifier or agent_checks(chosen), chosen))
     graph.add_node("auditor", auditor)
     graph.add_node("supervisor_final", make_supervisor_final(chosen))
     graph.add_node("assemble", make_assemble(chosen, snapshot_path))
@@ -126,6 +149,8 @@ def run_sds(
     agents: Sequence[SectionAgent] | None = None,
     verifier: Verifier | None = None,
     snapshot_path: Path | str = SNAPSHOT_PATH,
+    settings: Settings | None = None,
+    grounding: Any = None,
 ) -> SafetyDataSheet:
     """Run one mixture through the graph and return the finished document."""
     compiled = build_graph(
@@ -133,6 +158,8 @@ def run_sds(
         agents=agents,
         verifier=verifier,
         snapshot_path=snapshot_path,
+        settings=settings,
+        grounding=grounding,
     )
     return _finished(compiled.invoke(SDSState(input=mixture_input)))
 
@@ -144,6 +171,8 @@ def final_state(
     agents: Sequence[SectionAgent] | None = None,
     verifier: Verifier | None = None,
     snapshot_path: Path | str = SNAPSHOT_PATH,
+    settings: Settings | None = None,
+    grounding: Any = None,
 ) -> SDSState:
     """Run one mixture and return the whole final state, not only the document.
 
@@ -155,6 +184,8 @@ def final_state(
         agents=agents,
         verifier=verifier,
         snapshot_path=snapshot_path,
+        settings=settings,
+        grounding=grounding,
     )
     return SDSState.model_validate(compiled.invoke(SDSState(input=mixture_input)))
 
@@ -166,6 +197,8 @@ async def stream_sds(
     agents: Sequence[SectionAgent] | None = None,
     verifier: Verifier | None = None,
     snapshot_path: Path | str = SNAPSHOT_PATH,
+    settings: Settings | None = None,
+    grounding: Any = None,
 ) -> AsyncIterator[StreamEvent]:
     """Run one mixture, yielding progress events as they happen.
 
@@ -178,6 +211,8 @@ async def stream_sds(
         agents=agents,
         verifier=verifier,
         snapshot_path=snapshot_path,
+        settings=settings,
+        grounding=grounding,
     )
     yield StreamEvent(
         type="run_started",
