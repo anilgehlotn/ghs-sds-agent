@@ -226,3 +226,7 @@ __marimo__/
 .venv/
 data/cache/*
 !data/cache/.gitkeep
+
+# Ground-truth SDS PDFs (record the URL and revision date instead)
+eval/ground_truth/sds/*
+!eval/ground_truth/sds/.gitkeep

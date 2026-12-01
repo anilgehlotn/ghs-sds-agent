@@ -1,0 +1,11 @@
+id: m6_hydrogen_peroxide_30
+name: Hydrogen peroxide 30%
+description: Aqueous hydrogen peroxide, 30% w/w.
+components:
+  - iupac_name: "hydrogen peroxide"
+    concentration_pct: 30
+  - iupac_name: "oxidane"
+    concentration_pct: 70
+    display_name: "water"
+concentration_basis: "w/w"
+note: "Concentrations to be updated to match SDS Section 3 of the ground-truth source"

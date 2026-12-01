@@ -1,0 +1,43 @@
+id: m3_hydrochloric_acid_10
+product_name: ""
+
+# Set to true only once every expected value below is copied from the source SDS.
+frozen: false
+frozen_at: null
+
+# TODO: one entry per SDS used. At least one is required before freezing.
+# - supplier: ""
+#   product_number: ""
+#   sds_revision_date: "YYYY-MM-DD"
+#   jurisdiction: "EU CLP"
+#   url: ""
+#   local_file: "sds/m3_hydrochloric_acid_10-<supplier>.pdf"
+sources: []
+
+# TODO: copy from SDS Section 3, then update eval/mixtures/m3_hydrochloric_acid_10.yaml to match.
+# - name: ""
+#   cas: ""
+#   concentration_pct_or_range: ""
+composition_from_sds: []
+
+expected:
+  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
+  # see README.md for the abbreviation mapping.
+  # - hazard_class: ""
+  #   category: ""
+  #   h_code: ""
+  hazards: []
+
+  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
+  pictograms: []
+
+  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
+  signal_word: null
+
+  # TODO (optional): P-statement codes from SDS Section 2.2.
+  p_statements: []
+
+# TODO: note any point where two source SDSs disagree.
+source_disagreements: []
+
+notes: ""
