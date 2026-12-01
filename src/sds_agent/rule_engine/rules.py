@@ -27,10 +27,14 @@ visible in the derivations it affects, and each needs checking against the Purpl
 - An ingredient classified plain Cat 1 with no sub-category letter is not counted toward 1A or
   1B; a mixture that needs such ingredients to reach the threshold is reported as Cat 1 with
   no letter.
+- SCL bands for classes absent from the substance classification are treated as classifications
+  for mixture purposes.
 """
 
 from dataclasses import dataclass
 from typing import Final
+
+from sds_agent.models import HazardClass
 
 RULE_PACK: Final = "un-ghs-rev11-clp-aligned"
 """Identifier recorded on every classification result."""
@@ -340,6 +344,88 @@ FLAMMABLE_BOILING_POINT_ASSUMPTION: Final = (
     "initial boiling point of the mixture is unknown; Cat 1 assigned as the more severe of the "
     f"two possibilities either side of {FLAMMABLE_CAT1_BOILING_POINT_MAX_C} C"
 )
+
+# --------------------------------------------------------------------------------------
+# Specific concentration limit bands as classifications
+# --------------------------------------------------------------------------------------
+
+SCL_BAND_CLASSIFICATION_RULE: Final = Rule(
+    rule_id="scl.band_as_classification",
+    citation="EU CLP Art. 10(1) and Annex VI Table 3, column 'Specific Conc. Limits, "
+    "M-factors and ATE' (a specific concentration limit states the concentration at or above "
+    "which a mixture containing the substance takes the stated classification)",
+)
+"""An Annex VI SCL band names a hazard class the substance itself may not be classified for.
+
+Formaldehyde is the clearest case: its entry carries no STOT SE 3 classification, but its
+limits column reads ``STOT SE 3; H335: C >= 5.0%``, which is a statement about mixtures. Such a
+band is therefore treated as making the substance an ingredient of that class and category,
+with the band's lower bound as its limit.
+"""
+
+SCL_BAND_NOTE: Final = "classified via Annex VI SCL band (substance not classified for this class)"
+"""Recorded on every derivation input that relies on a band rather than a classification."""
+
+SCL_BAND_H_CODES: Final[dict[HazardClass, dict[str, str]]] = {
+    HazardClass.SKIN_CORROSION_IRRITATION: {
+        "1": "H314",
+        "1A": "H314",
+        "1B": "H314",
+        "1C": "H314",
+        "2": "H315",
+    },
+    HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION: {
+        "1": "H318",
+        "1A": "H318",
+        "1B": "H318",
+        "2": "H319",
+        "2A": "H319",
+    },
+    HazardClass.RESPIRATORY_SENSITISATION: {"1": "H334", "1A": "H334", "1B": "H334"},
+    HazardClass.SKIN_SENSITISATION: {"1": "H317", "1A": "H317", "1B": "H317"},
+    HazardClass.GERM_CELL_MUTAGENICITY: {
+        "1": "H340",
+        "1A": "H340",
+        "1B": "H340",
+        "2": "H341",
+    },
+    HazardClass.CARCINOGENICITY: {"1": "H350", "1A": "H350", "1B": "H350", "2": "H351"},
+    HazardClass.REPRODUCTIVE_TOXICITY: {
+        "1": "H360",
+        "1A": "H360",
+        "1B": "H360",
+        "2": "H361",
+    },
+    HazardClass.STOT_SINGLE_EXPOSURE: {"1": "H370", "2": "H371", "3": "H335"},
+    HazardClass.STOT_REPEATED_EXPOSURE: {"1": "H372", "2": "H373"},
+    HazardClass.ASPIRATION_HAZARD: {"1": "H304"},
+    HazardClass.AQUATIC_ACUTE: {"1": "H400"},
+    HazardClass.AQUATIC_CHRONIC: {"1": "H410", "2": "H411", "3": "H412", "4": "H413"},
+    HazardClass.FLAMMABLE_LIQUID: {"1": "H224", "2": "H225", "3": "H226"},
+}
+"""The H-code a band implies, by hazard class and category.
+
+The model that carries a specific concentration limit records the hazard class and the
+category but not the H-code, so it is reconstructed here. Every entry is one-to-one except
+STOT SE Cat 3, which could in principle be H335 (respiratory irritation) or H336 (narcotic
+effects); see :data:`STOT_SE_CAT3_BAND_EVIDENCE`.
+
+Acute toxicity is deliberately absent: those classes are decided by the ATE formula, not by a
+concentration band. The test-only classes are absent for the same reason as elsewhere.
+"""
+
+STOT_SE_CAT3_BAND_EVIDENCE: Final = (
+    "Of the 660 rows with a limits column in Annex VI (ATP 23), 86 state a STOT SE Cat 3 band "
+    "and every one of them names H335; none names H336. The Cat 3 band is therefore read as "
+    "H335 (respiratory tract irritation)."
+)
+"""Why :data:`SCL_BAND_H_CODES` maps STOT SE Cat 3 to H335. Re-check when the ATP changes."""
+
+
+def scl_band_h_code(hazard_class: HazardClass, category: str) -> str | None:
+    """The H-code an SCL band implies, or None when this engine does not use that class."""
+    return SCL_BAND_H_CODES.get(hazard_class, {}).get(category.strip().upper())
+
 
 # --------------------------------------------------------------------------------------
 # Label elements — pictogram precedence and statement redundancy

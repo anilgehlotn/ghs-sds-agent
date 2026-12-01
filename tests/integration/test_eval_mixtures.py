@@ -81,7 +81,9 @@ EXPECTED_OUTPUT: dict[str, tuple[list[str], list[str], str | None]] = {
     "m3_hydrochloric_acid_10": (["H315", "H319", "H335"], ["GHS07"], "Warning"),
     "m4_sodium_hypochlorite_5": (["H314", "H400", "H411"], ["GHS05", "GHS09"], "Danger"),
     "m5_formalin_37": (
-        ["H225", "H302", "H314", "H317", "H330", "H341", "H350", "H370"],
+        # H335 comes from formaldehyde's Annex VI SCL band (STOT SE 3; H335: C >= 5.0%),
+        # which the substance itself is not classified for.
+        ["H225", "H302", "H314", "H317", "H330", "H335", "H341", "H350", "H370"],
         ["GHS02", "GHS05", "GHS06", "GHS08"],
         "Danger",
     ),
@@ -123,3 +125,21 @@ def test_sodium_hypochlorite_applies_the_acute_m_factor() -> None:
     assert acute.h_code == "H400"
     assert "10 x 5%/25%" in acute.derivation.computation
     assert acute.derivation.inputs[0].value == 10.0
+
+
+def test_formalin_gets_h335_from_the_scl_band() -> None:
+    """37% formaldehyde is STOT SE 3 through its Annex VI band, as real formalin SDSs are.
+
+    Formaldehyde carries no STOT SE 3 classification of its own; the band in its limits column
+    is what classifies the mixture, and the derivation must say so.
+    """
+    classification, _ = classify(REPO_ROOT / "eval" / "mixtures" / "m5_formalin_37.yaml")
+    assert "H335" in {s.code for s in classification.label.hazard_statements}
+    hazard = next(h for h in classification.hazards if h.h_code == "H335")
+    assert hazard.category == "3"
+    notes = [i.note or "" for i in hazard.derivation.inputs]
+    assert any(
+        "classified via Annex VI SCL band (substance not classified for this class)" in note
+        for note in notes
+    )
+    assert any("limit 5%" in note for note in notes)
