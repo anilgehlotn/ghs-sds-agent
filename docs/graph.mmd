@@ -1,0 +1,40 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	validate_input(validate_input)
+	resolve_substances(resolve_substances)
+	classify(classify)
+	identification_hazards(identification_hazards)
+	emergency_response(emergency_response)
+	handling_exposure(handling_exposure)
+	tox_eco_reg(tox_eco_reg)
+	verify(verify)
+	auditor(auditor)
+	supervisor_final(supervisor_final)
+	assemble(assemble)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> validate_input;
+	auditor --> supervisor_final;
+	classify --> identification_hazards;
+	emergency_response --> verify;
+	handling_exposure --> verify;
+	identification_hazards --> emergency_response;
+	identification_hazards --> handling_exposure;
+	identification_hazards --> tox_eco_reg;
+	resolve_substances --> classify;
+	supervisor_final --> assemble;
+	tox_eco_reg --> verify;
+	validate_input --> resolve_substances;
+	verify -.-> auditor;
+	verify -.-> emergency_response;
+	verify -.-> handling_exposure;
+	verify -.-> identification_hazards;
+	verify -.-> tox_eco_reg;
+	assemble --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

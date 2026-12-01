@@ -1,0 +1,301 @@
+"""The graph end to end: every mixture, the fan-out, the retry loop and the manifest."""
+
+from pathlib import Path
+
+import pytest
+
+from sds_agent.agents.base import DEFAULT_AGENTS
+from sds_agent.graph import MAX_RETRIES, NODE_ORDER, build_graph, final_state, run_sds
+from sds_agent.graph.nodes import input_sha256
+from sds_agent.models import (
+    SECTION_MODELS,
+    MixtureInput,
+    NotDetermined,
+    SafetyDataSheet,
+)
+from sds_agent.rule_engine import build_mixture_classification, classify_hazards
+from tests.unit.graph.conftest import (
+    RecordingAgent,
+    by_name,
+    failing_verifier,
+    load_mixture,
+    mixture_files,
+)
+
+# ------------------------------------------------------------------------------------------
+# End to end, over the real evaluation mixtures
+# ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", mixture_files(), ids=lambda p: p.stem)
+def test_every_mixture_produces_a_valid_sheet(path: Path) -> None:
+    """Each evaluation mixture runs through the graph and yields a complete document."""
+    sheet = run_sds(load_mixture(path))
+    assert isinstance(sheet, SafetyDataSheet)
+    # Re-validating is what proves it is well formed, not merely constructed.
+    assert SafetyDataSheet.model_validate(sheet.model_dump()) == sheet
+    assert sorted(sheet.section_status) == sorted(SECTION_MODELS)
+    assert sheet.compliance.passed is True
+
+
+@pytest.mark.parametrize("path", mixture_files(), ids=lambda p: p.stem)
+def test_section_2_is_the_rule_engine_result(path: Path) -> None:
+    """The classification in Section 2 is the engine's, unaltered.
+
+    This is the invariant the whole design rests on: no agent may assign or change a hazard.
+    """
+    mixture = load_mixture(path)
+    sheet = run_sds(mixture)
+
+    expected, expected_notes = build_mixture_classification(
+        classify_hazards(mixture.components, _snapshot_for(mixture))
+    )
+    assert sheet.section_2.classification == expected
+    assert sheet.section_2.label_notes == expected_notes
+
+
+@pytest.mark.parametrize("path", mixture_files(), ids=lambda p: p.stem)
+def test_section_3_lists_every_component(path: Path) -> None:
+    """Section 3 reports all components, in the order given, with their concentrations."""
+    mixture = load_mixture(path)
+    sheet = run_sds(mixture)
+    assert [entry.iupac_name for entry in sheet.section_3.components] == [
+        component.iupac_name for component in mixture.components
+    ]
+    assert [entry.concentration_pct for entry in sheet.section_3.components] == [
+        component.concentration_pct for component in mixture.components
+    ]
+
+
+def _snapshot_for(mixture: MixtureInput) -> dict:
+    """The substance records the graph would resolve for this mixture."""
+    from sds_agent.graph.nodes import snapshot_provider
+
+    return snapshot_provider()(mixture)
+
+
+def test_stub_sections_state_their_absence(mixture: MixtureInput) -> None:
+    """A stub does not invent advice; it says it has none."""
+    sheet = run_sds(mixture)
+    assert isinstance(sheet.section_4.inhalation, NotDetermined)
+    assert "stub" in sheet.section_4.inhalation.reason
+    assert isinstance(sheet.section_13.disposal_methods, NotDetermined)
+
+
+def test_section_9_states_an_absence_per_property(mixture: MixtureInput) -> None:
+    """Section 9 is undetermined property by property, not once for the section."""
+    sheet = run_sds(mixture)
+    assert len(sheet.section_9.properties) > 1
+    assert all(
+        prop.not_determined_reason is not None and prop.value is None
+        for prop in sheet.section_9.properties
+    )
+
+
+def test_section_14_gives_the_real_reason(mixture: MixtureInput) -> None:
+    """Transport is out of scope, and the section says so rather than calling itself a stub."""
+    sheet = run_sds(mixture)
+    reason = sheet.section_14.un_number.reason
+    assert "transport classification" in reason
+    assert "stub" not in reason
+
+
+# ------------------------------------------------------------------------------------------
+# Shape of the graph
+# ------------------------------------------------------------------------------------------
+
+
+def test_the_compiled_graph_has_exactly_the_declared_nodes() -> None:
+    """``NODE_ORDER`` is the documented run order and must match what was built."""
+    built = {
+        name for name in build_graph().get_graph().nodes if name not in ("__start__", "__end__")
+    }
+    assert built == set(NODE_ORDER)
+
+
+def test_the_three_followers_fan_out_from_identification() -> None:
+    """All three run after Sections 1-3, in parallel rather than in sequence."""
+    edges = {(edge.source, edge.target) for edge in build_graph().get_graph().edges}
+    for follower in ("emergency_response", "handling_exposure", "tox_eco_reg"):
+        assert ("identification_hazards", follower) in edges
+        assert (follower, "verify") in edges
+    # None of them waits on another, which is what makes the fan-out parallel.
+    assert not any(
+        (left, right) in edges
+        for left in ("emergency_response", "handling_exposure", "tox_eco_reg")
+        for right in ("emergency_response", "handling_exposure", "tox_eco_reg")
+        if left != right
+    )
+
+
+def test_all_three_agents_run_after_identification(
+    mixture: MixtureInput, recording_agents: list[RecordingAgent]
+) -> None:
+    """Every agent ran exactly once on a clean run, and all sections were written."""
+    sheet = run_sds(mixture, agents=recording_agents)
+    assert [agent.calls for agent in recording_agents] == [1, 1, 1, 1]
+    assert sorted(sheet.section_status) == sorted(SECTION_MODELS)
+
+
+def test_an_agent_may_not_write_a_section_it_does_not_own(mixture: MixtureInput) -> None:
+    """The guard exists because a stray section would silently overwrite another agent's."""
+
+    class Trespasser:
+        """Writes Section 2, which belongs to the identification agent."""
+
+        name = "emergency_response"
+        owned_sections = (4, 5, 6)
+
+        def run(self, state: object, feedback: object = None) -> dict[int, object]:
+            """Return a section this agent has no business writing."""
+            return {2: "not a section model"}
+
+    agents = [agent for agent in DEFAULT_AGENTS if agent.name != "emergency_response"] + [
+        Trespasser()
+    ]
+    with pytest.raises(ValueError, match="wrote sections it does not own"):
+        run_sds(mixture, agents=agents)
+
+
+# ------------------------------------------------------------------------------------------
+# The retry loop
+# ------------------------------------------------------------------------------------------
+
+
+def test_a_single_failure_retries_only_the_owning_agent(
+    mixture: MixtureInput, recording_agents: list[RecordingAgent]
+) -> None:
+    """Section 4 fails once, so only its agent runs again and the document still passes."""
+    verifier, verify_calls = failing_verifier(section=4, times=1)
+    state = final_state(mixture, agents=recording_agents, verifier=verifier)
+    agents = by_name(recording_agents)
+
+    assert agents["emergency_response"].calls == 2
+    assert state.retry_counts["emergency_response"] == 1
+    assert agents["handling_exposure"].calls == 1
+    assert agents["tox_eco_reg"].calls == 1
+    assert agents["identification_hazards"].calls == 1
+    assert len(verify_calls) == 2
+
+    assert state.compliance is not None
+    assert state.compliance.passed is True
+    assert state.section_status[4] == "ok"
+
+
+def test_the_retried_agent_is_given_the_issues_to_fix(
+    mixture: MixtureInput, recording_agents: list[RecordingAgent]
+) -> None:
+    """A retry is targeted: the agent receives the issues, not a bare instruction to redo."""
+    verifier, _ = failing_verifier(section=4, times=1)
+    final_state(mixture, agents=recording_agents, verifier=verifier)
+    emergency = by_name(recording_agents)["emergency_response"]
+
+    assert emergency.feedback_seen[0] is None
+    second = emergency.feedback_seen[1]
+    assert second is not None
+    assert [issue.rule_id for issue in second] == ["test.always_fails"]
+    # The agents that were not at fault are never handed feedback.
+    assert by_name(recording_agents)["tox_eco_reg"].feedback_seen == [None]
+
+
+def test_a_persistent_failure_stops_after_two_retries(
+    mixture: MixtureInput, recording_agents: list[RecordingAgent]
+) -> None:
+    """Three runs in total, then the section is flagged rather than retried forever."""
+    verifier, verify_calls = failing_verifier(section=4, times=99)
+    state = final_state(mixture, agents=recording_agents, verifier=verifier)
+    agents = by_name(recording_agents)
+
+    assert agents["emergency_response"].calls == 1 + MAX_RETRIES == 3
+    assert state.retry_counts["emergency_response"] == MAX_RETRIES
+    assert len(verify_calls) == 3
+    assert agents["handling_exposure"].calls == 1
+
+    assert state.section_status[4] == "needs_review"
+    assert state.compliance is not None
+    assert state.compliance.passed is False
+    assert any(issue.rule_id == "test.always_fails" for issue in state.compliance.issues)
+
+
+def test_only_the_failing_section_needs_review(
+    mixture: MixtureInput, recording_agents: list[RecordingAgent]
+) -> None:
+    """Sections 5 and 6 share an agent with 4 but were not at fault, so they stay ok."""
+    verifier, _ = failing_verifier(section=4, times=99)
+    state = final_state(mixture, agents=recording_agents, verifier=verifier)
+    assert state.section_status[4] == "needs_review"
+    assert state.section_status[5] == "ok"
+    assert state.section_status[6] == "ok"
+    assert state.section_status[2] == "ok"
+
+
+def test_a_persistent_failure_still_assembles_a_document(mixture: MixtureInput) -> None:
+    """A run that cannot be fixed still produces a sheet, marked as needing review."""
+    verifier, _ = failing_verifier(section=4, times=99)
+    sheet = run_sds(mixture, verifier=verifier)
+    assert isinstance(sheet, SafetyDataSheet)
+    assert sheet.section_status[4] == "needs_review"
+    assert sheet.compliance.passed is False
+
+
+def test_max_retries_is_two() -> None:
+    """The bound is a named constant, not scattered through the routing."""
+    assert MAX_RETRIES == 2
+
+
+# ------------------------------------------------------------------------------------------
+# Input validation
+# ------------------------------------------------------------------------------------------
+
+
+def test_a_mixture_with_no_concentrations_fails_validation() -> None:
+    """Nothing can be summed, so the run reports it and the document does not pass."""
+    mixture = MixtureInput(components=[{"iupac_name": "ethanol"}])  # type: ignore[list-item]
+    state = final_state(mixture)
+    assert [issue.rule_id for issue in state.input_issues] == ["L0.input.no_concentrations"]
+    assert state.compliance is not None
+    assert state.compliance.passed is False
+    assert state.sds is not None, "a failed validation still produces a document"
+
+
+# ------------------------------------------------------------------------------------------
+# The manifest
+# ------------------------------------------------------------------------------------------
+
+
+def test_the_same_input_gives_the_same_digest(mixture: MixtureInput) -> None:
+    """The manifest pins the input, so two runs of one mixture agree."""
+    first = run_sds(mixture)
+    second = run_sds(mixture)
+    assert first.manifest.input_sha256 == second.manifest.input_sha256
+    assert len(first.manifest.input_sha256) == 64
+
+
+def test_a_different_input_gives_a_different_digest(mixture: MixtureInput) -> None:
+    """A digest that ignored the components would pin nothing."""
+    other = load_mixture(mixture_files()[0])
+    if other == mixture:
+        other = load_mixture(mixture_files()[1])
+    assert input_sha256(mixture) != input_sha256(other)
+
+
+def test_the_manifest_records_the_run(mixture: MixtureInput) -> None:
+    """Rule pack, snapshot and the model behind each agent are all recorded."""
+    sheet = run_sds(mixture)
+    manifest = sheet.manifest
+    assert manifest.rule_pack == sheet.section_2.classification.rule_pack
+    assert manifest.substance_snapshot_id.startswith("substances.json@")
+    assert set(manifest.models) == {agent.name for agent in DEFAULT_AGENTS}
+    assert set(manifest.models.values()) == {"stub"}, "no LLM is involved in this issue"
+
+
+def test_the_committed_diagram_matches_the_graph() -> None:
+    """``docs/graph.mmd`` is drawn from the graph, so it must not drift from it.
+
+    Redraw with ``python -c "from sds_agent.graph import draw_mermaid; draw_mermaid()"``.
+    """
+    diagram = Path("docs/graph.mmd")
+    assert diagram.exists(), "docs/graph.mmd is missing; redraw it"
+    assert diagram.read_text(encoding="utf-8") == build_graph().get_graph().draw_mermaid(), (
+        "docs/graph.mmd is out of date; redraw it"
+    )

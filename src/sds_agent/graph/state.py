@@ -1,0 +1,67 @@
+"""The state the graph carries from the input to the finished document.
+
+One mutable fact about the shape matters: three agents write their sections in the same
+superstep, so ``sections`` needs a reducer or LangGraph refuses the concurrent update. Every
+other field has a single writer, so the default last-write-wins is what is wanted — in
+particular ``issues``, which ``verify`` recomputes in full on each pass rather than appending
+to, so a problem fixed on a retry stops being reported.
+"""
+
+from typing import Annotated, Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from sds_agent.models import (
+    ComplianceReport,
+    MixtureClassification,
+    MixtureInput,
+    RunManifest,
+    SafetyDataSheet,
+    SectionStatus,
+    SubstanceRecord,
+    VerificationIssue,
+)
+
+
+def merge_sections(left: dict[int, Any] | None, right: dict[int, Any] | None) -> dict[int, Any]:
+    """Combine section maps written in the same superstep, the later write winning."""
+    return {**(left or {}), **(right or {})}
+
+
+class SDSState(BaseModel):
+    """Everything known about one run, at any point in the graph."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    input: MixtureInput
+    substances: dict[str, SubstanceRecord] = Field(default_factory=dict)
+    """Resolved records, keyed by the component's IUPAC name, casefolded."""
+
+    classification: MixtureClassification | None = None
+    label_notes: list[str] = Field(default_factory=list)
+
+    sections: Annotated[dict[int, Any], merge_sections] = Field(default_factory=dict)
+    """Section number to section model. Written by three agents at once, hence the reducer."""
+
+    section_status: dict[int, SectionStatus] = Field(default_factory=dict)
+    input_issues: list[VerificationIssue] = Field(default_factory=list)
+    """L0 problems with the input itself, kept apart so a later pass cannot drop them."""
+
+    issues: list[VerificationIssue] = Field(default_factory=list)
+    retry_counts: dict[str, int] = Field(default_factory=dict)
+    """How many times each agent has been retried. Never more than ``MAX_RETRIES``."""
+
+    feedback: dict[str, list[VerificationIssue]] = Field(default_factory=dict)
+    """The issues each agent is being asked to fix on its current retry."""
+
+    pending_retries: list[str] = Field(default_factory=list)
+    """Agents the router should send the run back to, decided by ``verify``."""
+
+    compliance: ComplianceReport | None = None
+    manifest: RunManifest | None = None
+    sds: SafetyDataSheet | None = None
+
+    @property
+    def error_issues(self) -> list[VerificationIssue]:
+        """Every issue that must block a pass, from validation and verification alike."""
+        return [issue for issue in (*self.input_issues, *self.issues) if issue.severity == "error"]
