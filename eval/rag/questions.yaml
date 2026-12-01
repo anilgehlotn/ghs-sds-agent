@@ -1,0 +1,99 @@
+# Retrieval evaluation questions for the UN GHS Purple Book index.
+#
+# expected sections proposed from the parsed document and reviewed by a human
+#
+# Every expected section was read in the parsed document before being written here — none
+# comes from the model's memory of the GHS. Rebuild and re-check with:
+#
+#     uv run python scripts/build_rag_index.py
+#     uv run python scripts/eval_rag.py --propose
+#
+# chapter_hint is where the answer is expected to live and is used only to narrow the
+# proposals; it is not scored.
+#
+# expected_chunk_ids is optional and is scored alongside expected_section_ids: a hit counts
+# when either matches. It exists because Annex 3's precautionary matrix gives all 41 of its
+# hazard-class blocks the same section number, A3.3.1.3, so a section id cannot say which
+# block a question wants.
+
+metadata:
+  revision: "Rev.11"
+  note: "expected sections proposed from the parsed document and reviewed by a human"
+  expected_filled: true
+
+questions:
+  - id: q01
+    question: "additivity formula for skin corrosion of mixtures"
+    chapter_hint: "3.2"
+    expected_section_ids: ["3.2.3.3.2", "Table 3.2.3", "3.2.3.3"]
+
+  - id: q02
+    question: "ATE formula for acute toxicity of mixtures"
+    chapter_hint: "3.1"
+    expected_section_ids: ["3.1.3.6.1", "3.1.3.6"]
+
+  - id: q03
+    question: "precautionary statements for flammable liquids"
+    chapter_hint: "A3"
+    expected_section_ids: []
+    expected_chunk_ids: ["A3.3.1.3@p349"]
+
+  - id: q04
+    question: "first aid measures content of SDS section 4"
+    chapter_hint: "A4"
+    expected_section_ids: ["A4.3.4", "A4.3.4.1"]
+
+  - id: q05
+    question: "information required in SDS section 8 exposure controls"
+    chapter_hint: "A4"
+    expected_section_ids: ["A4.3.8", "A4.3.8.2"]
+
+  - id: q06
+    question: "classification criteria for serious eye damage category 1"
+    chapter_hint: "3.3"
+    expected_section_ids: ["Table 3.3.1", "3.3.2"]
+
+  - id: q07
+    question: "summation method and M-factors for aquatic environment mixtures"
+    chapter_hint: "4.1"
+    expected_section_ids: ["Table 4.1.3", "Table 4.1.4", "Table 4.1.5", "4.1.3.5"]
+
+  - id: q08
+    question: "flash point and boiling point criteria for flammable liquid categories"
+    chapter_hint: "2.6"
+    expected_section_ids: ["Table 2.6.1", "2.6.2"]
+
+  - id: q09
+    question: "aspiration hazard kinematic viscosity criteria for mixtures"
+    chapter_hint: "3.10"
+    expected_section_ids: ["3.10.3.3.2.1", "3.10.3.3.3.1", "Table 3.10.1"]
+
+  - id: q10
+    question: "generic concentration limits for carcinogenic ingredients in a mixture"
+    chapter_hint: "3.6"
+    expected_section_ids: ["Table 3.6.1", "3.6.3.3"]
+
+  - id: q11
+    question: "respiratory and skin sensitisation cut-off values for mixtures"
+    chapter_hint: "3.4"
+    expected_section_ids: ["Table 3.4.5", "3.4.3.3"]
+
+  - id: q12
+    question: "specific target organ toxicity single exposure category 3 criteria"
+    chapter_hint: "3.8"
+    expected_section_ids: ["3.8.2.2.1", "3.8.2.2.2"]
+
+  - id: q13
+    question: "hazard pictogram precedence when several pictograms apply"
+    chapter_hint: "1.4"
+    expected_section_ids: ["1.4.10.5.3.1", "1.4.10.5.3"]
+
+  - id: q14
+    question: "what belongs in SDS section 9 physical and chemical properties"
+    chapter_hint: "A4"
+    expected_section_ids: ["A4.3.9", "A4.3.9.2"]
+
+  - id: q15
+    question: "bridging principles for classifying skin corrosion mixtures without test data"
+    chapter_hint: "3.2"
+    expected_section_ids: ["3.2.3.2"]

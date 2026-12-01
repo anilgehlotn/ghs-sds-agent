@@ -12,6 +12,11 @@ dependencies = [
     "httpx",
     "python-dotenv",
     "pyyaml>=6.0.4",
+    "fastembed>=0.7.4",
+    "onnxruntime>=1.23,<1.24",
+    "pymupdf>=1.26,<2",
+    "qdrant-client>=1.20.0",
+    "rank-bm25>=0.2.2",
 ]
 
 [project.optional-dependencies]
@@ -51,6 +56,9 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "requires_index: needs the built Purple Book index under data/index (skipped when absent)",
+]
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
