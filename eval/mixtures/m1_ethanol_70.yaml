@@ -1,0 +1,11 @@
+id: m1_ethanol_70
+name: Ethanol 70%
+description: Aqueous ethanol, disinfectant strength.
+components:
+  - iupac_name: "ethanol"
+    concentration_pct: 70
+  - iupac_name: "oxidane"
+    concentration_pct: 30
+    display_name: "water"
+concentration_basis: "w/w"
+note: "Concentrations to be updated to match SDS Section 3 of the ground-truth source"

@@ -11,6 +11,7 @@ dependencies = [
     "uvicorn",
     "httpx",
     "python-dotenv",
+    "pyyaml>=6.0.4",
 ]
 
 [project.optional-dependencies]
@@ -34,6 +35,7 @@ dev = [
     "pytest-asyncio",
     "ruff",
     "mypy",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [tool.ruff]
@@ -45,6 +47,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
