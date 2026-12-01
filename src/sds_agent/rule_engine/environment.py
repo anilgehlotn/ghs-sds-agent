@@ -57,7 +57,7 @@ def classify_aquatic_acute(context: MixtureContext) -> Outcome:
     terms: list[Term] = []
     gaps: list[DataGap] = []
     for component in context.components:
-        found = component.classification_in(HazardClass.AQUATIC_ACUTE, {"1"})
+        found = component.effective_in(HazardClass.AQUATIC_ACUTE, {"1"})
         if found is None or not _is_relevant(component, found.category):
             continue
         weight, note, gap = _m_factor(component, HazardClass.AQUATIC_ACUTE, found.category)
@@ -66,12 +66,12 @@ def classify_aquatic_acute(context: MixtureContext) -> Outcome:
         terms.append(
             Term(
                 component=component.name,
-                category=normalise_category(found.category),
+                category=found.category,
                 concentration_pct=component.concentration_pct,
                 limit_pct=rules.AQUATIC_SUMMATION_LIMIT_PCT,
                 weight=weight,
                 value=weight,
-                notes=(note,),
+                notes=(note, *found.notes),
             )
         )
 
@@ -101,16 +101,16 @@ def classify_aquatic_chronic(context: MixtureContext) -> Outcome:
         weights = rules.AQUATIC_CHRONIC_WEIGHTS[target]
         terms: list[Term] = []
         for component in context.components:
-            found = component.classification_in(HazardClass.AQUATIC_CHRONIC, weights.keys())
+            found = component.effective_in(HazardClass.AQUATIC_CHRONIC, weights.keys())
             if found is None or not _is_relevant(component, found.category):
                 continue
-            category = normalise_category(found.category)
+            category = found.category
             base_weight = weights[category]
             m_factor, note, gap = _m_factor(component, HazardClass.AQUATIC_CHRONIC, found.category)
             if gap is not None and component.name not in seen_gap_components:
                 gaps.append(gap)
                 seen_gap_components.add(component.name)
-            notes = [note]
+            notes = [note, *found.notes]
             if base_weight != 1.0:
                 notes.append(f"Cat {category} weighted x{base_weight:g} for target Cat {target}")
             terms.append(

@@ -17,6 +17,7 @@ from sds_agent.models import (
     SpecificConcentrationLimit,
     SubstanceRecord,
 )
+from sds_agent.rule_engine import rules
 from sds_agent.rule_engine.inputs import MixtureTestData
 from sds_agent.rule_engine.rules import Rule
 
@@ -38,6 +39,30 @@ def most_severe(categories: Iterable[str]) -> str | None:
     """Return the most severe of the given categories, or None if there are none."""
     ordered = sorted(categories, key=severity_key)
     return ordered[0] if ordered else None
+
+
+@dataclass(frozen=True)
+class EffectiveClassification:
+    """How a component counts as an ingredient of one hazard class.
+
+    Either the substance carries the classification itself, or an Annex VI specific
+    concentration limit names a class it is not classified for, which is a statement about
+    mixtures and is treated as making it an ingredient of that class.
+    """
+
+    category: str
+    h_code: str
+    from_scl: bool = False
+    limit_pct: float | None = None
+    """The band's lower bound, which is the limit to use when ``from_scl`` is set."""
+
+    @property
+    def notes(self) -> tuple[str, ...]:
+        """The limit notes this basis contributes to a derivation."""
+        if not self.from_scl:
+            return ()
+        limit = f"limit {self.limit_pct:g}% from the substance SCL band"
+        return (limit, rules.SCL_BAND_NOTE)
 
 
 @dataclass(frozen=True)
@@ -111,6 +136,53 @@ class ComponentData:
             if estimate.route == route:
                 return estimate
         return None
+
+    def scl_band(
+        self, hazard_class: HazardClass, categories: Iterable[str]
+    ) -> SpecificConcentrationLimit | None:
+        """The most severe SCL band for a class the substance is NOT classified for.
+
+        Returns None when the substance carries any classification for the class, so a band on
+        a class it is classified for keeps being used as a limit override rather than becoming
+        a classification of its own.
+        """
+        if self.record is None or self.classifications(hazard_class):
+            return None
+        wanted = {normalise_category(c) for c in categories}
+        bands = [
+            limit
+            for limit in self.record.specific_concentration_limits
+            if limit.hazard_class == hazard_class and normalise_category(limit.category) in wanted
+        ]
+        if not bands:
+            return None
+        return sorted(bands, key=lambda limit: severity_key(limit.category))[0]
+
+    def effective_in(
+        self, hazard_class: HazardClass, categories: Iterable[str]
+    ) -> EffectiveClassification | None:
+        """How this component counts toward one hazard class and set of categories.
+
+        A real classification wins. Failing that, an Annex VI SCL band for a class the
+        substance is not classified for makes it an ingredient of that class.
+        """
+        wanted = list(categories)
+        found = self.classification_in(hazard_class, wanted)
+        if found is not None:
+            return EffectiveClassification(
+                category=normalise_category(found.category), h_code=found.h_code
+            )
+
+        band = self.scl_band(hazard_class, wanted)
+        if band is None:
+            return None
+        category = normalise_category(band.category)
+        h_code = rules.scl_band_h_code(hazard_class, category)
+        if h_code is None:
+            return None
+        return EffectiveClassification(
+            category=category, h_code=h_code, from_scl=True, limit_pct=band.lower_pct
+        )
 
     @property
     def physical_state(self) -> str | None:
@@ -243,6 +315,24 @@ class Term:
         )
 
 
+def resolve_limit(
+    component: ComponentData,
+    basis: EffectiveClassification,
+    hazard_class: HazardClass,
+    scl_categories: Sequence[str],
+    generic_limit_pct: float,
+) -> tuple[float, tuple[str, ...]]:
+    """The limit for one ingredient, whichever basis it counts on.
+
+    An ingredient counting through an SCL band uses that band's lower bound. Otherwise the
+    substance's SCL for the target category wins, and failing that the generic limit.
+    """
+    if basis.from_scl and basis.limit_pct is not None:
+        return basis.limit_pct, basis.notes
+    limit, note = limit_for(component, hazard_class, scl_categories, generic_limit_pct)
+    return limit, (note,)
+
+
 def limit_for(
     component: ComponentData,
     hazard_class: HazardClass,
@@ -315,13 +405,13 @@ class Outcome:
     data_gaps: list[DataGap] = field(default_factory=list)
 
 
-def carry_h_code(classification: HazardClassification | None, base_code: str) -> str:
+def carry_h_code(h_code: str | None, base_code: str) -> str:
     """Keep a component's own H-code when it is a suffixed form of the mixture-level code.
 
     ``H360FD`` is carried through where the base code is ``H360``; anything else falls back to
     the base code for the category.
     """
-    if classification is None:
+    if not h_code:
         return base_code
-    code = classification.h_code.strip()
+    code = h_code.strip()
     return code if code.startswith(base_code) else base_code

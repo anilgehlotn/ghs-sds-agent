@@ -29,6 +29,7 @@ from sds_agent.rule_engine.contributions import (
     most_severe,
     normalise_category,
     ratio_sum,
+    resolve_limit,
     severity_key,
     single_ingredient_derivation,
 )
@@ -225,13 +226,14 @@ def _skin_cat1_terms(context: MixtureContext) -> list[Term]:
     """Cat 1 ingredient contributions to mixture Cat 1."""
     terms = []
     for component in context.above(rules.SKIN_RELEVANT_CUTOFF_PCT):
-        found = component.classification_in(
+        found = component.effective_in(
             HazardClass.SKIN_CORROSION_IRRITATION, rules.SKIN_CAT1_CATEGORIES
         )
         if found is None:
             continue
-        limit, note = limit_for(
+        limit, notes = resolve_limit(
             component,
+            found,
             HazardClass.SKIN_CORROSION_IRRITATION,
             [found.category, "1"],
             rules.SKIN_CAT1_LIMIT_PCT,
@@ -239,10 +241,10 @@ def _skin_cat1_terms(context: MixtureContext) -> list[Term]:
         terms.append(
             Term(
                 component=component.name,
-                category=normalise_category(found.category),
+                category=found.category,
                 concentration_pct=component.concentration_pct,
                 limit_pct=limit,
-                notes=(note,),
+                notes=notes,
             )
         )
     return terms
@@ -304,15 +306,16 @@ def classify_skin_corrosion_irritation(context: MixtureContext) -> Outcome:
 
     cat2_terms: list[Term] = []
     for component in context.above(rules.SKIN_RELEVANT_CUTOFF_PCT):
-        cat1 = component.classification_in(
+        cat1 = component.effective_in(
             HazardClass.SKIN_CORROSION_IRRITATION, rules.SKIN_CAT1_CATEGORIES
         )
-        cat2 = component.classification_in(
+        cat2 = component.effective_in(
             HazardClass.SKIN_CORROSION_IRRITATION, rules.SKIN_CAT2_CATEGORIES
         )
         if cat1 is not None:
-            limit, note = limit_for(
+            limit, notes = resolve_limit(
                 component,
+                cat1,
                 HazardClass.SKIN_CORROSION_IRRITATION,
                 ["2"],
                 rules.SKIN_CAT1_IN_CAT2_LIMIT_PCT,
@@ -320,15 +323,16 @@ def classify_skin_corrosion_irritation(context: MixtureContext) -> Outcome:
             cat2_terms.append(
                 Term(
                     component=component.name,
-                    category=normalise_category(cat1.category),
+                    category=cat1.category,
                     concentration_pct=component.concentration_pct,
                     limit_pct=limit,
-                    notes=(note, "Cat 1 ingredient counted toward Cat 2 (10x weighting)"),
+                    notes=(*notes, "Cat 1 ingredient counted toward Cat 2 (10x weighting)"),
                 )
             )
         elif cat2 is not None:
-            limit, note = limit_for(
+            limit, notes = resolve_limit(
                 component,
+                cat2,
                 HazardClass.SKIN_CORROSION_IRRITATION,
                 ["2"],
                 rules.SKIN_CAT2_LIMIT_PCT,
@@ -336,10 +340,10 @@ def classify_skin_corrosion_irritation(context: MixtureContext) -> Outcome:
             cat2_terms.append(
                 Term(
                     component=component.name,
-                    category=normalise_category(cat2.category),
+                    category=cat2.category,
                     concentration_pct=component.concentration_pct,
                     limit_pct=limit,
-                    notes=(note,),
+                    notes=notes,
                 )
             )
 
@@ -370,16 +374,15 @@ def _eye_basis(component: ComponentData) -> tuple[str, str, bool] | None:
     The third element says whether the contribution comes from the skin classification, which
     changes which specific concentration limit governs it.
     """
-    eye = component.classification_in(
+    eye = component.effective_in(
         HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION, rules.EYE_CAT1_CATEGORIES
     )
     if eye is not None:
-        return normalise_category(eye.category), "eye Cat 1", False
-    skin = component.classification_in(
-        HazardClass.SKIN_CORROSION_IRRITATION, rules.SKIN_CAT1_CATEGORIES
-    )
+        origin = "eye Cat 1 from an Annex VI SCL band" if eye.from_scl else "eye Cat 1"
+        return eye.category, origin, False
+    skin = component.effective_in(HazardClass.SKIN_CORROSION_IRRITATION, rules.SKIN_CAT1_CATEGORIES)
     if skin is not None:
-        return normalise_category(skin.category), "skin Cat 1 counted as eye Cat 1", True
+        return skin.category, "skin Cat 1 counted as eye Cat 1", True
     return None
 
 
@@ -485,12 +488,13 @@ def classify_serious_eye_damage_irritation(
                 )
             )
             continue
-        cat2 = component.classification_in(
+        cat2 = component.effective_in(
             HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION, rules.EYE_CAT2_CATEGORIES
         )
         if cat2 is not None:
-            limit, note = limit_for(
+            limit, notes = resolve_limit(
                 component,
+                cat2,
                 HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION,
                 ["2"],
                 rules.EYE_CAT2_LIMIT_PCT,
@@ -498,10 +502,10 @@ def classify_serious_eye_damage_irritation(
             cat2_terms.append(
                 Term(
                     component=component.name,
-                    category=normalise_category(cat2.category),
+                    category=cat2.category,
                     concentration_pct=component.concentration_pct,
                     limit_pct=limit,
-                    notes=(note,),
+                    notes=notes,
                 )
             )
 
@@ -543,25 +547,29 @@ def _cut_off_outcome(
     for categories, generic_limit, base_code in bands:
         best: tuple[Term, MixtureHazard] | None = None
         for component in context.components:
-            found = component.classification_in(hazard_class, categories)
+            found = component.effective_in(hazard_class, categories)
             if found is None:
                 continue
-            limit, note = limit_for(
-                component, hazard_class, [found.category, *sorted(categories)], generic_limit
+            limit, notes = resolve_limit(
+                component,
+                found,
+                hazard_class,
+                [found.category, *sorted(categories)],
+                generic_limit,
             )
             if component.concentration_pct < limit:
                 continue
             term = Term(
                 component=component.name,
-                category=normalise_category(found.category),
+                category=found.category,
                 concentration_pct=component.concentration_pct,
                 limit_pct=limit,
-                notes=(note,),
+                notes=notes,
             )
             hazard = MixtureHazard(
                 hazard_class=hazard_class,
-                category=normalise_category(found.category),
-                h_code=carry_h_code(found, base_code),
+                category=found.category,
+                h_code=carry_h_code(found.h_code, base_code),
                 derivation=single_ingredient_derivation(rule, term),
                 confidence="high",
             )
@@ -680,23 +688,28 @@ def _stot_bands(
     ]
     for target, categories, generic_limit in bands:
         for component in context.components:
-            found = component.classification_in(hazard_class, categories)
+            found = component.effective_in(hazard_class, categories)
             if found is None:
                 continue
-            limit, note = limit_for(component, hazard_class, [found.category], generic_limit)
+            limit, notes = resolve_limit(
+                component, found, hazard_class, [found.category], generic_limit
+            )
             if component.concentration_pct < limit:
                 continue
             term = Term(
                 component=component.name,
-                category=normalise_category(found.category),
+                category=found.category,
                 concentration_pct=component.concentration_pct,
                 limit_pct=limit,
-                notes=(note, f"Cat {found.category} ingredient gives mixture Cat {target}"),
+                notes=(
+                    *notes,
+                    f"Cat {found.category} ingredient gives mixture Cat {target}",
+                ),
             )
             return MixtureHazard(
                 hazard_class=hazard_class,
                 category=target,
-                h_code=carry_h_code(found, h_codes[target]),
+                h_code=carry_h_code(found.h_code, h_codes[target]),
                 derivation=single_ingredient_derivation(rule, term),
                 confidence="high",
             )
@@ -722,11 +735,13 @@ def classify_stot_single_exposure(context: MixtureContext) -> Outcome:
     for effect_code in rules.STOT_SE_CAT3_H_CODES:
         terms: list[Term] = []
         for component in context.components:
+            matched = False
             for found in component.classifications(HazardClass.STOT_SINGLE_EXPOSURE):
                 if normalise_category(found.category) != "3":
                     continue
                 if found.h_code.strip().upper() != effect_code:
                     continue
+                matched = True
                 limit, note = limit_for(
                     component,
                     HazardClass.STOT_SINGLE_EXPOSURE,
@@ -742,6 +757,22 @@ def classify_stot_single_exposure(context: MixtureContext) -> Outcome:
                         notes=(note, f"Cat 3 effect {effect_code}"),
                     )
                 )
+            if matched:
+                continue
+            # No Cat 3 classification: an Annex VI Cat 3 band makes the substance an
+            # ingredient of the effect the band implies.
+            band = component.effective_in(HazardClass.STOT_SINGLE_EXPOSURE, {"3"})
+            if band is None or not band.from_scl or band.h_code != effect_code:
+                continue
+            terms.append(
+                Term(
+                    component=component.name,
+                    category="3",
+                    concentration_pct=component.concentration_pct,
+                    limit_pct=band.limit_pct or rules.STOT_CAT3_LIMIT_PCT,
+                    notes=(*band.notes, f"Cat 3 effect {effect_code}"),
+                )
+            )
         total = ratio_sum(terms)
         if total >= 1.0:
             hazards.append(
@@ -776,11 +807,12 @@ def classify_aspiration_hazard(context: MixtureContext) -> Outcome:
     """Classify aspiration hazard from the Cat 1 ingredient sum and the viscosity (Ch. 3.10)."""
     terms: list[Term] = []
     for component in context.components:
-        found = component.classification_in(HazardClass.ASPIRATION_HAZARD, {"1"})
+        found = component.effective_in(HazardClass.ASPIRATION_HAZARD, {"1"})
         if found is None:
             continue
-        limit, note = limit_for(
+        limit, notes = resolve_limit(
             component,
+            found,
             HazardClass.ASPIRATION_HAZARD,
             ["1"],
             rules.ASPIRATION_SUM_LIMIT_PCT,
@@ -788,10 +820,10 @@ def classify_aspiration_hazard(context: MixtureContext) -> Outcome:
         terms.append(
             Term(
                 component=component.name,
-                category=normalise_category(found.category),
+                category=found.category,
                 concentration_pct=component.concentration_pct,
                 limit_pct=limit,
-                notes=(note,),
+                notes=notes,
             )
         )
 
