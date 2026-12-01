@@ -1,0 +1,4150 @@
+{
+  "metadata": {
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/ghs/",
+    "source_name": "PubChem GHS Classification Summary (NCBI, public domain)",
+    "ghs_revision": "Rev. 11 (2025)",
+    "retrieved_date": "2026-12-02",
+    "generator": "scripts/build_ghs_codes.py",
+    "notes": "Combined precautionary statements are not defined on the source page; their text is composed from the atomic statements on the same page, in code order, and marked text_source=composed.",
+    "unresolved_precautionary_codes": [
+      "P504"
+    ],
+    "unresolved_note": "These P-codes are referenced by the hazard table but never defined on the source page, so no text is available for them. They are deliberately absent from precautionary_statements: a label builder must omit them and say so rather than invent the wording."
+  },
+  "hazard_statements": {
+    "H200": {
+      "code": "H200",
+      "text": "Unstable Explosive",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "Unstable Explosive"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P201",
+          "P202",
+          "P281"
+        ],
+        "response": [
+          "P372",
+          "P373",
+          "P380"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": true
+    },
+    "H201": {
+      "code": "H201",
+      "text": "Explosive; mass explosion hazard",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "-"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P230",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P380",
+          "P372",
+          "P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": true
+    },
+    "H202": {
+      "code": "H202",
+      "text": "Explosive; severe projection hazard",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "-"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P230",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P380",
+          "P372",
+          "P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": true
+    },
+    "H203": {
+      "code": "H203",
+      "text": "Explosive; fire, blast or projection hazard",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "-"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P230",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P380",
+          "P372",
+          "P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": true
+    },
+    "H204": {
+      "code": "H204",
+      "text": "Fire or projection hazard",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 2B"
+        },
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 2C"
+        }
+      ],
+      "pictograms": [
+        "GHS01",
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P210",
+          "P230",
+          "P234",
+          "P236",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P372+P380+P373",
+          "P370+P380+P375"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P503"
+        ]
+      },
+      "obsolete": false
+    },
+    "H205": {
+      "code": "H205",
+      "text": "May mass explode in fire",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "-"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P230",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P380",
+          "P372",
+          "P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": true
+    },
+    "H206": {
+      "code": "H206",
+      "text": "Fire, blast or projection hazard; increased risk of explosion if desensitizing agent is reduced",
+      "classes": [
+        {
+          "hazard_class": "Desensitized explosives",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P212",
+          "P230",
+          "P233",
+          "P280"
+        ],
+        "response": [
+          "P370+P380+P375"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H207": {
+      "code": "H207",
+      "text": "Fire or projection hazard; increased risk of explosion if desensitizing agent is reduced",
+      "classes": [
+        {
+          "hazard_class": "Desensitized explosives",
+          "category": "Category 2"
+        },
+        {
+          "hazard_class": "Desensitized explosives",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P212",
+          "P230",
+          "P233",
+          "P280"
+        ],
+        "response": [
+          "P370+P380+P375"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H208": {
+      "code": "H208",
+      "text": "Fire hazard; increased risk of explosion if desensitizing agent is reduced",
+      "classes": [
+        {
+          "hazard_class": "Desensitized explosives",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P212",
+          "P230",
+          "P233",
+          "P280"
+        ],
+        "response": [
+          "P371+P380+P375"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H209": {
+      "code": "H209",
+      "text": "Explosive",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 1"
+        },
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 2A"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P230",
+          "P210",
+          "P240",
+          "P250",
+          "P280",
+          "P203",
+          "P234",
+          "P236"
+        ],
+        "response": [
+          "P370+P372+P380+P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P503"
+        ]
+      },
+      "obsolete": false
+    },
+    "H210": {
+      "code": "H210",
+      "text": "Very sensitive",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P230",
+          "P210",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P372+P380+P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P503"
+        ]
+      },
+      "obsolete": false
+    },
+    "H211": {
+      "code": "H211",
+      "text": "Maybe sensitive",
+      "classes": [
+        {
+          "hazard_class": "Explosives",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P230",
+          "P210",
+          "P240",
+          "P250",
+          "P280"
+        ],
+        "response": [
+          "P370+P372+P380+P373"
+        ],
+        "storage": [
+          "P401"
+        ],
+        "disposal": [
+          "P504"
+        ]
+      },
+      "obsolete": false
+    },
+    "H220": {
+      "code": "H220",
+      "text": "Extremely flammable gas",
+      "classes": [
+        {
+          "hazard_class": "Flammable gases",
+          "category": "1A: Flammable gas, Pyrophoric gas, Chemically unstable gas A,B"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P210",
+          "P222",
+          "P280"
+        ],
+        "response": [
+          "P377",
+          "P381"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H221": {
+      "code": "H221",
+      "text": "Flammable gas",
+      "classes": [
+        {
+          "hazard_class": "Flammable gases",
+          "category": "1B"
+        },
+        {
+          "hazard_class": "Flammable gases",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210"
+        ],
+        "response": [
+          "P377",
+          "P381"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H222": {
+      "code": "H222",
+      "text": "Extremely flammable aerosol",
+      "classes": [
+        {
+          "hazard_class": "Aerosols",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P211",
+          "P251"
+        ],
+        "response": [],
+        "storage": [
+          "P410+P412"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H223": {
+      "code": "H223",
+      "text": "Flammable aerosol",
+      "classes": [
+        {
+          "hazard_class": "Aerosols",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P211",
+          "P251"
+        ],
+        "response": [],
+        "storage": [
+          "P410+P412"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H224": {
+      "code": "H224",
+      "text": "Extremely flammable liquid and vapor",
+      "classes": [
+        {
+          "hazard_class": "Flammable liquids",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P280"
+        ],
+        "response": [
+          "P303+P361+P353",
+          "P370+P378"
+        ],
+        "storage": [
+          "P403+P235"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H225": {
+      "code": "H225",
+      "text": "Highly Flammable liquid and vapor",
+      "classes": [
+        {
+          "hazard_class": "Flammable liquids",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P280"
+        ],
+        "response": [
+          "P303+P361+P353",
+          "P370+P378"
+        ],
+        "storage": [
+          "P403+P235"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H226": {
+      "code": "H226",
+      "text": "Flammable liquid and vapor",
+      "classes": [
+        {
+          "hazard_class": "Flammable liquids",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P280"
+        ],
+        "response": [
+          "P303+P361+P353",
+          "P370+P378"
+        ],
+        "storage": [
+          "P403+P235"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H227": {
+      "code": "H227",
+      "text": "Combustible liquid",
+      "classes": [
+        {
+          "hazard_class": "Flammable liquids",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P280"
+        ],
+        "response": [
+          "P370+P378"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H228": {
+      "code": "H228",
+      "text": "Flammable solid",
+      "classes": [
+        {
+          "hazard_class": "Flammable solids",
+          "category": "Category 1"
+        },
+        {
+          "hazard_class": "Flammable solids",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P240",
+          "P241",
+          "P280"
+        ],
+        "response": [
+          "P370+P378"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H229": {
+      "code": "H229",
+      "text": "Pressurized container: may burst if heated",
+      "classes": [
+        {
+          "hazard_class": "Aerosols",
+          "category": "Category 1"
+        },
+        {
+          "hazard_class": "Aerosols",
+          "category": "Category 2"
+        },
+        {
+          "hazard_class": "Aerosols",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P211",
+          "P251"
+        ],
+        "response": [],
+        "storage": [
+          "P410+P412"
+        ],
+        "disposal": []
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H230": {
+      "code": "H230",
+      "text": "May react explosively even in the absence of air",
+      "classes": [
+        {
+          "hazard_class": "Flammable gases",
+          "category": "1A, Chemically unstable gas A"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P210"
+        ],
+        "response": [
+          "P337",
+          "P381"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H231": {
+      "code": "H231",
+      "text": "May react explosively even in the absence of air at elevated pressure and/or temperature",
+      "classes": [
+        {
+          "hazard_class": "Flammable gases",
+          "category": "1A, Chemically unstable gas B"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P210"
+        ],
+        "response": [
+          "P337",
+          "P381"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H232": {
+      "code": "H232",
+      "text": "May ignite spontaneously if exposed to air",
+      "classes": [
+        {
+          "hazard_class": "Flammable gases",
+          "category": "1A, Pyrophoric gas"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P222",
+          "P280"
+        ],
+        "response": [
+          "P377",
+          "P381"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H240": {
+      "code": "H240",
+      "text": "Heating may cause an explosion",
+      "classes": [
+        {
+          "hazard_class": "Self-reactive substances and mixtures; Organic peroxides",
+          "category": "Type A"
+        }
+      ],
+      "pictograms": [
+        "GHS01"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P234",
+          "P235",
+          "P240",
+          "P280"
+        ],
+        "response": [
+          "P370+P372+P380+P373"
+        ],
+        "storage": [
+          "P403",
+          "P410",
+          "P411",
+          "P420"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H241": {
+      "code": "H241",
+      "text": "Heating may cause a fire or explosion",
+      "classes": [
+        {
+          "hazard_class": "Self-reactive substances and mixtures; Organic peroxides",
+          "category": "Type B"
+        }
+      ],
+      "pictograms": [
+        "GHS01",
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P234",
+          "P235",
+          "P240",
+          "P280"
+        ],
+        "response": [
+          "P370+P380+P375[+P378]"
+        ],
+        "storage": [
+          "P403",
+          "P410",
+          "P411",
+          "P420"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H242": {
+      "code": "H242",
+      "text": "Heating may cause a fire",
+      "classes": [
+        {
+          "hazard_class": "Self-reactive substances and mixtures; Organic peroxides",
+          "category": "Type C, D"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P234",
+          "P235",
+          "P240",
+          "P280"
+        ],
+        "response": [
+          "P370+P378"
+        ],
+        "storage": [
+          "P403",
+          "P410",
+          "P411",
+          "P420"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H250": {
+      "code": "H250",
+      "text": "Catches fire spontaneously if exposed to air",
+      "classes": [
+        {
+          "hazard_class": "Pyrophoric liquids",
+          "category": "Category 1"
+        },
+        {
+          "hazard_class": "Pyrophoric solids",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P222",
+          "P231",
+          "P233",
+          "P280"
+        ],
+        "response": [
+          "P302+P334",
+          "P370+P378",
+          "P302+P335+P334"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H251": {
+      "code": "H251",
+      "text": "Self-heating; may catch fire",
+      "classes": [
+        {
+          "hazard_class": "Self-heating substances and mixtures",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P235",
+          "P280"
+        ],
+        "response": [],
+        "storage": [
+          "P407",
+          "P410",
+          "P413",
+          "P420"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H252": {
+      "code": "H252",
+      "text": "Self-heating in large quantities; may catch fire",
+      "classes": [
+        {
+          "hazard_class": "Self-heating substances and mixtures",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P235",
+          "P280"
+        ],
+        "response": [],
+        "storage": [
+          "P407",
+          "P410",
+          "P413",
+          "P420"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H260": {
+      "code": "H260",
+      "text": "In contact with water releases flammable gases which may ignite spontaneously",
+      "classes": [
+        {
+          "hazard_class": "Substances and mixtures which in contact with water, emit flammable gases",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P223",
+          "P231+P232",
+          "P280"
+        ],
+        "response": [
+          "P302+P335+P334",
+          "P370+P378"
+        ],
+        "storage": [
+          "P402+P404"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H261": {
+      "code": "H261",
+      "text": "In contact with water releases flammable gas",
+      "classes": [
+        {
+          "hazard_class": "Substances and mixtures which in contact with water, emit flammable gases",
+          "category": "Category 2"
+        },
+        {
+          "hazard_class": "Substances and mixtures which in contact with water, emit flammable gases",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS02"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P223",
+          "P231+P232",
+          "P280"
+        ],
+        "response": [
+          "P302+P335+P334",
+          "P370+P378"
+        ],
+        "storage": [
+          "P402+P404"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H270": {
+      "code": "H270",
+      "text": "May cause or intensify fire; oxidizer",
+      "classes": [
+        {
+          "hazard_class": "Oxidizing gases",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS03"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P220",
+          "P244"
+        ],
+        "response": [
+          "P370+P376"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H271": {
+      "code": "H271",
+      "text": "May cause fire or explosion; strong Oxidizer",
+      "classes": [
+        {
+          "hazard_class": "Oxidizing liquids; Oxidizing solids",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS03"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P220",
+          "P280",
+          "P283"
+        ],
+        "response": [
+          "P306+P360",
+          "P371+P380+P375",
+          "P370+P378"
+        ],
+        "storage": [
+          "P420"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H272": {
+      "code": "H272",
+      "text": "May intensify fire; oxidizer",
+      "classes": [
+        {
+          "hazard_class": "Oxidizing liquids; Oxidizing solids",
+          "category": "Category 2"
+        },
+        {
+          "hazard_class": "Oxidizing liquids; Oxidizing solids",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS03"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P220",
+          "P280"
+        ],
+        "response": [
+          "P370+P378"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false,
+      "signal_word_variants": [
+        "Danger",
+        "Warning"
+      ]
+    },
+    "H280": {
+      "code": "H280",
+      "text": "Contains gas under pressure; may explode if heated",
+      "classes": [
+        {
+          "hazard_class": "Gases under pressure",
+          "category": "Compressed gas, Liquefied gas, Dissolved gas"
+        }
+      ],
+      "pictograms": [
+        "GHS04"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [],
+        "storage": [
+          "P410+P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H281": {
+      "code": "H281",
+      "text": "Contains refrigerated gas; may cause cryogenic burns or injury",
+      "classes": [
+        {
+          "hazard_class": "Gases under pressure",
+          "category": "Refrigerated liquefied gas"
+        }
+      ],
+      "pictograms": [
+        "GHS04"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P282"
+        ],
+        "response": [
+          "P336+P317"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H282": {
+      "code": "H282",
+      "text": "Extremely flammable chemical under pressure: may explode if heated",
+      "classes": [
+        {
+          "hazard_class": "Chemicals under pressure",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS02",
+        "GHS04"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P211"
+        ],
+        "response": [
+          "P370+P378",
+          "P376",
+          "P381"
+        ],
+        "storage": [
+          "P410+P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H283": {
+      "code": "H283",
+      "text": "Flammable chemical under pressure: may explode if heated",
+      "classes": [
+        {
+          "hazard_class": "Chemicals under pressure",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS02",
+        "GHS04"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210",
+          "P211"
+        ],
+        "response": [
+          "P370+P378",
+          "P376",
+          "P381"
+        ],
+        "storage": [
+          "P410+P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H284": {
+      "code": "H284",
+      "text": "Chemical under pressure: may explode if heated",
+      "classes": [
+        {
+          "hazard_class": "Chemicals under pressure",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS04"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P210"
+        ],
+        "response": [
+          "P376"
+        ],
+        "storage": [
+          "P410+P403"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H290": {
+      "code": "H290",
+      "text": "May be corrosive to metals",
+      "classes": [
+        {
+          "hazard_class": "Corrosive to Metals",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS05"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P234"
+        ],
+        "response": [
+          "P390"
+        ],
+        "storage": [
+          "P406"
+        ],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H300": {
+      "code": "H300",
+      "text": "Fatal if swallowed",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, oral",
+          "category": "Category 1, 2"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P301+P316",
+          "P321",
+          "P330"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H301": {
+      "code": "H301",
+      "text": "Toxic if swallowed",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, oral",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P301+P316",
+          "P321",
+          "P330"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H302": {
+      "code": "H302",
+      "text": "Harmful if swallowed",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, oral",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P301+P317",
+          "P330"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H303": {
+      "code": "H303",
+      "text": "May be harmful if swallowed",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, oral",
+          "category": "Category 5"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P301+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H304": {
+      "code": "H304",
+      "text": "May be fatal if swallowed and enters airways",
+      "classes": [
+        {
+          "hazard_class": "Aspiration hazard",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P301+P316",
+          "P331"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H305": {
+      "code": "H305",
+      "text": "May be harmful if swallowed and enters airways",
+      "classes": [
+        {
+          "hazard_class": "Aspiration hazard",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P301+P316",
+          "P331"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H310": {
+      "code": "H310",
+      "text": "Fatal in contact with skin",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, dermal",
+          "category": "Category 1, 2"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P262",
+          "P264",
+          "P270",
+          "P280"
+        ],
+        "response": [
+          "P302+P352",
+          "P316",
+          "P321",
+          "P361+P364"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H311": {
+      "code": "H311",
+      "text": "Toxic in contact with skin",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, dermal",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P262",
+          "P264",
+          "P270",
+          "P280"
+        ],
+        "response": [
+          "P302+P352",
+          "P316",
+          "P321",
+          "P361+P364"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H312": {
+      "code": "H312",
+      "text": "Harmful in contact with skin",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, dermal",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P280"
+        ],
+        "response": [
+          "P302+P352",
+          "P317",
+          "P321",
+          "P362+P364"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H313": {
+      "code": "H313",
+      "text": "May be harmful in contact with skin",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, dermal",
+          "category": "Category 5"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P302+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H314": {
+      "code": "H314",
+      "text": "Causes severe skin burns and eye damage",
+      "classes": [
+        {
+          "hazard_class": "Skin corrosion/irritation",
+          "category": "Category 1, 1A, 1B, 1C"
+        }
+      ],
+      "pictograms": [
+        "GHS05"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P260",
+          "P264",
+          "P280"
+        ],
+        "response": [
+          "P301+P330+P331",
+          "P302+P361+P354",
+          "P363",
+          "P304+P340",
+          "P316",
+          "P321",
+          "P305+P354+P338"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H315": {
+      "code": "H315",
+      "text": "Causes skin irritation",
+      "classes": [
+        {
+          "hazard_class": "Skin corrosion/irritation",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P264",
+          "P280"
+        ],
+        "response": [
+          "P302+P352",
+          "P321",
+          "P332+P317",
+          "P362+P364"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H316": {
+      "code": "H316",
+      "text": "Causes mild skin irritation",
+      "classes": [
+        {
+          "hazard_class": "Skin corrosion/irritation",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P332+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H317": {
+      "code": "H317",
+      "text": "May cause an allergic skin reaction",
+      "classes": [
+        {
+          "hazard_class": "Sensitization, Skin",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P261",
+          "P272",
+          "P280"
+        ],
+        "response": [
+          "P302+P352",
+          "P333+P317",
+          "P321",
+          "P362+P364"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H318": {
+      "code": "H318",
+      "text": "Causes serious eye damage",
+      "classes": [
+        {
+          "hazard_class": "Serious eye damage/eye irritation",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS05"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P264+P265",
+          "P280"
+        ],
+        "response": [
+          "P305+P354+P338",
+          "P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H319": {
+      "code": "H319",
+      "text": "Causes serious eye irritation",
+      "classes": [
+        {
+          "hazard_class": "Serious eye damage/eye irritation",
+          "category": "Category 2A"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P264+P265",
+          "P280"
+        ],
+        "response": [
+          "P305+P351+P338",
+          "P337+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H320": {
+      "code": "H320",
+      "text": "Causes eye irritation",
+      "classes": [
+        {
+          "hazard_class": "Serious eye damage/eye irritation",
+          "category": "Category 2B"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P264+P265"
+        ],
+        "response": [
+          "P305+P351+P338",
+          "P337+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H330": {
+      "code": "H330",
+      "text": "Fatal if inhaled",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, inhalation",
+          "category": "Category 1, 2"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P260",
+          "P271",
+          "P284"
+        ],
+        "response": [
+          "P304+P340",
+          "P316",
+          "P320"
+        ],
+        "storage": [
+          "P403+P233",
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H331": {
+      "code": "H331",
+      "text": "Toxic if inhaled",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, inhalation",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS06"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P261",
+          "P271"
+        ],
+        "response": [
+          "P304+P340",
+          "P316",
+          "P321"
+        ],
+        "storage": [
+          "P403+P233",
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H332": {
+      "code": "H332",
+      "text": "Harmful if inhaled",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, inhalation",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P261",
+          "P271"
+        ],
+        "response": [
+          "P304+P340",
+          "P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H333": {
+      "code": "H333",
+      "text": "May be harmful if inhaled",
+      "classes": [
+        {
+          "hazard_class": "Acute toxicity, inhalation",
+          "category": "Category 5"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [
+          "P304+P317"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H334": {
+      "code": "H334",
+      "text": "May cause allergy or asthma symptoms or breathing difficulties if inhaled",
+      "classes": [
+        {
+          "hazard_class": "Sensitization, respiratory",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P233",
+          "P260",
+          "P271",
+          "P284"
+        ],
+        "response": [
+          "P304+P340",
+          "P342+P316"
+        ],
+        "storage": [
+          "P403"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H335": {
+      "code": "H335",
+      "text": "May cause respiratory irritation",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, single exposure; Respiratory tract irritation",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P261",
+          "P271"
+        ],
+        "response": [
+          "P304+P340",
+          "P319"
+        ],
+        "storage": [
+          "P403+P233",
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H336": {
+      "code": "H336",
+      "text": "May cause drowsiness or dizziness",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, single exposure; Narcotic effects",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P261",
+          "P271"
+        ],
+        "response": [
+          "P304+P340",
+          "P319"
+        ],
+        "storage": [
+          "P403+P233",
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H340": {
+      "code": "H340",
+      "text": "May cause genetic defects",
+      "classes": [
+        {
+          "hazard_class": "Germ cell mutagenicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H341": {
+      "code": "H341",
+      "text": "Suspected of causing genetic defects",
+      "classes": [
+        {
+          "hazard_class": "Germ cell mutagenicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H350": {
+      "code": "H350",
+      "text": "May cause cancer",
+      "classes": [
+        {
+          "hazard_class": "Carcinogenicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H350i": {
+      "code": "H350i",
+      "text": "May cause cancer by inhalation",
+      "classes": [
+        {
+          "hazard_class": "Carcinogenicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H351": {
+      "code": "H351",
+      "text": "Suspected of causing cancer",
+      "classes": [
+        {
+          "hazard_class": "Carcinogenicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360": {
+      "code": "H360",
+      "text": "May damage fertility or the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360D": {
+      "code": "H360D",
+      "text": "May damage the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360Df": {
+      "code": "H360Df",
+      "text": "May damage the unborn child; Suspected of damaging fertility",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360F": {
+      "code": "H360F",
+      "text": "May damage fertility",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360FD": {
+      "code": "H360FD",
+      "text": "May damage fertility; May damage the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H360Fd": {
+      "code": "H360Fd",
+      "text": "May damage fertility; Suspected of damaging the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 1, 1A, 1B"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H361": {
+      "code": "H361",
+      "text": "Suspected of damaging fertility or the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H361d": {
+      "code": "H361d",
+      "text": "Suspected of damaging the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H361f": {
+      "code": "H361f",
+      "text": "Suspected of damaging fertility",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H361fd": {
+      "code": "H361fd",
+      "text": "Suspected of damaging fertility; Suspected of damaging the unborn child",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P280"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H362": {
+      "code": "H362",
+      "text": "May cause harm to breast-fed children",
+      "classes": [
+        {
+          "hazard_class": "Reproductive toxicity, effects on or via lactation",
+          "category": "Additional category"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P203",
+          "P260",
+          "P263",
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P318"
+        ],
+        "storage": [],
+        "disposal": []
+      },
+      "obsolete": false
+    },
+    "H370": {
+      "code": "H370",
+      "text": "Causes damage to organs",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, single exposure",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P260",
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P308+P316",
+          "P321"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H371": {
+      "code": "H371",
+      "text": "May cause damage to organs",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, single exposure",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P260",
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P308+P316"
+        ],
+        "storage": [
+          "P405"
+        ],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H372": {
+      "code": "H372",
+      "text": "Causes damage to organs through prolonged or repeated exposure",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, repeated exposure",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Danger",
+      "precautionary_codes": {
+        "prevention": [
+          "P260",
+          "P264",
+          "P270"
+        ],
+        "response": [
+          "P319"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H373": {
+      "code": "H373",
+      "text": "May causes damage to organs through prolonged or repeated exposure",
+      "classes": [
+        {
+          "hazard_class": "Specific target organ toxicity, repeated exposure",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS08"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P260"
+        ],
+        "response": [
+          "P319"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H400": {
+      "code": "H400",
+      "text": "Very toxic to aquatic life",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, acute hazard",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS09"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [
+          "P391"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H401": {
+      "code": "H401",
+      "text": "Toxic to aquatic life",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, acute hazard",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H402": {
+      "code": "H402",
+      "text": "Harmful to aquatic life",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, acute hazard",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H410": {
+      "code": "H410",
+      "text": "Very toxic to aquatic life with long lasting effects",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, long-term hazard",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS09"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [
+          "P391"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H411": {
+      "code": "H411",
+      "text": "Toxic to aquatic life with long lasting effects",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, long-term hazard",
+          "category": "Category 2"
+        }
+      ],
+      "pictograms": [
+        "GHS09"
+      ],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [
+          "P391"
+        ],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H412": {
+      "code": "H412",
+      "text": "Harmful to aquatic life with long lasting effects",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, long-term hazard",
+          "category": "Category 3"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H413": {
+      "code": "H413",
+      "text": "May cause long lasting harmful effects to aquatic life",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the aquatic environment, long-term hazard",
+          "category": "Category 4"
+        }
+      ],
+      "pictograms": [],
+      "signal_word": null,
+      "precautionary_codes": {
+        "prevention": [
+          "P273"
+        ],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P501"
+        ]
+      },
+      "obsolete": false
+    },
+    "H420": {
+      "code": "H420",
+      "text": "Harms public health and the environment by destroying ozone in the upper atmosphere",
+      "classes": [
+        {
+          "hazard_class": "Hazardous to the ozone layer",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P502"
+        ]
+      },
+      "obsolete": false
+    },
+    "H421": {
+      "code": "H421",
+      "text": "Harms public health and the environment by contributing to global warming",
+      "classes": [
+        {
+          "hazard_class": "Hazardous by contributing to global warming",
+          "category": "Category 1"
+        }
+      ],
+      "pictograms": [
+        "GHS07"
+      ],
+      "signal_word": "Warning",
+      "precautionary_codes": {
+        "prevention": [],
+        "response": [],
+        "storage": [],
+        "disposal": [
+          "P502"
+        ]
+      },
+      "obsolete": false
+    }
+  },
+  "precautionary_statements": {
+    "P101": {
+      "code": "P101",
+      "text": "If medical advice is needed, have product container or label at hand.",
+      "group": "general",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P102": {
+      "code": "P102",
+      "text": "Keep out of reach of children.",
+      "group": "general",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P103": {
+      "code": "P103",
+      "text": "Read carefully and follow all instructions.",
+      "group": "general",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P201": {
+      "code": "P201",
+      "text": "Obtain special instructions before use.",
+      "group": "prevention",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P202": {
+      "code": "P202",
+      "text": "Do not handle until all safety precautions have been read and understood.",
+      "group": "prevention",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P203": {
+      "code": "P203",
+      "text": "Obtain, read and follow all safety instructions before use.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P210": {
+      "code": "P210",
+      "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P211": {
+      "code": "P211",
+      "text": "Do not spray on an open flame or other ignition source.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P212": {
+      "code": "P212",
+      "text": "Avoid heating under confinement or reduction of the desensitized agent.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P220": {
+      "code": "P220",
+      "text": "Keep away from clothing and other combustible materials.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P221": {
+      "code": "P221",
+      "text": "Take any precaution to avoid mixing with combustibles/...",
+      "group": "prevention",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P222": {
+      "code": "P222",
+      "text": "Do not allow contact with air.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P223": {
+      "code": "P223",
+      "text": "Do not allow contact with water.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P230": {
+      "code": "P230",
+      "text": "Keep diluted with ...",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P231": {
+      "code": "P231",
+      "text": "Handle and store contents under inert gas/...",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P231+P232": {
+      "code": "P231+P232",
+      "text": "Handle and store contents under inert gas/... Protect from moisture.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P231",
+        "P232"
+      ]
+    },
+    "P232": {
+      "code": "P232",
+      "text": "Protect from moisture.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P233": {
+      "code": "P233",
+      "text": "Keep container tightly closed.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P234": {
+      "code": "P234",
+      "text": "Keep only in original container.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P235": {
+      "code": "P235",
+      "text": "Keep cool.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P236": {
+      "code": "P236",
+      "text": "Keep only in original packaging; Division .. in the transport configuraion.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P240": {
+      "code": "P240",
+      "text": "Ground/bond container and receiving equipment.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P241": {
+      "code": "P241",
+      "text": "Use explosion-proof [electrical/ventilating/lighting/.../] equipment.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P242": {
+      "code": "P242",
+      "text": "Use only non-sparking tools.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P243": {
+      "code": "P243",
+      "text": "Take precautionary measures against static discharge.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P244": {
+      "code": "P244",
+      "text": "Keep valves and fittings free from oil and grease.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P250": {
+      "code": "P250",
+      "text": "Do not subject to grinding/shock/friction/...",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P251": {
+      "code": "P251",
+      "text": "Do not pierce or burn, even after use.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P260": {
+      "code": "P260",
+      "text": "Do not breathe dust/fume/gas/mist/vapors/spray.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P261": {
+      "code": "P261",
+      "text": "Avoid breathing dust/fume/gas/mist/vapors/spray.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P262": {
+      "code": "P262",
+      "text": "Do not get in eyes, on skin, or on clothing.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P263": {
+      "code": "P263",
+      "text": "Avoid contact during pregnancy/while nursing.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P264": {
+      "code": "P264",
+      "text": "Wash hands [and ...] thoroughly after handling.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P264+P265": {
+      "code": "P264+P265",
+      "text": "Wash hands [and ...] thoroughly after handling. Do not touch eyes.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P264",
+        "P265"
+      ]
+    },
+    "P265": {
+      "code": "P265",
+      "text": "Do not touch eyes.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P270": {
+      "code": "P270",
+      "text": "Do not eat, drink or smoke when using this product.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P271": {
+      "code": "P271",
+      "text": "Use only outdoors or in a well-ventilated area.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P272": {
+      "code": "P272",
+      "text": "Contaminated work clothing should not be allowed out of the workplace.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P273": {
+      "code": "P273",
+      "text": "Avoid release to the environment.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P280": {
+      "code": "P280",
+      "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/...",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P281": {
+      "code": "P281",
+      "text": "Use personal protective equipment as required.",
+      "group": "prevention",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P282": {
+      "code": "P282",
+      "text": "Wear cold insulating glovesand either face shield or eye protection.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P283": {
+      "code": "P283",
+      "text": "Wear fire resistant or flame retardant clothing.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P284": {
+      "code": "P284",
+      "text": "[In case of inadequate ventilation] Wear respiratory protection.",
+      "group": "prevention",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P285": {
+      "code": "P285",
+      "text": "In case of inadequate ventilation wear respiratory protection.",
+      "group": "prevention",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P301": {
+      "code": "P301",
+      "text": "IF SWALLOWED:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P301+P316": {
+      "code": "P301+P316",
+      "text": "IF SWALLOWED: Get emergency medical help immediately.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P301",
+        "P316"
+      ]
+    },
+    "P301+P317": {
+      "code": "P301+P317",
+      "text": "IF SWALLOWED: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P301",
+        "P317"
+      ]
+    },
+    "P301+P330+P331": {
+      "code": "P301+P330+P331",
+      "text": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P301",
+        "P330",
+        "P331"
+      ]
+    },
+    "P302": {
+      "code": "P302",
+      "text": "IF ON SKIN:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P302+P317": {
+      "code": "P302+P317",
+      "text": "IF ON SKIN: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P302",
+        "P317"
+      ]
+    },
+    "P302+P334": {
+      "code": "P302+P334",
+      "text": "IF ON SKIN: Immerse in cool water [or wrap in wet bandages].",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P302",
+        "P334"
+      ]
+    },
+    "P302+P335+P334": {
+      "code": "P302+P335+P334",
+      "text": "IF ON SKIN: Brush off loose particles from skin. Immerse in cool water [or wrap in wet bandages].",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P302",
+        "P335",
+        "P334"
+      ]
+    },
+    "P302+P352": {
+      "code": "P302+P352",
+      "text": "IF ON SKIN: Wash with plenty of water/...",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P302",
+        "P352"
+      ]
+    },
+    "P302+P361+P354": {
+      "code": "P302+P361+P354",
+      "text": "IF ON SKIN: Take off immediately all contaminated clothing. Immediately rinse with water for several minutes.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P302",
+        "P361",
+        "P354"
+      ]
+    },
+    "P303": {
+      "code": "P303",
+      "text": "IF ON SKIN (or hair):",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P303+P361+P353": {
+      "code": "P303+P361+P353",
+      "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower].",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P303",
+        "P361",
+        "P353"
+      ]
+    },
+    "P304": {
+      "code": "P304",
+      "text": "IF INHALED:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P304+P317": {
+      "code": "P304+P317",
+      "text": "IF INHALED: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P304",
+        "P317"
+      ]
+    },
+    "P304+P340": {
+      "code": "P304+P340",
+      "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P304",
+        "P340"
+      ]
+    },
+    "P305": {
+      "code": "P305",
+      "text": "IF IN EYES:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P305+P351+P338": {
+      "code": "P305+P351+P338",
+      "text": "IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P305",
+        "P351",
+        "P338"
+      ]
+    },
+    "P305+P354+P338": {
+      "code": "P305+P354+P338",
+      "text": "IF IN EYES: Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P305",
+        "P354",
+        "P338"
+      ]
+    },
+    "P306": {
+      "code": "P306",
+      "text": "IF ON CLOTHING:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P306+P360": {
+      "code": "P306+P360",
+      "text": "IF ON CLOTHING: Rinse immediately contaminated clothing and skin with plenty of water before removing clothes.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P306",
+        "P360"
+      ]
+    },
+    "P307": {
+      "code": "P307",
+      "text": "IF exposed:",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P308": {
+      "code": "P308",
+      "text": "IF exposed or concerned:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P308+P316": {
+      "code": "P308+P316",
+      "text": "IF exposed or concerned: Get emergency medical help immediately.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P308",
+        "P316"
+      ]
+    },
+    "P309": {
+      "code": "P309",
+      "text": "IF exposed or if you feel unwell",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P310": {
+      "code": "P310",
+      "text": "Immediately call a POISON CENTER or doctor/physician.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P311": {
+      "code": "P311",
+      "text": "Call a POISON CENTER or doctor/...",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P312": {
+      "code": "P312",
+      "text": "Call a POISON CENTER or doctor/... if you feel unwell.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P313": {
+      "code": "P313",
+      "text": "Get medical advice/attention.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P314": {
+      "code": "P314",
+      "text": "Get medical advice/attention if you feel unwell.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P315": {
+      "code": "P315",
+      "text": "Get immediate medical advice/attention.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P316": {
+      "code": "P316",
+      "text": "Get emergency medical help immediately.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P317": {
+      "code": "P317",
+      "text": "Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P318": {
+      "code": "P318",
+      "text": "if exposed or concerned, get medical advice.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P319": {
+      "code": "P319",
+      "text": "Get medical help if you feel unwell.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P320": {
+      "code": "P320",
+      "text": "Specific treatment is urgent (see ... on this label).",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P321": {
+      "code": "P321",
+      "text": "Specific treatment (see information on this label and safety datasheet)).",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P322": {
+      "code": "P322",
+      "text": "Specific treatment is urgent (see information on the safety datasheet)",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P323": {
+      "code": "P323",
+      "text": "Specific measures (see information on the safety datasheet).",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P330": {
+      "code": "P330",
+      "text": "Rinse mouth.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P331": {
+      "code": "P331",
+      "text": "Do NOT induce vomiting.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P332": {
+      "code": "P332",
+      "text": "IF SKIN irritation occurs:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P332+P317": {
+      "code": "P332+P317",
+      "text": "IF SKIN irritation occurs: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P332",
+        "P317"
+      ]
+    },
+    "P333": {
+      "code": "P333",
+      "text": "If skin irritation or rash occurs:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P333+P317": {
+      "code": "P333+P317",
+      "text": "If skin irritation or rash occurs: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P333",
+        "P317"
+      ]
+    },
+    "P334": {
+      "code": "P334",
+      "text": "Immerse in cool water [or wrap in wet bandages].",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P335": {
+      "code": "P335",
+      "text": "Brush off loose particles from skin.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P336": {
+      "code": "P336",
+      "text": "Immediately thaw frosted parts with lukewarm water. Do not rub affected area.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P336+P317": {
+      "code": "P336+P317",
+      "text": "Immediately thaw frosted parts with lukewarm water. Do not rub affected area. Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P336",
+        "P317"
+      ]
+    },
+    "P337": {
+      "code": "P337",
+      "text": "If eye irritation persists:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P337+P317": {
+      "code": "P337+P317",
+      "text": "If eye irritation persists: Get emergency medical help.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P337",
+        "P317"
+      ]
+    },
+    "P338": {
+      "code": "P338",
+      "text": "Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P340": {
+      "code": "P340",
+      "text": "Remove person to fresh air and keep comfortable for breathing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P341": {
+      "code": "P341",
+      "text": "If breathing is difficult, remove victim to fresh air and keep at rest in a position comfortable for breathing.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P342": {
+      "code": "P342",
+      "text": "If experiencing respiratory symptoms:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P342+P316": {
+      "code": "P342+P316",
+      "text": "If experiencing respiratory symptoms: Get emergency medical help immediately.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P342",
+        "P316"
+      ]
+    },
+    "P350": {
+      "code": "P350",
+      "text": "Gently wash with plenty of soap and water.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P351": {
+      "code": "P351",
+      "text": "Rinse cautiously with water for several minutes.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P352": {
+      "code": "P352",
+      "text": "Wash with plenty of water/...",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P353": {
+      "code": "P353",
+      "text": "Rinse skin with water [or shower].",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P354": {
+      "code": "P354",
+      "text": "Immediately rinse with water for several minutes.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P360": {
+      "code": "P360",
+      "text": "Rinse immediately contaminated clothing and skin with plenty of water before removing clothes.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P361": {
+      "code": "P361",
+      "text": "Take off immediately all contaminated clothing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P361+P364": {
+      "code": "P361+P364",
+      "text": "Take off immediately all contaminated clothing. And wash it before reuse.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P361",
+        "P364"
+      ]
+    },
+    "P362": {
+      "code": "P362",
+      "text": "Take off contaminated clothing.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P362+P364": {
+      "code": "P362+P364",
+      "text": "Take off contaminated clothing. And wash it before reuse.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P362",
+        "P364"
+      ]
+    },
+    "P363": {
+      "code": "P363",
+      "text": "Wash contaminated clothing before reuse.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P364": {
+      "code": "P364",
+      "text": "And wash it before reuse.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P370": {
+      "code": "P370",
+      "text": "In case of fire:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P370+P372+P380+P373": {
+      "code": "P370+P372+P380+P373",
+      "text": "In case of fire: Explosion risk. Evacuate area. DO NOT fight fire when fire reaches explosives.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P372",
+        "P380",
+        "P373"
+      ]
+    },
+    "P370+P376": {
+      "code": "P370+P376",
+      "text": "In case of fire: Stop leak if safe to do so.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P376"
+      ]
+    },
+    "P370+P378": {
+      "code": "P370+P378",
+      "text": "In case of fire: Use ... to extinguish.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P378"
+      ]
+    },
+    "P370+P380": {
+      "code": "P370+P380",
+      "text": "In case of fire: Evacuate area.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P380"
+      ]
+    },
+    "P370+P380+P375": {
+      "code": "P370+P380+P375",
+      "text": "In case of fire: Evacuate area. Fight fire remotely due to the risk of explorsion.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P380",
+        "P375"
+      ]
+    },
+    "P370+P380+P375[+P378]": {
+      "code": "P370+P380+P375[+P378]",
+      "text": "In case of fire: Evacuate area. Fight fire remotely due to the risk of explorsion. [Use ... to extinguish.]",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P370",
+        "P380",
+        "P375",
+        "P378"
+      ],
+      "optional_parts": [
+        "P378"
+      ]
+    },
+    "P371": {
+      "code": "P371",
+      "text": "In case of major fire and large quantities:",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P371+P380+P375": {
+      "code": "P371+P380+P375",
+      "text": "In case of major fire and large quantities: Evacuate area. Fight fire remotely due to the risk of explorsion.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P371",
+        "P380",
+        "P375"
+      ]
+    },
+    "P372": {
+      "code": "P372",
+      "text": "Explosion risk.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P373": {
+      "code": "P373",
+      "text": "DO NOT fight fire when fire reaches explosives.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P374": {
+      "code": "P374",
+      "text": "Fight fire with normal precautions from a reasonable distance.",
+      "group": "response",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P375": {
+      "code": "P375",
+      "text": "Fight fire remotely due to the risk of explorsion.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P376": {
+      "code": "P376",
+      "text": "Stop leak if safe to do so.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P377": {
+      "code": "P377",
+      "text": "Leaking gas fire: Do not extinguish, unless leak can be stopped safely.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P378": {
+      "code": "P378",
+      "text": "Use ... to extinguish.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P380": {
+      "code": "P380",
+      "text": "Evacuate area.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P381": {
+      "code": "P381",
+      "text": "In case of leakage, eliminate all ignition sources.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P390": {
+      "code": "P390",
+      "text": "Absorb spillage to prevent material damage.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P391": {
+      "code": "P391",
+      "text": "Collect spillage.",
+      "group": "response",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P401": {
+      "code": "P401",
+      "text": "Store in accordance with ...",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P402": {
+      "code": "P402",
+      "text": "Store in a dry place.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P402+P404": {
+      "code": "P402+P404",
+      "text": "Store in a dry place. Store in a closed container.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P402",
+        "P404"
+      ]
+    },
+    "P403": {
+      "code": "P403",
+      "text": "Store in a well-ventilated place.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P403+P233": {
+      "code": "P403+P233",
+      "text": "Store in a well-ventilated place. Keep container tightly closed.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P403",
+        "P233"
+      ]
+    },
+    "P403+P235": {
+      "code": "P403+P235",
+      "text": "Store in a well-ventilated place. Keep cool.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P403",
+        "P235"
+      ]
+    },
+    "P404": {
+      "code": "P404",
+      "text": "Store in a closed container.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P405": {
+      "code": "P405",
+      "text": "Store locked up.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P406": {
+      "code": "P406",
+      "text": "Store in corrosive resistant/... container with a resistant inner liner.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P407": {
+      "code": "P407",
+      "text": "Maintain air gap between stacks or pallets.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P410": {
+      "code": "P410",
+      "text": "Protect from sunlight.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P410+P403": {
+      "code": "P410+P403",
+      "text": "Protect from sunlight. Store in a well-ventilated place.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P410",
+        "P403"
+      ]
+    },
+    "P410+P412": {
+      "code": "P410+P412",
+      "text": "Protect from sunlight. Do not expose to temperatures exceeding 50 °C/ 122 °F.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "composed",
+      "composed_from": [
+        "P410",
+        "P412"
+      ]
+    },
+    "P411": {
+      "code": "P411",
+      "text": "Store at temperatures not exceeding ... °C/...°F.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P412": {
+      "code": "P412",
+      "text": "Do not expose to temperatures exceeding 50 °C/ 122 °F.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P413": {
+      "code": "P413",
+      "text": "Store bulk masses greater than ... kg/...lbs at temperatures not exceeding ... °C/...°F.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P420": {
+      "code": "P420",
+      "text": "Store separately.",
+      "group": "storage",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P422": {
+      "code": "P422",
+      "text": "Store contents under ...",
+      "group": "storage",
+      "obsolete": true,
+      "text_source": "pubchem"
+    },
+    "P501": {
+      "code": "P501",
+      "text": "Dispose of contents/container to ...",
+      "group": "disposal",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P502": {
+      "code": "P502",
+      "text": "Refer to manufacturer or supplier for information on recovery or recycling",
+      "group": "disposal",
+      "obsolete": false,
+      "text_source": "pubchem"
+    },
+    "P503": {
+      "code": "P503",
+      "text": "Refer to manufacturer/supplier... for information on disposal/recovery/recycling.",
+      "group": "disposal",
+      "obsolete": false,
+      "text_source": "pubchem"
+    }
+  }
+}

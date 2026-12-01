@@ -342,6 +342,40 @@ FLAMMABLE_BOILING_POINT_ASSUMPTION: Final = (
 )
 
 # --------------------------------------------------------------------------------------
+# Label elements — pictogram precedence and statement redundancy
+# --------------------------------------------------------------------------------------
+
+GHS_CODES_FILENAME: Final = "ghs_codes.json"
+"""The generated PubChem dataset, under ``rule_engine/data/``."""
+
+PICTOGRAM_PRECEDENCE_RULE: Final = Rule(
+    rule_id="label.pictogram_precedence",
+    citation="UN GHS Rev.11 §1.4.10.5.3.1; EU CLP Art. 26 (pictogram precedence)",
+)
+STATEMENT_REDUNDANCY_RULE: Final = Rule(
+    rule_id="label.statement_redundancy",
+    citation="UN GHS Rev.11 Annex 3 §A3.1.2; EU CLP Art. 27 (redundant hazard statements)",
+)
+
+SKULL_PICTOGRAM: Final = "GHS06"
+CORROSION_PICTOGRAM: Final = "GHS05"
+HEALTH_HAZARD_PICTOGRAM: Final = "GHS08"
+EXCLAMATION_PICTOGRAM: Final = "GHS07"
+
+IRRITATION_H_CODES: Final = frozenset({"H315", "H319"})
+"""Skin irritation and eye irritation: the GHS07 uses that GHS05 and GHS08 displace."""
+
+SKIN_SENSITISATION_H_CODES: Final = frozenset({"H317"})
+"""Skin sensitisation: the GHS07 use that a respiratory sensitiser's GHS08 displaces."""
+
+RESPIRATORY_SENSITISATION_H_CODES: Final = frozenset({"H334"})
+"""Respiratory sensitisation, which is what makes rule (c) apply."""
+
+REDUNDANT_STATEMENTS: Final[dict[str, str]] = {"H318": "H314", "H400": "H410"}
+"""A statement omitted when the statement it maps to is also on the label."""
+
+
+# --------------------------------------------------------------------------------------
 # Classes this engine will not classify without mixture test data
 # --------------------------------------------------------------------------------------
 
