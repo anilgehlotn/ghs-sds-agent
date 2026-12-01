@@ -1,0 +1,9 @@
+{
+  "status": "SUCCESS",
+  "message": "",
+  "cml": "<cml xmlns=\"http://www.xml-cml.org/schema\" convention=\"conventions:molecular\" xmlns:conventions=\"http://www.xml-cml.org/convention/\" xmlns:cmlDict=\"http://www.xml-cml.org/dictionary/cml/\" xmlns:nameDict=\"http://www.xml-cml.org/dictionary/cml/name/\">\n  <molecule id=\"m1\">\n    <name dictRef=\"nameDict:unknown\">chlorane</name>\n    <atomArray>\n      <atom id=\"a1\" elementType=\"Cl\">\n        <label value=\"1\" dictRef=\"cmlDict:locant\"/>\n        <label value=\"Cl\" dictRef=\"cmlDict:locant\"/>\n      </atom>\n      <atom id=\"a2\" elementType=\"H\"/>\n    </atomArray>\n    <bondArray>\n      <bond id=\"a1_a2\" atomRefs2=\"a1 a2\" order=\"S\"/>\n    </bondArray>\n  </molecule>\n</cml>",
+  "inchi": "InChI=1/ClH/h1H",
+  "stdinchi": "InChI=1S/ClH/h1H",
+  "stdinchikey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N",
+  "smiles": "Cl"
+}

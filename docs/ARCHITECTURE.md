@@ -106,6 +106,31 @@ is kept in the output.
 - Numeric SDS fields — Section 8 exposure limits, Section 9 mixture physical properties, Section 14
   transport — are rule-based or rendered as "Not determined — data/test required".
 
+## Assumptions
+
+Choices the data forced, each one visible in the output it affects. A reviewer should check
+these before trusting a classification.
+
+- **Hydrochloric acid uses the aqueous Annex VI entry** (index 017-002-01-X,
+  `hydrochloric acid ... %`), not the gas entry (017-002-00-2). Every evaluation mixture is an
+  aqueous solution and supplier SDSs for hydrochloric acid classify against this entry. The two
+  entries differ in kind, not only in limits: the aqueous entry is STOT SE 3 + Skin Corr. 1B with
+  specific concentration limits, while the gas entry is Press. Gas + Acute Tox. 3 + Skin Corr. 1A
+  with none. **This choice is not valid for hydrogen chloride gas** — a mixture containing the gas
+  would lose its acute inhalation toxicity. The choice and its reason are recorded in
+  `data/curated/annex_vi_selection.yaml`. The aqueous entry carries no CAS of its own, so it is
+  matched by EC number (231-595-7).
+- **Annex VI data comes from ECHA's unofficial Excel table**, ATP 23 (Commission Delegated
+  Regulation (EU) 2025/1222 of 20 June 2025). ECHA labels the spreadsheet unofficial and
+  disclaims responsibility for it; **the regulation text is authoritative** and wins over the
+  spreadsheet wherever they differ.
+- **Annex VI "*" entries are minimum classifications.** The classification is kept as stated and a
+  data gap is recorded against it, because a supplier may classify the substance more severely.
+  Only a single asterisk means this; `**` and `****` are ordinary footnote references.
+- **EUH statements are out of scope.** Supplemental EU hazard statements such as EUH031 are parsed,
+  reported as not applicable, and never classified. They would have to be added to the label by
+  hand.
+
 ## Key decisions
 
 - The LLM never assigns classification elements; the rule engine does, exposed to agents as a tool

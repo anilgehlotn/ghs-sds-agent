@@ -1,0 +1,22 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 313,
+        "MolecularFormula": "ClH",
+        "SMILES": "Cl",
+        "ConnectivitySMILES": "Cl",
+        "InChIKey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N",
+        "Title": "Hydrochloric Acid"
+      },
+      {
+        "CID": 18348331,
+        "MolecularFormula": "ClH",
+        "SMILES": "[H+].[Cl-]",
+        "ConnectivitySMILES": "[H+].[Cl-]",
+        "InChIKey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N",
+        "Title": "Hydron;chloride"
+      }
+    ]
+  }
+}
