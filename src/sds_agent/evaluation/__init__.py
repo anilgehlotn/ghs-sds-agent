@@ -1,5 +1,12 @@
-"""Evaluation support: ground-truth records and their loaders."""
+"""Evaluation support: ground-truth records, the eval runner and its reports."""
 
+from sds_agent.evaluation.categories import (
+    CATEGORIES_PATH,
+    MismatchCatalog,
+    MismatchCategory,
+    MismatchEntry,
+    load_categories,
+)
 from sds_agent.evaluation.ground_truth import (
     NOT_CLASSIFIED_NOTE,
     CompositionEntry,
@@ -10,14 +17,69 @@ from sds_agent.evaluation.ground_truth import (
     load_ground_truth,
     load_mixture,
 )
+from sds_agent.evaluation.report_markdown import (
+    results_json,
+    sds_eval_markdown,
+    summarise,
+    write_report,
+)
+from sds_agent.evaluation.runner import (
+    GROUND_TRUTH_DIR,
+    MIXTURE_DIR,
+    REPORT_DIR,
+    RESULTS_JSON,
+    RESULTS_MD,
+    UNRECOGNISED_CASE_ID,
+    UNRECOGNISED_NAME,
+    CodeComparison,
+    EvalReport,
+    ExtraCaseResult,
+    MismatchReport,
+    MixtureResult,
+    Totals,
+    categorise,
+    compare_h_codes,
+    mixture_files,
+    run_eval,
+    section_completeness,
+    unrecognised_case,
+)
 
 __all__ = [
+    "CATEGORIES_PATH",
+    "GROUND_TRUTH_DIR",
+    "MIXTURE_DIR",
     "NOT_CLASSIFIED_NOTE",
+    "REPORT_DIR",
+    "RESULTS_JSON",
+    "RESULTS_MD",
+    "UNRECOGNISED_CASE_ID",
+    "UNRECOGNISED_NAME",
+    "CodeComparison",
     "CompositionEntry",
+    "EvalReport",
     "ExpectedClassification",
+    "ExtraCaseResult",
     "GroundTruth",
     "GroundTruthHazard",
     "GroundTruthSource",
+    "MismatchCatalog",
+    "MismatchCategory",
+    "MismatchEntry",
+    "MismatchReport",
+    "MixtureResult",
+    "Totals",
+    "categorise",
+    "compare_h_codes",
+    "load_categories",
     "load_ground_truth",
     "load_mixture",
+    "mixture_files",
+    "results_json",
+    "run_eval",
+    "sds_eval_markdown",
+    "section_completeness",
+    "summarise",
+    "unrecognised_case",
+    "write_report",
 ]

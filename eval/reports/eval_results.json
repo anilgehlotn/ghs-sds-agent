@@ -1,0 +1,1571 @@
+{
+  "created_at": "2026-12-02T18:38:45.290915Z",
+  "manifest": {
+    "mode": "template",
+    "models": {
+      "identification_hazards": "template",
+      "emergency_response": "template",
+      "handling_exposure": "template",
+      "tox_eco_reg": "template"
+    },
+    "grounding": "Purple Book index (1899 chunks)",
+    "llm_provider": "template",
+    "llm_model": null,
+    "llm_mode": "cached",
+    "rule_pack": "un-ghs-rev11-clp-aligned",
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "substance_snapshot_id": "substances.json@8b01139c556c64e8",
+      "git_commit": "60ebdec2cabc06319ab5fdb4aed83819a10d59a4",
+      "git_dirty": true
+    }
+  },
+  "results": [
+    {
+      "id": "m1_ethanol_70",
+      "product_name": "Ethanol 70 % DAB",
+      "classification": {
+        "expected": [
+          "H225",
+          "H319"
+        ],
+        "ours": [
+          "H225"
+        ],
+        "matched": [
+          "H225"
+        ],
+        "missing": [
+          "H319"
+        ],
+        "extra": [],
+        "recall": 0.5,
+        "precision": 1.0
+      },
+      "label": {
+        "expected_signal_word": "Danger",
+        "our_signal_word": "Danger",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS02",
+          "GHS07"
+        ],
+        "our_pictograms": [
+          "GHS02"
+        ],
+        "pictograms_match": false
+      },
+      "p_statements": {
+        "expected": [
+          "P210",
+          "P233",
+          "P305+P351+P338"
+        ],
+        "ours": [
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P280",
+          "P303+P361+P353",
+          "P370+P378",
+          "P403+P235",
+          "P501"
+        ],
+        "matched": [
+          "P210",
+          "P233"
+        ],
+        "only_expected": [
+          "P305+P351+P338"
+        ],
+        "only_ours": [
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P280",
+          "P303+P361+P353",
+          "P370+P378",
+          "P403+P235",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 9,
+        "issues_by_layer": {
+          "L4": 9
+        },
+        "data_gaps": 1,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 2,
+          "filled": 2,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 3,
+          "not_determined": 3
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 3,
+          "not_determined": 1
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 3,
+          "not_determined": 2
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 2,
+          "not_determined": 4
+        },
+        {
+          "section": 11,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 10,
+          "filled": 10,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 1.55,
+      "fields_filled": 34,
+      "fields_total": 77
+    },
+    {
+      "id": "m2_xylenes",
+      "product_name": "Xylene (isomeric mixture) for analysis EMSURE® ACS,ISO,Reag. Ph Eur",
+      "classification": {
+        "expected": [
+          "H226",
+          "H304",
+          "H312",
+          "H315",
+          "H319",
+          "H332",
+          "H335",
+          "H336",
+          "H412"
+        ],
+        "ours": [
+          "H225",
+          "H312",
+          "H315",
+          "H332"
+        ],
+        "matched": [
+          "H312",
+          "H315",
+          "H332"
+        ],
+        "missing": [
+          "H226",
+          "H304",
+          "H319",
+          "H335",
+          "H336",
+          "H412"
+        ],
+        "extra": [
+          "H225"
+        ],
+        "recall": 0.3333333333333333,
+        "precision": 0.75
+      },
+      "label": {
+        "expected_signal_word": "Danger",
+        "our_signal_word": "Danger",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS02",
+          "GHS07",
+          "GHS08"
+        ],
+        "our_pictograms": [
+          "GHS02",
+          "GHS07"
+        ],
+        "pictograms_match": false
+      },
+      "p_statements": {
+        "expected": [
+          "P210",
+          "P273",
+          "P280",
+          "P301+P310",
+          "P303+P361+P353",
+          "P331"
+        ],
+        "ours": [
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P261",
+          "P264",
+          "P271",
+          "P280",
+          "P302+P352",
+          "P303+P361+P353",
+          "P304+P340",
+          "P317",
+          "P321",
+          "P332+P317",
+          "P362+P364",
+          "P370+P378",
+          "P403+P235",
+          "P501"
+        ],
+        "matched": [
+          "P210",
+          "P280",
+          "P303+P361+P353"
+        ],
+        "only_expected": [
+          "P273",
+          "P301+P310",
+          "P331"
+        ],
+        "only_ours": [
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P261",
+          "P264",
+          "P271",
+          "P302+P352",
+          "P304+P340",
+          "P317",
+          "P321",
+          "P332+P317",
+          "P362+P364",
+          "P370+P378",
+          "P403+P235",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 7,
+        "issues_by_layer": {
+          "L4": 7
+        },
+        "data_gaps": 5,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 4,
+          "filled": 4,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 5,
+          "not_determined": 1
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 3,
+          "not_determined": 1
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 4,
+          "not_determined": 1
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 2,
+          "not_determined": 4
+        },
+        {
+          "section": 11,
+          "fields": 6,
+          "filled": 6,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 13,
+          "filled": 13,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 0.348,
+      "fields_filled": 47,
+      "fields_total": 87
+    },
+    {
+      "id": "m3_hydrochloric_acid_10",
+      "product_name": "Hydrochloric acid 10 %, technical",
+      "classification": {
+        "expected": [
+          "H290",
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "ours": [
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "matched": [
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "missing": [
+          "H290"
+        ],
+        "extra": [],
+        "recall": 0.75,
+        "precision": 1.0
+      },
+      "label": {
+        "expected_signal_word": "Warning",
+        "our_signal_word": "Warning",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS05",
+          "GHS07"
+        ],
+        "our_pictograms": [
+          "GHS07"
+        ],
+        "pictograms_match": false
+      },
+      "p_statements": {
+        "expected": [
+          "P261",
+          "P280",
+          "P302+P352",
+          "P304+P340",
+          "P305+P351+P338",
+          "P312"
+        ],
+        "ours": [
+          "P261",
+          "P264",
+          "P264+P265",
+          "P271",
+          "P280",
+          "P302+P352",
+          "P304+P340",
+          "P305+P351+P338",
+          "P319",
+          "P321",
+          "P332+P317",
+          "P337+P317",
+          "P362+P364",
+          "P403+P233",
+          "P405",
+          "P501"
+        ],
+        "matched": [
+          "P261",
+          "P280",
+          "P302+P352",
+          "P304+P340",
+          "P305+P351+P338"
+        ],
+        "only_expected": [
+          "P312"
+        ],
+        "only_ours": [
+          "P264",
+          "P264+P265",
+          "P271",
+          "P319",
+          "P321",
+          "P332+P317",
+          "P337+P317",
+          "P362+P364",
+          "P403+P233",
+          "P405",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 7,
+        "issues_by_layer": {
+          "L4": 7
+        },
+        "data_gaps": 0,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 2,
+          "filled": 2,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 5,
+          "not_determined": 1
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 2,
+          "not_determined": 2
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 2,
+          "not_determined": 1
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 4,
+          "not_determined": 1
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 0,
+          "not_determined": 6
+        },
+        {
+          "section": 11,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 10,
+          "filled": 10,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 0.28,
+      "fields_filled": 35,
+      "fields_total": 79
+    },
+    {
+      "id": "m4_sodium_hypochlorite_5",
+      "product_name": "Sodium hypochlorite solution 5-10 % Cl, technical",
+      "classification": {
+        "expected": [
+          "H290",
+          "H314",
+          "H318",
+          "H400",
+          "H411"
+        ],
+        "ours": [
+          "H314",
+          "H318",
+          "H400",
+          "H411"
+        ],
+        "matched": [
+          "H314",
+          "H318",
+          "H400",
+          "H411"
+        ],
+        "missing": [
+          "H290"
+        ],
+        "extra": [],
+        "recall": 0.8,
+        "precision": 1.0
+      },
+      "label": {
+        "expected_signal_word": "Danger",
+        "our_signal_word": "Danger",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS05",
+          "GHS09"
+        ],
+        "our_pictograms": [
+          "GHS05",
+          "GHS09"
+        ],
+        "pictograms_match": true
+      },
+      "p_statements": {
+        "expected": [
+          "P273",
+          "P280",
+          "P301+P330+P331",
+          "P303+P361+P353",
+          "P305+P351+P338",
+          "P310"
+        ],
+        "ours": [
+          "P260",
+          "P264",
+          "P273",
+          "P280",
+          "P301+P330+P331",
+          "P302+P361+P354",
+          "P304+P340",
+          "P305+P354+P338",
+          "P316",
+          "P321",
+          "P363",
+          "P391",
+          "P405",
+          "P501"
+        ],
+        "matched": [
+          "P273",
+          "P280",
+          "P301+P330+P331"
+        ],
+        "only_expected": [
+          "P303+P361+P353",
+          "P305+P351+P338",
+          "P310"
+        ],
+        "only_ours": [
+          "P260",
+          "P264",
+          "P302+P361+P354",
+          "P304+P340",
+          "P305+P354+P338",
+          "P316",
+          "P321",
+          "P363",
+          "P391",
+          "P405",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 7,
+        "issues_by_layer": {
+          "L4": 7
+        },
+        "data_gaps": 0,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 2,
+          "filled": 2,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 6,
+          "not_determined": 0
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 2,
+          "not_determined": 2
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 2,
+          "not_determined": 1
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 4,
+          "not_determined": 1
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 0,
+          "not_determined": 6
+        },
+        {
+          "section": 11,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 11,
+          "filled": 11,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 0.335,
+      "fields_filled": 42,
+      "fields_total": 82
+    },
+    {
+      "id": "m5_formalin_37",
+      "product_name": "Formaldehyde solution ROTIPURAN® 37 %, p.a., ACS",
+      "classification": {
+        "expected": [
+          "H302",
+          "H314",
+          "H317",
+          "H318",
+          "H330",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "ours": [
+          "H225",
+          "H302",
+          "H314",
+          "H317",
+          "H318",
+          "H330",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "matched": [
+          "H302",
+          "H314",
+          "H317",
+          "H318",
+          "H330",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "missing": [],
+        "extra": [
+          "H225"
+        ],
+        "recall": 1.0,
+        "precision": 0.9
+      },
+      "label": {
+        "expected_signal_word": "Danger",
+        "our_signal_word": "Danger",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS05",
+          "GHS06",
+          "GHS08"
+        ],
+        "our_pictograms": [
+          "GHS02",
+          "GHS05",
+          "GHS06",
+          "GHS08"
+        ],
+        "pictograms_match": false
+      },
+      "p_statements": {
+        "expected": [
+          "P260",
+          "P280",
+          "P303+P361+P353",
+          "P304+P340",
+          "P305+P351+P338",
+          "P308+P311"
+        ],
+        "ours": [
+          "P203",
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P260",
+          "P261",
+          "P264",
+          "P270",
+          "P271",
+          "P272",
+          "P280",
+          "P284",
+          "P301+P317",
+          "P301+P330+P331",
+          "P302+P352",
+          "P302+P361+P354",
+          "P303+P361+P353",
+          "P304+P340",
+          "P305+P354+P338",
+          "P308+P316",
+          "P316",
+          "P318",
+          "P319",
+          "P320",
+          "P321",
+          "P330",
+          "P333+P317",
+          "P362+P364",
+          "P363",
+          "P370+P378",
+          "P403+P233",
+          "P403+P235",
+          "P405",
+          "P501"
+        ],
+        "matched": [
+          "P260",
+          "P280",
+          "P303+P361+P353",
+          "P304+P340"
+        ],
+        "only_expected": [
+          "P305+P351+P338",
+          "P308+P311"
+        ],
+        "only_ours": [
+          "P203",
+          "P210",
+          "P233",
+          "P240",
+          "P241",
+          "P242",
+          "P243",
+          "P261",
+          "P264",
+          "P270",
+          "P271",
+          "P272",
+          "P284",
+          "P301+P317",
+          "P301+P330+P331",
+          "P302+P352",
+          "P302+P361+P354",
+          "P305+P354+P338",
+          "P308+P316",
+          "P316",
+          "P318",
+          "P319",
+          "P320",
+          "P321",
+          "P330",
+          "P333+P317",
+          "P362+P364",
+          "P363",
+          "P370+P378",
+          "P403+P233",
+          "P403+P235",
+          "P405",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 7,
+        "issues_by_layer": {
+          "L4": 7
+        },
+        "data_gaps": 2,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 6,
+          "not_determined": 0
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 3,
+          "not_determined": 1
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 4,
+          "not_determined": 1
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 2,
+          "not_determined": 4
+        },
+        {
+          "section": 11,
+          "fields": 11,
+          "filled": 11,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 11,
+          "filled": 11,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 0.73,
+      "fields_filled": 52,
+      "fields_total": 91
+    },
+    {
+      "id": "m6_hydrogen_peroxide_30",
+      "product_name": "Hydrogen peroxide ROTIPURAN® 30 %, p.a., ISO, stabilized",
+      "classification": {
+        "expected": [
+          "H302",
+          "H318",
+          "H332"
+        ],
+        "ours": [
+          "H302",
+          "H318"
+        ],
+        "matched": [
+          "H302",
+          "H318"
+        ],
+        "missing": [
+          "H332"
+        ],
+        "extra": [],
+        "recall": 0.6666666666666666,
+        "precision": 1.0
+      },
+      "label": {
+        "expected_signal_word": "Danger",
+        "our_signal_word": "Danger",
+        "signal_word_matches": true,
+        "expected_pictograms": [
+          "GHS05",
+          "GHS07"
+        ],
+        "our_pictograms": [
+          "GHS05",
+          "GHS07"
+        ],
+        "pictograms_match": true
+      },
+      "p_statements": {
+        "expected": [
+          "P280",
+          "P302+P352",
+          "P305+P351+P338",
+          "P310"
+        ],
+        "ours": [
+          "P264",
+          "P264+P265",
+          "P270",
+          "P280",
+          "P301+P317",
+          "P305+P354+P338",
+          "P317",
+          "P330",
+          "P501"
+        ],
+        "matched": [
+          "P280"
+        ],
+        "only_expected": [
+          "P302+P352",
+          "P305+P351+P338",
+          "P310"
+        ],
+        "only_ours": [
+          "P264",
+          "P264+P265",
+          "P270",
+          "P301+P317",
+          "P305+P354+P338",
+          "P317",
+          "P330",
+          "P501"
+        ]
+      },
+      "verification": {
+        "status": "approved",
+        "deterministic_passed": true,
+        "failed_checks": [],
+        "needs_review_sections": [],
+        "blocking_audit_findings": 0,
+        "advisory_audit_findings": 8,
+        "issues_by_layer": {
+          "L4": 8
+        },
+        "data_gaps": 2,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": []
+      },
+      "completeness": [
+        {
+          "section": 1,
+          "fields": 5,
+          "filled": 1,
+          "not_determined": 4
+        },
+        {
+          "section": 2,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 3,
+          "fields": 2,
+          "filled": 2,
+          "not_determined": 0
+        },
+        {
+          "section": 4,
+          "fields": 6,
+          "filled": 4,
+          "not_determined": 2
+        },
+        {
+          "section": 5,
+          "fields": 4,
+          "filled": 2,
+          "not_determined": 2
+        },
+        {
+          "section": 6,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 7,
+          "fields": 3,
+          "filled": 1,
+          "not_determined": 2
+        },
+        {
+          "section": 8,
+          "fields": 5,
+          "filled": 2,
+          "not_determined": 3
+        },
+        {
+          "section": 9,
+          "fields": 17,
+          "filled": 0,
+          "not_determined": 17
+        },
+        {
+          "section": 10,
+          "fields": 6,
+          "filled": 0,
+          "not_determined": 6
+        },
+        {
+          "section": 11,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 12,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 13,
+          "fields": 1,
+          "filled": 1,
+          "not_determined": 0
+        },
+        {
+          "section": 14,
+          "fields": 5,
+          "filled": 0,
+          "not_determined": 5
+        },
+        {
+          "section": 15,
+          "fields": 3,
+          "filled": 3,
+          "not_determined": 0
+        },
+        {
+          "section": 16,
+          "fields": 10,
+          "filled": 10,
+          "not_determined": 0
+        }
+      ],
+      "elapsed_seconds": 0.173,
+      "fields_filled": 31,
+      "fields_total": 79
+    }
+  ],
+  "totals": {
+    "mixtures": 6,
+    "expected": 32,
+    "ours": 24,
+    "matched": 22,
+    "missing": 10,
+    "extra": 2,
+    "recall": 0.6875,
+    "precision": 0.9166666666666666
+  },
+  "mismatches": {
+    "mismatches": [
+      {
+        "mixture": "m1_ethanol_70",
+        "h_code": "H319",
+        "direction": "missing",
+        "category": "supplier_self_classification",
+        "reason": "Ethanol's harmonised entry carries only Flam. Liq. 2, so no eye irritation could propagate to the mixture; Carl Roth classifies the product Eye Irrit. 2 from its own data.",
+        "evidence": [
+          "Annex VI 603-002-00-5 (ethanol; ethyl alcohol, CAS 64-17-5) carries exactly one classification: 'Flam. Liq. 2' / 'H225'. No eye entry, and no SCL column at all.",
+          "The committed snapshot record for 'ethanol' has one classification, Flam. Liq. 2 H225, sourced clp_annex_vi — so this is not a parsing loss.",
+          "Eye irritation additivity had nothing to sum: neither ethanol nor water carries Eye Irrit. 2, so the 10 % generic limit of GHS Table 3.3.3 was never approached.",
+          "Ground truth: eval/ground_truth/m1_ethanol_70.yaml expects Eye Irrit. 2 / H319 from Carl Roth SDS 7301 Section 2.1 (frozen 2026-12-02)."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H226",
+        "direction": "missing",
+        "category": "engine_error",
+        "reason": "The engine takes the flammable-liquid category from the most severe component present at 1 % or more, which is not a GHS method; GHS 2.6 needs a measured or calculated flash point, and a value this system cannot determine should be stated as not determined rather than estimated.",
+        "evidence": [
+          "Our derivation: 'most severe flammable component present at or above 1%: ethylbenzene at 6% is Cat 2 -> mixture estimated Cat 2' (rule flammable.estimate_from_components, confidence low).",
+          "UN GHS Rev.11 §2.6.4.1 classifies a liquid by its flash point and initial boiling point; §2.6.4.2 allows a calculated flash point for some mixtures. Neither route is 'take the worst component', and no GHS provision supports that substitution.",
+          "Annex VI 601-022-00-9 gives xylene (93.79 % here) Flam. Liq. 3; 601-023-00-4 gives ethylbenzene (6.0 %) Flam. Liq. 2. A 6 % component overrides 93.79 % of the mixture.",
+          "docs/HANDOFF.md: 'Unknown data is reported as a DataGap, never guessed'. The run does record a flash_point_c data gap, but it records it beside a classification it then published, so the gap qualifies a hazard rather than replacing it.",
+          "Ground truth expects Flam. Liq. 3 / H226 from a measured flash point (Merck 1.08297 Section 2.1 / Section 9).",
+          "Reviewed as engine_error on 2026-12-03, with m2/H225/extra and m5/H225/extra: one root cause, three mismatches. Not fixed in #16."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H304",
+        "direction": "missing",
+        "category": "data_gap",
+        "reason": "Xylene is a hydrocarbon whose kinematic viscosity is well under 20.5 mm²/s, so GHS Table 3.10.1 criterion (b) makes it Asp. Tox. 1 — but this system holds neither its viscosity nor the fact that it is a hydrocarbon, so the engine cannot reach that conclusion.",
+        "evidence": [
+          "UN GHS Rev.11 Table 3.10.1, Category 1 criterion: 'A substance is classified in Category 1: (a) Based on reliable and good quality human evidence (see note 1); or (b) If it is a hydrocarbon and has a kinematic viscosity <= 20.5 mm2/s, measured at 40 C.' NOTE 1 names 'certain hydrocarbons' as the examples.",
+          "UN GHS Rev.11 §3.10.3.3.2.1, the mixture rule: 'A mixture is classified as Category 1 when the sum of the concentrations of Category 1 ingredients is >= 10 %, and the mixture has a kinematic viscosity <= 20.5 mm2/s, measured at 40 C.'",
+          "The missing datum is at the substance level, not the mixture level: Annex VI 601-022-00-9 (xylene, 93.79 % of m2) carries no Asp. Tox. entry, and the substance record holds no kinematic viscosity and no hydrocarbon flag, so criterion (b) cannot be evaluated for it. Xylene's kinematic viscosity is about 0.6-0.8 mm2/s at 40 C, far below the limit, which is why the supplier classifies it.",
+          "Without xylene the Cat 1 ingredients are ethylbenzene 6.0 % (Annex VI 601-023-00-4) and toluene 0.2 % (601-021-00-3): 6.2 % against the 10 % of §3.10.3.3.2.1, a ratio of 0.62 < 1, so health.classify_aspiration_hazard returns nothing and the mixture's own missing viscosity never even matters.",
+          "Ground truth expects Asp. Tox. 1 / H304 (Merck 1.08297 Section 2.1).",
+          "Reviewed as data_gap on 2026-12-03: the engine applies the mixture rule correctly on the data it has; what is absent is the viscosity and hydrocarbon data that would make xylene a Category 1 ingredient in the first place."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H319",
+        "direction": "missing",
+        "category": "supplier_self_classification",
+        "reason": "No component of m2 carries eye irritation in Annex VI except benzene at 0.01 %, a thousand times below the generic limit; the supplier classifies the product Eye Irrit. 2.",
+        "evidence": [
+          "Annex VI 601-022-00-9 (xylene), 601-023-00-4 (ethylbenzene) and 601-021-00-3 (toluene) carry no eye classification.",
+          "Annex VI 601-020-00-8 (benzene) does carry Eye Irrit. 2, but benzene is 0.01 % of m2: 0.01 %/10 % = 0.001 against the Table 3.3.3 generic limit.",
+          "Ground truth expects Eye Irrit. 2 / H319 (Merck 1.08297 Section 2.1), which Section 2.1 of that sheet spells out in words rather than CLP abbreviations."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H335",
+        "direction": "missing",
+        "category": "supplier_self_classification",
+        "reason": "No m2 component is classified STOT SE 3 for respiratory irritation in Annex VI — toluene carries the other Cat 3 effect, H336 — so the additivity sum for H335 is zero.",
+        "evidence": [
+          "Annex VI rows for xylene, ethylbenzene and benzene carry no STOT SE entry at all; toluene 601-021-00-3 carries 'STOT SE 3' / 'H336' (narcotic effects), not H335.",
+          "rules.STOT_SE_CAT3_H_CODES keeps the two effects apart ('H335', 'H336') and the Cat 3 rule sums per effect (stot_se.cat3_additivity, 'Cat 3 ingredients summed per effect >= 20%'), so an H336 ingredient cannot produce H335.",
+          "Ground truth expects STOT SE 3 / H335 (Merck 1.08297 Section 2.1)."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H336",
+        "direction": "missing",
+        "category": "supplier_self_classification",
+        "reason": "Toluene is the only H336 ingredient and is present at 0.2 %, against the 20 % the GHS Cat 3 summation needs; the supplier classifies the product H336 from xylene's own self-classification.",
+        "evidence": [
+          "Annex VI 601-021-00-3 (toluene) carries STOT SE 3 / H336; m2 holds 0.2 % toluene.",
+          "0.2 % against rules.STOT_CAT3_LIMIT_PCT = 20.0 is a ratio of 0.01, far below the threshold in UN GHS Rev.11 §3.8.3.4.5.",
+          "Annex VI 601-022-00-9 (xylene, 93.79 %) carries no STOT SE entry, so the bulk of the mixture contributes nothing to this class.",
+          "Ground truth expects STOT SE 3 / H336 (Merck 1.08297 Section 2.1)."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H412",
+        "direction": "missing",
+        "category": "supplier_self_classification",
+        "reason": "None of m2's components carries an aquatic classification in Annex VI, so the aquatic summation had nothing to sum; the supplier classifies Aquatic Chronic 3 from its own ecotoxicity data.",
+        "evidence": [
+          "Annex VI rows 601-022-00-9 (xylene), 601-023-00-4 (ethylbenzene), 601-021-00-3 (toluene) and 601-020-00-8 (benzene) carry no Aquatic Acute or Aquatic Chronic entry and no M-factor.",
+          "environment.classify_aquatic_chronic sums classified ingredients against Table 4.1.2; with no classified ingredient the sum is 0.",
+          "Ground truth expects Aquatic Chronic 3 / H412 (Merck 1.08297 Section 2.1). Chronic 3 has no harmonised entry for these hydrocarbons; it rests on the supplier's L(E)C50 and degradability data, which this system does not hold."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m2_xylenes",
+        "h_code": "H225",
+        "direction": "extra",
+        "category": "engine_error",
+        "reason": "The same unsupported estimate as the missing H226, in the direction that puts a hazard on the label the mixture does not have: ethylbenzene at 6 % makes the engine call the whole mixture Flam. Liq. 2.",
+        "evidence": [
+          "Same derivation as m2/H226/missing. The two are one disagreement, counted once each way because the comparison is over sets of codes.",
+          "physical.classify_flammable_liquid takes min(severity) over the component categories, so the most severe component always wins however little of it there is.",
+          "This direction is the more serious of the two: an over-classification puts H225 and GHS02 on a sheet for a mixture a measured flash point puts in Cat 3.",
+          "Reviewed as engine_error on 2026-12-03; root cause shared with m2/H226/missing and m5/H225/extra. Not fixed in #16."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m3_hydrochloric_acid_10",
+        "h_code": "H290",
+        "direction": "missing",
+        "category": "data_gap",
+        "reason": "Metal corrosion is classified from a test on the mixture and from nothing else; no component carries Met. Corr. 1, and the test result does not exist here.",
+        "evidence": [
+          "UN GHS Rev.11 §2.16.2: 'A substance or a mixture which is corrosive to metals is classified in a single category for this class, using the test in Part III, subsection 37.4 of the Manual of Tests and Criteria'. Table 2.16.1 sets the criterion at a corrosion rate above 6.25 mm per year on steel or aluminium at 55 °C.",
+          "There is no component-based or additivity route to this class in Chapter 2.16, so no rule the engine could implement would derive it.",
+          "Annex VI 017-002-01-X ('hydrochloric acid ... %', EC 231-595-7) carries STOT SE 3 and Skin Corr. 1B with SCL bands, and no Met. Corr. entry.",
+          "Ground truth expects Met. Corr. 1 / H290 (Carl Roth 0710 Section 2.1).",
+          "Noted at review: physical.flag_test_only_classes raises a data gap for a test-only class only when some component carries it, so this run records no gap for H290 — the sheet is silent about a class it could not consider. Kept as data_gap; the silence is a reporting gap to raise separately, not a wrong classification."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m4_sodium_hypochlorite_5",
+        "h_code": "H290",
+        "direction": "missing",
+        "category": "data_gap",
+        "reason": "The same as m3: Chapter 2.16 classifies metal corrosion from a test on the mixture, and neither sodium hypochlorite nor sodium hydroxide carries Met. Corr. 1 in Annex VI.",
+        "evidence": [
+          "UN GHS Rev.11 §2.16.2 and Table 2.16.1, as quoted for m3: the class is test-based.",
+          "Annex VI 017-011-00-1 ('sodium hypochlorite, solution … % Cl active') carries Skin Corr. 1B, Eye Dam. 1, Aquatic Acute 1, Aquatic Chronic 1, M = 10 and M = 1 — no Met. Corr. entry. Annex VI 011-002-00-6 (sodium hydroxide) carries Skin Corr. 1A and its SCL bands, likewise none.",
+          "Ground truth expects Met. Corr. 1 / H290 (Carl Roth 6846 Section 2.1)."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m5_formalin_37",
+        "h_code": "H225",
+        "direction": "extra",
+        "category": "engine_error",
+        "reason": "The same unsupported estimate as m2: methanol at 10 % is Flam. Liq. 2, so the engine calls a 37 % aqueous formaldehyde solution flammable, where the supplier's measured flash point gives it no flammability classification at all.",
+        "evidence": [
+          "Our derivation: 'most severe flammable component present at or above 1%: methanol at 10% is Cat 2 -> mixture estimated Cat 2' (flammable.estimate_from_components, confidence low).",
+          "Annex VI 603-001-00-X (methanol) carries Flam. Liq. 2 / H225; the mixture is half water, which the estimate cannot see.",
+          "Ground truth note: 'The mixture has no flammability classification' (Carl Roth 4979, eval/ground_truth/m5_formalin_37.yaml).",
+          "GHS 2.6.4.1 needs a measured or calculated flash point, which this system does not have; HANDOFF's rule is that such a value is reported as not determined.",
+          "Reviewed as engine_error on 2026-12-03; root cause shared with m2/H226/missing and m2/H225/extra. Not fixed in #16."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      },
+      {
+        "mixture": "m6_hydrogen_peroxide_30",
+        "h_code": "H332",
+        "direction": "missing",
+        "category": "engine_error",
+        "reason": "The classification turns entirely on the vapour-versus-mist conversion table, and the output never says which was assumed: the note exists only inside a derivation, and the route produced no hazard, so nothing in the sheet records the assumption that suppressed it. An assumption a reader cannot see is a guess.",
+        "evidence": [
+          "Checked at review, in examples/m6_hydrogen_peroxide_30.md and .json: the word 'vapour' appears zero times in either file. Section 11's numerical measures list only the oral ATE_mix. Appendix B's two data gaps are the oxidising-liquid test-only gap and the minimum-classification asterisk; neither mentions inhalation, the exposure form or the conversion table.",
+          "Why it is invisible: the note lives in a Term's notes and reaches the document only through a derivation, and the inhalation route produced no hazard for m6 — so there is no derivation, no note and no gap.",
+          "The asymmetry is the finding. Where the same assumption *produces* a hazard it is stated: m2's Appendix A carries 'converted ATE 11 mg/L from Cat 4; physical state is not gas, so the vapour conversion table is assumed' for its H332. Where it *suppresses* one, the sheet is silent.",
+          "Annex VI 008-003-00-9 ('hydrogen peroxide solution … %') carries 'Acute Tox. 4 *' / H332 and gives no ATE, so §3.1.3.6.1's converted point estimates apply, and the choice of table decides the result.",
+          "Vapour: converted ATE 11 mg/L (rules.CONVERTED_ATE), ATE_mix = 100/(30/11) = 36.7 mg/L against the Cat 4 vapour cut-off 20 mg/L (rules.ATE_MIX_CUTOFFS) — not classified, which is what this run did.",
+          "Dust/mist: converted ATE 1.5 mg/L, ATE_mix = 100/(30/1.5) = 5.0 mg/L against the Cat 4 dust/mist cut-off 5.0 mg/L — classified, giving H332 exactly as the ground truth has it.",
+          "Ground truth expects Acute Tox. 4 / H332 (Carl Roth 8070 Section 2.1).",
+          "Reviewed as engine_error on 2026-12-03: not because vapour is certainly the wrong table, but because the engine chose one silently. Either the choice is reported as an assumption with a data gap, or an aqueous solution gets the mist table. Not fixed in #16."
+        ],
+        "reviewed": true,
+        "reviewed_by": "project owner",
+        "reviewed_on": "2026-12-03"
+      }
+    ],
+    "stale_entries": [],
+    "by_category": {
+      "supplier_self_classification": 5,
+      "engine_error": 4,
+      "data_gap": 3
+    },
+    "uncategorised_count": 0,
+    "unreviewed_count": 0
+  },
+  "extra_cases": [
+    {
+      "id": "x1_hydrogen_chloride_name",
+      "description": "m3 with its component named 'hydrogen chloride', as the supplier SDS names it; the resolver knows only the systematic 'chlorane'",
+      "expectation": "needs_review, with 'hydrogen chloride' named in the reasons a reader sees",
+      "status": "needs_review",
+      "passed": true,
+      "reasons": [
+        "L5.components.all_identified: 1 of 2 component(s) could not be identified: 'hydrogen chloride'. Each contributes nothing to any classification rule, so the mixture may be under-classified and the absence of a hazard here means no data rather than no danger. Supply the component's CAS number instead of its name, or the IUPAC name the resolver knows, or add it to the curated data file with its sources"
+      ],
+      "unidentified_components": [
+        "hydrogen chloride"
+      ],
+      "h_codes": [],
+      "elapsed_seconds": 0.021
+    }
+  ],
+  "categories_path": "eval/mismatch_categories.yaml",
+  "elapsed_seconds": 3.56,
+  "schema": "sds-agent/eval-results/v1"
+}
