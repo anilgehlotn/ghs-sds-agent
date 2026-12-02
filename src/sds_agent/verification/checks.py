@@ -585,11 +585,28 @@ def _check_statement_citation(
 def _check_provision_citation(
     number: int, name: str, citation: str, match: re.Match[str], retriever: Any
 ) -> Iterator[VerificationIssue]:
-    """A provision citation must name a section the index holds, on the page it gives."""
+    """A provision citation must name a section the index holds, on a page it is printed on.
+
+    The page is checked against **every** chunk of that section, and as a span of pages rather
+    than as a label. A provision longer than the chunk budget, and a table continued over a
+    page break, are several chunks with one section id and one page range each — ``Table
+    3.4.8`` is pages 189, 190 and 191-195 — so the page a citation gives is whichever page of
+    the provision the agent happened to read. Page 193 is on that table; the label ``"193"``
+    equals none of those three strings. Comparing labels therefore failed correct citations
+    twice over: for every chunk but the first, and for every page inside a multi-page chunk.
+
+    The rule is containment. A cited page passes when it falls inside the span of any one
+    chunk; a cited range passes when it lies inside a single chunk's span, because a range
+    straddling two chunks claims the pages between them too, and nothing in the index says the
+    provision is printed there.
+
+    Nothing is weakened. A page the index does not print this provision on — before the first
+    chunk, after the last, or in a gap between them — matches no span and is still an error.
+    """
     section_id = (match.group("section") or match.group("table") or "").strip()
     annex = match.group("annex")
-    chunk = retriever.get_section(section_id, annex=int(annex) if annex else None)
-    if chunk is None:
+    chunks = retriever.get_sections(section_id, annex=int(annex) if annex else None)
+    if not chunks:
         yield issue(
             "L3",
             "L3.citation.unknown_section",
@@ -598,15 +615,73 @@ def _check_provision_citation(
             field=name,
         )
         return
-    if chunk.pages != match.group("pages"):
+
+    cited = match.group("pages")
+    printed = list(dict.fromkeys(chunk.pages for chunk in chunks))
+    spans = [span for label in printed if (span := page_span(label)) is not None]
+    wanted = page_span(cited)
+
+    # A page label that is not a number or a range is reported, never stepped over. The
+    # citation pattern only matches digits, so this is the index's side of the comparison:
+    # a chunk whose pages cannot be read cannot confirm a citation, and silently passing the
+    # citation would turn an unreadable index into a verified claim.
+    if wanted is None:
         yield issue(
             "L3",
             "L3.citation.page_mismatch",
-            f"citation {citation!r} gives page {match.group('pages')} but {section_id} is on "
-            f"page {chunk.pages}",
+            f"citation {citation!r} gives page {cited!r}, which is not a page number or a "
+            "page range",
             section=number,
             field=name,
         )
+        return
+    if not spans:
+        yield issue(
+            "L3",
+            "L3.citation.page_mismatch",
+            f"citation {citation!r} gives page {cited} and the index records no readable page "
+            f"for {section_id} ({', '.join(repr(label) for label in printed)}), so the page "
+            "could not be confirmed",
+            section=number,
+            field=name,
+        )
+        return
+
+    if not any(start <= wanted[0] and wanted[1] <= end for start, end in spans):
+        yield issue(
+            "L3",
+            "L3.citation.page_mismatch",
+            f"citation {citation!r} gives page {cited} but {section_id} is printed on "
+            f"{_printed_pages(printed)}",
+            section=number,
+            field=name,
+        )
+
+
+PAGE_LABEL_RE = re.compile(r"^(\d+)(?:-(\d+))?$")
+"""A page label as a citation and a chunk both write it: ``135`` or ``191-195``."""
+
+
+def page_span(label: str) -> tuple[int, int] | None:
+    """One page label as the inclusive span of printed pages it covers.
+
+    ``"135"`` covers page 135 alone, ``"191-195"`` covers 191 to 195 inclusive. None means the
+    label is not a page number or range — which the caller reports rather than ignores, since
+    a page nobody can read is not a page a citation has been checked against.
+    """
+    found = PAGE_LABEL_RE.match(label.strip())
+    if found is None:
+        return None
+    start = int(found.group(1))
+    end = int(found.group(2) or start)
+    return (start, end) if start <= end else None
+
+
+def _printed_pages(printed: list[str]) -> str:
+    """The pages a provision is printed on, as the message names them."""
+    if len(printed) == 1:
+        return f"page {printed[0]}"
+    return f"pages {', '.join(printed)}"
 
 
 # ==========================================================================================

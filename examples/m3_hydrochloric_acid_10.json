@@ -7,8 +7,8 @@
   "components_without_concentration": [],
   "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "af271102-1f7f-489a-b13d-bc1e35808a60",
-    "created_at": "2026-12-02T12:14:47.612182+00:00",
+    "run_id": "ea44734f-2fb9-446d-9715-56815a8ee16c",
+    "created_at": "2026-12-02T12:39:01.677009+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -16,6 +16,7 @@
       "identification_hazards": "template",
       "tox_eco_reg": "template"
     },
+    "grounding": "Purple Book index (1899 chunks)",
     "prompt_versions": {
       "emergency_response": "v1",
       "handling_exposure": "v1",
@@ -27,7 +28,7 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "665a0e070c0c60addde3327c047ac6171b19a4f2",
+      "git_commit": "1581b162938f6ff3ba5d03d1751d90c0de17397d",
       "git_dirty": true
     }
   },

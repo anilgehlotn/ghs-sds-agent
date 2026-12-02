@@ -211,6 +211,7 @@ def _header(run: RenderedRun) -> str:
                 if run.models
                 else ""
             ),
+            f"- **Grounding:** {manifest['grounding']}",
             f"- **Rule pack:** {manifest['rule_pack']}",
             f"- **Data versions:** EU CLP Annex VI {ANNEX_VI_VERSION}; {GHS_VERSION}; "
             f"code {commit_note(manifest['data_versions']['git_commit'], run.dirty)}",

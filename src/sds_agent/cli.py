@@ -63,6 +63,7 @@ def generate(
                 "unidentified_components": list(report.unidentified_components),
                 "components_without_concentration": list(report.components_without_concentration),
                 "components_without_hazard_data": list(report.components_without_hazard_data),
+                "grounding": run.grounding,
                 "data_gaps": len(report.data_gaps),
                 "audit_findings": len(report.audit_findings),
                 "blocking_findings": len(report.blocking_audit_findings),
@@ -76,7 +77,8 @@ def generate(
                 f"{len(report.failed_checks)} failed check(s), "
                 f"{len(report.blocking_audit_findings)} blocking and "
                 f"{len(report.advisory_audit_findings)} advisory auditor finding(s), "
-                f"{len(report.data_gaps)} data gap(s)"
+                f"{len(report.data_gaps)} data gap(s), "
+                f"grounding: {run.grounding}"
                 + _component_notes(report)
                 + f" -> {written['json']}, {written['markdown']}"
             )

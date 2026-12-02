@@ -506,9 +506,21 @@ def make_assemble(
             compliance=compliance,
             manifest=manifest,
         )
-        return {"manifest": manifest, "sds": sds}
+        return {"manifest": manifest, "sds": sds, "grounding": grounding_used(agents)}
 
     return assemble
+
+
+def grounding_used(agents: Sequence[SectionAgent]) -> str:
+    """What grounded this run, read off the agents that did the writing.
+
+    Recorded on every run, grounded or not. A sheet written with no Purple Book passages
+    behind it reads exactly like one written with them — same sections, same statement
+    citations — so the only honest place for the difference is the manifest.
+    """
+    from sds_agent.graph.builder import grounding_of
+
+    return str(grounding_of(agents).describe())
 
 
 def _models_used(agents: Sequence[SectionAgent]) -> dict[str, str]:

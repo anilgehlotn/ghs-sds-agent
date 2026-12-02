@@ -19,6 +19,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from sds_agent.agents.base import FANOUT_AGENT_NAMES, SectionAgent, default_agents
+from sds_agent.agents.grounding import default_grounding
 from sds_agent.config import Settings
 from sds_agent.data.snapshot import SNAPSHOT_PATH
 from sds_agent.graph.events import StreamEvent
@@ -65,6 +66,10 @@ def configured_agents(
     A hosted provider is checked before anything is built, so a missing key is an error here
     rather than three quarters of the way through a run. ``template`` needs no key and no
     network: the prose agents then write from the statements the rule engine selected.
+
+    ``grounding`` left unset means the built Purple Book index, which is what a normal run
+    should have: an agent given no passages can cite nothing but statement codes. A caller
+    with its own retriever — or a test that wants none — passes one.
     """
     from sds_agent.llm.client import LLMClient
     from sds_agent.llm.providers import NO_KEY_PROVIDERS, check_configuration
@@ -72,7 +77,45 @@ def configured_agents(
     active = settings or Settings()
     check_configuration(active)
     client = None if active.LLM_PROVIDER in NO_KEY_PROVIDERS else LLMClient(settings=active)
-    return default_agents(client=client, grounding=grounding)
+    return default_agents(
+        client=client, grounding=grounding if grounding is not None else default_grounding()
+    )
+
+
+def grounding_of(agents: Sequence[SectionAgent]) -> Any:
+    """The grounding the given agents are already holding.
+
+    Injected agents bring their own, and reading it off them is what keeps one run from
+    having two answers to "was the book open?" — the manifest reports this object, and the
+    L3 verification of the finished document checks citations against the same index the
+    agents retrieved from.
+    """
+    from sds_agent.agents.grounding import Grounding
+
+    held = [
+        found
+        for agent in agents
+        if isinstance(found := getattr(agent, "grounding", None), Grounding)
+    ]
+    available = [found for found in held if found.available]
+    # An unavailable one is still returned when that is all there is, because it carries the
+    # reason there are no passages, and that reason is what the manifest has to print.
+    for candidate in (*available, *held):
+        return candidate
+    return Grounding(retriever=None, unavailable_reason="no agent was given any grounding")
+
+
+def _verification(ground: Any) -> Any:
+    """The L3 settings for a run, pointed at the same index the agents retrieved from.
+
+    Without this, L3 could parse a Purple Book citation but not check that the provision
+    exists, and said so once as a warning. With the index wired in, a citation that names a
+    section the book does not have, or gives the wrong page for one it does, is an error that
+    sends the agent back.
+    """
+    from sds_agent.verification.verifier import VerificationSettings
+
+    return VerificationSettings(retriever=getattr(ground, "retriever", None))
 
 
 def _reviewer(settings: Settings | None = None) -> Any:
@@ -120,9 +163,12 @@ def build_graph(
     Every collaborator is injectable, which is what lets the tests drive the retry path with a
     verifier that fails on demand and no network anywhere.
     """
-    chosen = (
-        tuple(agents) if agents is not None else configured_agents(settings, grounding=grounding)
-    )
+    if agents is None:
+        ground = grounding if grounding is not None else default_grounding()
+        chosen = configured_agents(settings, grounding=ground)
+    else:
+        chosen = tuple(agents)
+        ground = grounding if grounding is not None else grounding_of(chosen)
     by_name = {agent.name: agent for agent in chosen}
     lead = by_name.get(LEAD_AGENT_NAME)
     if lead is None:
@@ -142,7 +188,10 @@ def build_graph(
     for agent in chosen:
         graph.add_node(agent.name, make_agent_node(agent))
     graph.add_node(
-        "verify", make_verify(verifier or standard_verifier(chosen, verification), chosen)
+        "verify",
+        make_verify(
+            verifier or standard_verifier(chosen, verification or _verification(ground)), chosen
+        ),
     )
     graph.add_node("auditor", make_auditor(reviewer or configured_auditor(settings)))
     graph.add_node(

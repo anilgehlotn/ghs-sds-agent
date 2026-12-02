@@ -148,6 +148,14 @@ class ProseAgent:
     client: LLMClient | None = None
     grounding: Grounding = field(default_factory=Grounding)
     prompt_version: str = PROMPT_VERSION
+    last_chunks: list[GroundingChunk] = field(default_factory=list)
+    """The passages this agent was given on its latest run.
+
+    Kept because "how much did the agent actually have to cite?" is otherwise unanswerable
+    from the outside: an agent with no passages writes a document that looks the same as one
+    with fifty, and the count is what the manifest's grounding line is about.
+    """
+
     last_issues: list[VerificationIssue] = field(default_factory=list)
     """The issues this agent's own L1/L3 checks raised on its latest run.
 
@@ -169,6 +177,7 @@ class ProseAgent:
         self.last_issues = []
         context = build_context(state)
         chunks = self.grounding.for_sections(context.classification, self.owned_sections)
+        self.last_chunks = list(chunks)
         output = self._prose(context, chunks, feedback)
         policy = CitationPolicy.build(chunks, context.classification)
         return self._assemble(output, policy, context)

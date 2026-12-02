@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Literal
 
-from sds_agent.rag.index import PurpleBookIndex, embed_texts, plain_text
+from sds_agent.rag.index import PurpleBookIndex, embed_texts, model_cache_dir, plain_text
 from sds_agent.rag.models import Chunk, RetrievedChunk
 
 RRF_K = 60
@@ -55,7 +55,7 @@ def _cross_encoder(model_name: str) -> Any:
     """The loaded cross-encoder, kept for the life of the process."""
     from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-    return TextCrossEncoder(model_name=model_name)
+    return TextCrossEncoder(model_name=model_name, cache_dir=model_cache_dir())
 
 
 def reciprocal_rank_fusion(ranked_lists: list[list[str]], *, k: int = RRF_K) -> dict[str, float]:
@@ -117,22 +117,36 @@ class Retriever:
     # Exact lookup
     # ----------------------------------------------------------------------------------
 
-    def get_section(self, section_id: str, *, annex: int | None = None) -> Chunk | None:
-        """The chunk for one section id, matched exactly. No vector search.
+    def get_sections(self, section_id: str, *, annex: int | None = None) -> list[Chunk]:
+        """**Every** chunk the index holds for one section id, in document order.
+
+        One provision is often several chunks. A section longer than the chunk budget is split,
+        and a table continued over a page break becomes one chunk per page, each carrying its
+        own page range and so its own citation — ``Table 3.4.8`` is three chunks, on pages 189,
+        190 and 191-195. All three are the same provision, and all three are citable.
+
+        :meth:`get_section` picks one of them, which is what a reader asking "where is this
+        section?" wants. Checking a citation is the other question — "is this a page this
+        provision is printed on?" — and that one needs the whole list.
 
         The annexes renumber from scratch, so ``3.3.2`` exists both in Chapter 3.3 and inside
-        Annex 9. Without ``annex`` the body section is returned, which is what asking for a
-        bare number means; pass ``annex`` to reach the annex one.
+        Annex 9. Without ``annex`` the body section's chunks are returned, which is what asking
+        for a bare number means; pass ``annex`` to reach the annex one.
         """
         wanted = " ".join(section_id.split()).casefold()
         matches = [chunk for chunk in self.index.chunks if chunk.section_id.casefold() == wanted]
-        if not matches:
-            return None
         if annex is not None:
-            matches = [chunk for chunk in matches if chunk.annex == annex]
-        else:
-            body = [chunk for chunk in matches if chunk.annex is None]
-            matches = body or matches
+            return [chunk for chunk in matches if chunk.annex == annex]
+        body = [chunk for chunk in matches if chunk.annex is None]
+        return body or matches
+
+    def get_section(self, section_id: str, *, annex: int | None = None) -> Chunk | None:
+        """The chunk for one section id, matched exactly. No vector search.
+
+        Where a provision is several chunks, this is the one that opens it; see
+        :meth:`get_sections` for all of them.
+        """
+        matches = self.get_sections(section_id, annex=annex)
         if not matches:
             return None
         if len(matches) == 1:

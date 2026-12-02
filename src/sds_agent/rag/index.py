@@ -1,11 +1,12 @@
 """Build and load the Purple Book index: embeddings in Qdrant, chunks on disk.
 
-Everything runs locally. The embedding model is downloaded once by fastembed and cached; the
-vector store is an on-disk Qdrant collection. No API key, and nothing here is needed at test
-time — the tests build tiny indexes of their own.
+Everything runs locally. The embedding model is downloaded once by fastembed and cached under
+``data/cache/models``; the vector store is an on-disk Qdrant collection. No API key, and
+nothing here is needed at test time — the tests build tiny indexes of their own.
 """
 
 import json
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -20,6 +21,30 @@ CHUNKS_PATH = INDEX_DIR / "chunks.jsonl"
 COLLECTION_NAME = "purple_book"
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 EMBEDDING_DIMENSIONS = 384
+
+MODEL_CACHE_DIR = Path("data/cache/models")
+"""Where fastembed keeps the models it downloads.
+
+Its own default is a folder in the system temporary directory, which a reboot or a routine
+cleanup empties — so a machine whose index is intact can lose the embedding model and need the
+network again to embed a single query. Keeping it beside the other large local sources, under
+the already git-ignored ``data/cache/``, makes the download survive as long as the index does.
+
+``FASTEMBED_CACHE_PATH`` still wins when it is set, which is fastembed's own variable and the
+way to point a run at a shared or read-only copy.
+"""
+
+CACHE_ENV_VAR = "FASTEMBED_CACHE_PATH"
+"""fastembed's own cache-directory variable, respected rather than overridden."""
+
+
+def model_cache_dir() -> str:
+    """The directory fastembed should download and load its models from."""
+    override = os.environ.get(CACHE_ENV_VAR)
+    if override:
+        return override
+    MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    return str(MODEL_CACHE_DIR)
 
 
 def plain_text(chunk: Chunk) -> str:
@@ -80,7 +105,7 @@ def _embedding_model(model_name: str) -> Any:
     """
     from fastembed import TextEmbedding
 
-    return TextEmbedding(model_name=model_name)
+    return TextEmbedding(model_name=model_name, cache_dir=model_cache_dir())
 
 
 def embed_texts(texts: list[str], model_name: str = EMBEDDING_MODEL) -> list[list[float]]:

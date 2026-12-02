@@ -16,6 +16,7 @@ from sds_agent.verification import (
     check_structure,
     errors,
     issues_by_agent,
+    page_span,
     verify_sds,
     warnings,
 )
@@ -524,6 +525,101 @@ def test_a_page_mismatch_is_caught(irritant: Case) -> None:
     )
 
 
+# ``Table 3.4.8`` as the real index holds it: one provision, three chunks, each with its own
+# page range. The gap matters — nothing in the index says the table is printed on 188 or 197.
+TABLE_3_4_8 = ["189", "190", "191-195"]
+
+
+@pytest.mark.parametrize("page", ["189", "190", "191-195", "191", "193", "195", "192-194"])
+def test_a_page_inside_any_chunk_of_the_section_passes(irritant: Case, page: str) -> None:
+    """A provision split across pages is citable on any page it is printed on.
+
+    Two ways a correct citation used to fail. Pages 190 and 191-195 are chunks of their own,
+    so a label compared against the *first* chunk's pages failed them; and 193 is a page of
+    the 191-195 chunk, so it failed a comparison against every chunk's label. The cited page
+    is the page a reviewer is sent to, so the question is whether the provision is printed
+    there — which a test for label equality cannot answer.
+    """
+    retriever = _StubRetriever({"Table 3.4.8": TABLE_3_4_8})
+    sds = irritant.with_text(
+        4, "inhalation", "See the table.", f"UN GHS Rev.11 Table 3.4.8, p. {page}"
+    )
+    assert check_grounding(sds, retriever=retriever) == [], page
+
+
+@pytest.mark.parametrize("page", ["188", "197", "999"])
+def test_a_page_outside_every_chunk_of_the_section_fails(irritant: Case, page: str) -> None:
+    """The check is not weakened: before the first chunk and after the last are both wrong."""
+    retriever = _StubRetriever({"Table 3.4.8": TABLE_3_4_8})
+    sds = irritant.with_text(
+        4, "inhalation", "See the table.", f"UN GHS Rev.11 Table 3.4.8, p. {page}"
+    )
+    found = check_grounding(sds, retriever=retriever)
+    assert "L3.citation.page_mismatch" in rule_ids(found), page
+    assert "pages 189, 190, 191-195" in _mismatch(found), "every page it is printed on"
+
+
+@pytest.mark.parametrize("pages", ["189-195", "190-192", "187-189"])
+def test_a_cited_range_spanning_a_gap_between_chunks_fails(irritant: Case, pages: str) -> None:
+    """A range has to lie inside one chunk, because it claims every page it covers.
+
+    The index holds 189, 190 and 191-195 and no chunk spanning them, so 189-195 claims one
+    provision running the whole way; 190-192 crosses out of one chunk into the next; 187-189
+    reaches back to a page the table is not on. None of the three is a span the index records.
+    """
+    retriever = _StubRetriever({"Table 3.4.8": TABLE_3_4_8})
+    sds = irritant.with_text(
+        4, "inhalation", "See the table.", f"UN GHS Rev.11 Table 3.4.8, p. {pages}"
+    )
+    found = check_grounding(sds, retriever=retriever)
+    assert "L3.citation.page_mismatch" in rule_ids(found), pages
+
+
+def test_an_unreadable_page_in_the_index_is_reported_not_stepped_over(irritant: Case) -> None:
+    """A chunk whose pages cannot be read cannot confirm a citation.
+
+    Passing the citation would turn an unreadable index into a verified claim, and raising
+    would take a whole document down over one malformed page label. It is reported as the page
+    mismatch it is, naming what the index actually held.
+    """
+    retriever = _StubRetriever({"Table 3.4.8": ["front matter", "195-191"]})
+    sds = irritant.with_text(4, "inhalation", "See the table.", "UN GHS Rev.11 Table 3.4.8, p. 193")
+    found = check_grounding(sds, retriever=retriever)
+    assert "L3.citation.page_mismatch" in rule_ids(found)
+    assert "no readable page" in _mismatch(found)
+    assert "'front matter'" in _mismatch(found) and "'195-191'" in _mismatch(found)
+
+
+def test_a_page_label_is_read_as_the_span_it_covers() -> None:
+    """The comparison is numeric, so the labels have to parse to numbers first.
+
+    A reversed range is rejected rather than silently swapped: nothing in the index writes
+    one, so a label that reads backwards means the page data is wrong, not that the format
+    varies.
+    """
+    assert page_span("135") == (135, 135)
+    assert page_span("191-195") == (191, 195)
+    assert page_span(" 74-75 ") == (74, 75)
+    assert page_span("front matter") is None
+    assert page_span("") is None
+    assert page_span("195-191") is None
+
+
+def _mismatch(found: list[VerificationIssue]) -> str:
+    """The message of the first page-mismatch issue."""
+    return next(issue.message for issue in found if issue.rule_id == "L3.citation.page_mismatch")
+
+
+def test_an_unknown_section_is_still_unknown_however_many_pages_are_given(
+    irritant: Case,
+) -> None:
+    """Listing the pages of a section changes nothing about a section that does not exist."""
+    sds = irritant.with_text(4, "inhalation", "Move to fresh air.", "UN GHS Rev.11 §9.9.9, p. 1")
+    found = check_grounding(sds, retriever=_StubRetriever({"3.2.3.3": ["135", "136"]}))
+    assert "L3.citation.unknown_section" in rule_ids(found)
+    assert "L3.citation.page_mismatch" not in rule_ids(found)
+
+
 def test_a_correct_provision_citation_passes(irritant: Case) -> None:
     """The section exists and the page agrees, so nothing is reported."""
     sds = irritant.with_text(
@@ -549,26 +645,41 @@ def test_an_annex_citation_carries_its_annex(irritant: Case) -> None:
 
 
 class _StubRetriever:
-    """Answers ``get_section`` from a map of section id to printed pages."""
+    """Answers the section lookups from a map of section id to the pages it is printed on.
 
-    def __init__(self, pages: dict[str, str], expect_annex: int | None = None) -> None:
+    A value may be one page or several, because one provision is often several chunks: a
+    section too long for the chunk budget, or a table continued over a page break, is indexed
+    once per page range and each chunk carries its own citation.
+    """
+
+    def __init__(self, pages: dict[str, str | list[str]], expect_annex: int | None = None) -> None:
         self.pages = pages
         self.expect_annex = expect_annex
         self.annexes: list[int | None] = []
 
-    def get_section(self, section_id: str, annex: int | None = None) -> object | None:
-        """A stand-in chunk, or None when the section is unknown."""
+    def get_sections(self, section_id: str, annex: int | None = None) -> list[object]:
+        """A stand-in chunk per page the section is printed on; empty when it is unknown."""
         self.annexes.append(annex)
-        pages = self.pages.get(section_id)
-        if pages is None:
-            return None
+        printed = self.pages.get(section_id)
+        if printed is None:
+            return []
+        return [_chunk_on(page) for page in ([printed] if isinstance(printed, str) else printed)]
 
-        class _Chunk:
-            """Only the attribute the check reads."""
+    def get_section(self, section_id: str, annex: int | None = None) -> object | None:
+        """The first chunk of the section, as the real retriever's lookup returns one."""
+        found = self.get_sections(section_id, annex=annex)
+        return found[0] if found else None
 
-        chunk = _Chunk()
-        chunk.pages = pages  # type: ignore[attr-defined]
-        return chunk
+
+def _chunk_on(page: str) -> object:
+    """A stand-in chunk carrying only the page the check reads."""
+
+    class _Chunk:
+        """Only the attribute the check reads."""
+
+    chunk = _Chunk()
+    chunk.pages = page  # type: ignore[attr-defined]
+    return chunk
 
 
 # ==========================================================================================

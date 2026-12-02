@@ -5,9 +5,10 @@
 **This run**
 
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
+- **Grounding:** Purple Book index (1899 chunks)
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 665a0e070c0c60addde3327c047ac6171b19a4f2 (uncommitted changes)
-- **Run:** 9acc4cef-f49d-43d2-9f4a-3704757782b7 at 2026-12-02T12:14:47.482607+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 1581b162938f6ff3ba5d03d1751d90c0de17397d (uncommitted changes)
+- **Run:** acddd4f3-1f33-4941-8df1-d03efae07702 at 2026-12-02T12:39:00.861965+00:00
 - **Input digest:** `2bf9d4af211c93ca87e5174589823c866bad8b9f958f0b07064285b67cfca51e`
 - **Substance data:** substances.json@8b01139c556c64e8
 
