@@ -7,8 +7,8 @@
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
 - **Grounding:** Purple Book index (1899 chunks)
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 1581b162938f6ff3ba5d03d1751d90c0de17397d (uncommitted changes)
-- **Run:** ea44734f-2fb9-446d-9715-56815a8ee16c at 2026-12-02T12:39:01.677009+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 0dec6830125574124fb98c6e073e7671dd8c3cad (uncommitted changes)
+- **Run:** c2f58d13-c521-4f78-bbc5-fabd235892d7 at 2026-12-02T13:15:22.282375+00:00
 - **Input digest:** `d00f62c1eea1a0fc3369adf1e8a6df1e1e997158b851ffd04ba8d6c0d8d0f21e`
 - **Substance data:** substances.json@8b01139c556c64e8
 
@@ -202,15 +202,13 @@ Component H-codes are each substance's own harmonised classification, which is n
 
 ## Appendix A — "Why?" hazard derivations
 
-One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it.
-
-The margin is reported in the unit the rule itself works in: for a summation rule, how far the weighted sum sits above the threshold, as a percentage of it; for a single-component rule, how far the component's concentration sits above its limit, in percentage points. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
+One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it. Each margin carries its own unit. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
 
 ### H315 — skin corrosion irritation, Category 2
 
 - **Rule:** `skin_irrit.cat2_additivity`
 - **Computation:** sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1
-- **Margin to threshold:** +15
+- **Margin to threshold:** +15 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)
 
@@ -222,7 +220,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `eye_irrit.cat2_additivity`
 - **Computation:** sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1
-- **Margin to threshold:** +15
+- **Margin to threshold:** +15 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.3.3.3.4, Table 3.3.3 (10x Cat 1 + Cat 2 ingredients >= 10%)
 
@@ -234,7 +232,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `stot_se.cat3_additivity`
 - **Computation:** sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1
-- **Margin to threshold:** +15
+- **Margin to threshold:** +15 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)
 

@@ -127,6 +127,27 @@ these before trusting a classification.
 - **Annex VI "*" entries are minimum classifications.** The classification is kept as stated and a
   data gap is recorded against it, because a supplier may classify the substance more severely.
   Only a single asterisk means this; `**` and `****` are ordinary footnote references.
+- **The Cat 1 skin additivity sum divides each ingredient by the band matching its own
+  entry's category.** Checked against the Purple Book and found undecidable there, so it stays
+  an assumption. UN GHS Table 3.2.3 states the Cat 1 criterion as a plain sum of
+  concentrations against one generic limit — "Skin Category 1 ≥ 5 %" — and its NOTE resolves
+  sub-categories by cumulative sums (1A, then 1A+1B, then 1A+1B+1C), not by giving each
+  ingredient its own divisor. §3.2.3.3.2 says only that each ingredient contributes "in
+  proportion to its potency and concentration", and §1.3.3.2.2 permits a classifier to use a
+  limit below the generic one where it knows the hazard appears there, without saying which
+  limit. **Nothing in the Purple Book defines what a multi-band CLP Annex VI entry divides by**,
+  and the CLP Annex I text is not in this repository — only the Annex VI Table 3 data.
+
+  The engine divides an ingredient's concentration by the SCL band whose category matches the
+  substance entry's own classification, falling back to the generic 5 %. The alternative is the
+  lowest concentration at which the ingredient is still Cat 1. In m4, sodium hydroxide is a 1A
+  entry with bands 1A ≥ 5 %, 1B 2-5 %: the engine's method gives
+  `sum(10%/5% + 1.5%/5%) = 2.300`, a margin of +130 % of threshold, while the alternative
+  divides the 1.5 % by 2 % and gives 2.750 and +175. **The classification is the same either
+  way** — sodium hypochlorite alone reaches 10/5 = 2.000 ≥ 1 — so only the reported margin
+  moves, and no H-code on any evaluation mixture depends on the choice. To be checked against
+  CLP Annex I 3.2.3.3, which is outside this repository; tracked in #41.
+
 - **EUH statements are out of scope.** Supplemental EU hazard statements such as EUH031 are parsed,
   reported as not applicable, and never classified. They would have to be added to the label by
   hand.

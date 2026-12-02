@@ -97,6 +97,7 @@ def test_classification_models_construct() -> None:
             computation="sum(Cat 1) = 12.0 >= 5.0",
             citation="UN GHS Rev.11 §3.2.3.3",
             margin_pct=7.0,
+            margin_unit="percentage_points",
         ),
         confidence="high",
     )
@@ -231,6 +232,7 @@ def test_mixture_classification_json_round_trip() -> None:
                     computation="sum(M x C) = 120.0 >= 25.0",
                     citation="UN GHS Rev.11 §4.1.3.5.5",
                     margin_pct=95.0,
+                    margin_unit="percent_of_threshold",
                 ),
                 confidence="medium",
             )

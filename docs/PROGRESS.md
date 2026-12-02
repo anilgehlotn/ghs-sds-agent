@@ -22,7 +22,7 @@
 | M2 | #43 | Startup crash from the example .env; shared-semaphore hang | done |
 | M2 | #44 | An unrecognised component passes L5 with no hazards | done |
 | M2 | #45 | Purple Book grounding not connected in a default run | done |
-| M2 | #41 | Margin units and the additivity divisor | todo |
+| M2 | #41 | Margin units and the additivity divisor | done |
 | M3 | #14 | FastAPI + SSE streaming | todo |
 | M3 | #15 | Streamlit UI | todo |
 | M4 | #16 | Eval runner | todo |
@@ -148,6 +148,27 @@
   by the existing `data/cache/*` rule), instead of fastembed's default folder in the system
   temporary directory. `FASTEMBED_CACHE_PATH` still wins when it is set. The download is 64 MB
   and takes about 70 s once; a run with it cached takes 2.8 s end to end.
+- **#41** — two things under one issue number, one fixed and one answered.
+
+  `Derivation.margin_pct` carried two units under one name: `(sum/threshold − 1) × 100` from
+  the summation rules and `concentration − limit`, in percentage points, from the
+  single-component ones. Appendix A had to print the number bare under a paragraph explaining
+  that it might be either, and #15 could not have put it on a slider. `Derivation` now has a
+  required `margin_unit`, with no default, and a validator that keeps it in step with
+  `margin_pct` — a margin needs a unit and a unit needs a margin — so no derivation can be
+  built without saying what its number means. The value logic is untouched. A third unit turned
+  up while setting them: the acute-toxicity rule reports `(cutoff / ATE_mix − 1) × 100`, whose
+  denominator is the computed estimate rather than the threshold, because a *lower* ATE is more
+  hazardous; calling that a percentage of a threshold would make two incomparable numbers look
+  alike, so it is `percent_of_estimate`. The flammability rules and the eye damage a skin
+  Cat 1 result implies reach their results without a numeric threshold and record
+  `not_applicable`. Appendix A now prints "+130 % of threshold", "+3.5 percentage points" or
+  "not applicable to this rule", its ambiguity preamble is gone, and the JSON carries
+  `margin_unit` beside `margin_pct`.
+
+  The Skin Corr. Cat 1 divisor was investigated and **not** changed; see Known issues and the
+  new entry under *Assumptions* in `docs/ARCHITECTURE.md`. No H-code and no L5 status moved on
+  any of the six mixtures, and `examples/` changes only in Appendix A's margin lines.
 
 ## Current focus
 
@@ -159,9 +180,9 @@ expose; `run_finished` now carries the L5 `status` beside `passed`.
 A code review of main after #13 found four real problems, tracked as issues: #43 (startup
 crash from the README .env, and real-LLM runs hanging on a shared semaphore), #44 (an
 unrecognised component gives "no hazards" and still passes L5) and #45 (Purple Book grounding
-never connected to the agents in a default run) are done. #41 (margin units, additivity
-divisor) comes before #15. #17 needs a free Gemini or Groq key; otherwise it is documented as
-pending.
+never connected to the agents in a default run) are done, and so is #41 (margin units; the
+additivity divisor is documented as an assumption rather than changed). #17 needs a free
+Gemini or Groq key; otherwise it is documented as pending.
 
 ## Preview accuracy (template mode, before #16)
 
@@ -280,19 +301,16 @@ could be misled.
   so m2's xylene resolves to CAS 108-38-3. The Annex VI row (601-022-00-9) covers both CAS
   numbers with identical classification, so the result is unaffected; only the recorded CAS
   differs from the Merck SDS. Passing the CAS instead of the name resolves it exactly.
-- **Skin Corr. Cat 1 additivity: the divisor for ingredients with SCLs is unverified.**
-  Additivity correctly includes an ingredient that sits below its own limit — in m4, sodium
-  hydroxide at 1.5 % w/w contributes to the Cat 1 sum. The open question is what it is divided
-  by. The engine uses the limit of the band matching the substance entry's category (NaOH is
-  1A, so 5 %), giving `sum(10%/5% + 1.5%/5%) = 2.300` and a margin of +130; the lowest Cat 1
-  limit (NaOH 1B, 2 %) would give 2.750 and a margin of +175. The classification is unchanged
-  either way — sodium hypochlorite alone gives 10/5 = 2.000 ≥ 1 — so only the margin moves.
-  To be checked against CLP Annex I 3.2.3.3, tracked in #41, before #15.
-- **`Derivation.margin_pct` carries two units under one name.** A summation rule stores
-  `(sum/threshold − 1) × 100`, a percentage of the threshold; a single-component rule stores
-  `concentration − limit`, in percentage points. Appendix A therefore prints the number
-  unlabelled and explains both readings in its preamble. Tracked in #41; fix before
-  #15, which cannot put a mixed-unit number on a slider.
+- **Skin Corr. Cat 1 additivity: the divisor for ingredients with SCLs is now a documented
+  assumption, not an open question in the code.** #41 looked for the answer in the repository's
+  own sources and did not find one: UN GHS Table 3.2.3 states the Cat 1 criterion as a plain
+  sum of concentrations against a single generic 5 % limit and resolves sub-categories by
+  cumulative sums, and nothing in the Purple Book says what a multi-band CLP Annex VI entry
+  divides by. The engine was therefore left alone and the choice is recorded under
+  *Assumptions* in `docs/ARCHITECTURE.md`, with the alternative, the m4 effect
+  (2.300 / +130 % of threshold now, 2.750 / +175 with the alternative, same classification
+  either way) and the text that still has to settle it, CLP Annex I 3.2.3.3, which is not in
+  this repository.
 - **The known-not-classified list rests on notified data, not a harmonised entry.** Water has
   no Annex VI row, so no harmonised statement of non-classification exists to cite. Its entry
   in `data/curated/known_not_classified.yaml` quotes PubChem's relay of ECHA's notified C&L

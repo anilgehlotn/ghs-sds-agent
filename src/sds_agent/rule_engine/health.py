@@ -169,6 +169,10 @@ def _ate_mix_hazard(
             computation=computation,
             citation=rule.citation,
             margin_pct=(cutoff / ate_mix - 1.0) * 100.0,
+            # A lower ATE is more hazardous, so the comparison runs the other way and the
+            # denominator is the estimate rather than the cutoff: its own unit, not the
+            # percentage of a threshold that a summation rule reports.
+            margin_unit="percent_of_estimate",
         ),
         confidence=confidence,
     )
@@ -444,6 +448,9 @@ def implied_eye_damage(skin_hazard: MixtureHazard) -> MixtureHazard:
                 f"so it is also Eye Dam. 1 ({rules.EYE_H_CODES['1']})"
             ),
             citation=rules.EYE_IMPLIED_BY_SKIN_RULE.citation,
+            # Carried from another hazard rather than computed against a threshold, so there
+            # is no margin and nothing for one to be a percentage of.
+            margin_unit="not_applicable",
         ),
         confidence=skin_hazard.confidence,
     )

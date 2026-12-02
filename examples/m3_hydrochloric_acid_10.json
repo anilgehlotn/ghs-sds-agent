@@ -7,8 +7,8 @@
   "components_without_concentration": [],
   "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "ea44734f-2fb9-446d-9715-56815a8ee16c",
-    "created_at": "2026-12-02T12:39:01.677009+00:00",
+    "run_id": "c2f58d13-c521-4f78-bbc5-fabd235892d7",
+    "created_at": "2026-12-02T13:15:22.282375+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -28,7 +28,7 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "1581b162938f6ff3ba5d03d1751d90c0de17397d",
+      "git_commit": "0dec6830125574124fb98c6e073e7671dd8c3cad",
       "git_dirty": true
     }
   },
@@ -74,7 +74,8 @@
               ],
               "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
               "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-              "margin_pct": 14.999999999999991
+              "margin_pct": 14.999999999999991,
+              "margin_unit": "percent_of_threshold"
             },
             "confidence": "high"
           },
@@ -95,7 +96,8 @@
               ],
               "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
               "citation": "UN GHS Rev.11 §3.3.3.3.4, Table 3.3.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-              "margin_pct": 14.999999999999991
+              "margin_pct": 14.999999999999991,
+              "margin_unit": "percent_of_threshold"
             },
             "confidence": "high"
           },
@@ -116,7 +118,8 @@
               ],
               "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
               "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
-              "margin_pct": 14.999999999999991
+              "margin_pct": 14.999999999999991,
+              "margin_unit": "percent_of_threshold"
             },
             "confidence": "high"
           }
@@ -897,7 +900,8 @@
       ],
       "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
       "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-      "margin_pct": 14.999999999999991
+      "margin_pct": 14.999999999999991,
+      "margin_unit": "percent_of_threshold"
     },
     {
       "h_code": "H319",
@@ -916,7 +920,8 @@
       ],
       "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
       "citation": "UN GHS Rev.11 §3.3.3.3.4, Table 3.3.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-      "margin_pct": 14.999999999999991
+      "margin_pct": 14.999999999999991,
+      "margin_unit": "percent_of_threshold"
     },
     {
       "h_code": "H335",
@@ -935,7 +940,8 @@
       ],
       "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
       "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
-      "margin_pct": 14.999999999999991
+      "margin_pct": 14.999999999999991,
+      "margin_unit": "percent_of_threshold"
     }
   ]
 }

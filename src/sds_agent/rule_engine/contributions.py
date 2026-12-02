@@ -371,18 +371,27 @@ def additive_derivation(
     *,
     extra_inputs: Sequence[DerivationInput] = (),
 ) -> Derivation:
-    """Build the derivation for an additive rule, with its margin above the threshold."""
+    """Build the derivation for an additive rule, with its margin above the threshold.
+
+    The margin is a percentage of the threshold: the sum is compared with 1, so 2.300 is 130 %
+    above it.
+    """
     return Derivation(
         rule_id=rule.rule_id,
         inputs=[term.as_input() for term in terms] + list(extra_inputs),
         computation=format_ratio_sum(terms, total),
         citation=rule.citation,
         margin_pct=(total - 1.0) * 100.0,
+        margin_unit="percent_of_threshold",
     )
 
 
 def single_ingredient_derivation(rule: Rule, term: Term) -> Derivation:
-    """Build the derivation for a non-additive rule, with the deciding ingredient's margin."""
+    """Build the derivation for a non-additive rule, with the deciding ingredient's margin.
+
+    The margin is in percentage points w/w, not a percentage of the limit: 10 % against a 5 %
+    limit is +5, which is the quantity a reformulation would move.
+    """
     comparison = ">=" if term.concentration_pct >= term.limit_pct else "<"
     category = f" (Cat {term.category})" if term.category else ""
     return Derivation(
@@ -394,6 +403,7 @@ def single_ingredient_derivation(rule: Rule, term: Term) -> Derivation:
         ),
         citation=rule.citation,
         margin_pct=term.concentration_pct - term.limit_pct,
+        margin_unit="percentage_points",
     )
 
 
