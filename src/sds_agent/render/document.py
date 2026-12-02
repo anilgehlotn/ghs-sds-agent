@@ -199,24 +199,7 @@ class RenderedRun:
 
     def derivations(self) -> list[dict[str, Any]]:
         """Every hazard's derivation, flattened for Appendix A and for the JSON."""
-        rows: list[dict[str, Any]] = []
-        for hazard in self.classification.hazards:
-            derivation = hazard.derivation
-            rows.append(
-                {
-                    "h_code": hazard.h_code,
-                    "hazard_class": hazard.hazard_class.value,
-                    "category": hazard.category,
-                    "confidence": hazard.confidence,
-                    "rule_id": derivation.rule_id,
-                    "inputs": [item.model_dump(mode="json") for item in derivation.inputs],
-                    "computation": derivation.computation,
-                    "citation": derivation.citation,
-                    "margin_pct": derivation.margin_pct,
-                    "margin_unit": derivation.margin_unit,
-                }
-            )
-        return rows
+        return derivation_rows(self.classification)
 
     def data_gaps(self) -> list[dict[str, Any]]:
         """Every data gap, the rule engine's and the resolver's, as L5 collected them."""
@@ -231,6 +214,33 @@ class RenderedRun:
                 }
             )
         return rows
+
+
+def derivation_rows(classification: MixtureClassification) -> list[dict[str, Any]]:
+    """Every hazard's derivation, flattened.
+
+    A module function rather than only a method on the run, because the API's classify
+    endpoint has a classification and no finished document, and the rows a what-if slider
+    reads must be the same rows the JSON output carries.
+    """
+    rows: list[dict[str, Any]] = []
+    for hazard in classification.hazards:
+        derivation = hazard.derivation
+        rows.append(
+            {
+                "h_code": hazard.h_code,
+                "hazard_class": hazard.hazard_class.value,
+                "category": hazard.category,
+                "confidence": hazard.confidence,
+                "rule_id": derivation.rule_id,
+                "inputs": [item.model_dump(mode="json") for item in derivation.inputs],
+                "computation": derivation.computation,
+                "citation": derivation.citation,
+                "margin_pct": derivation.margin_pct,
+                "margin_unit": derivation.margin_unit,
+            }
+        )
+    return rows
 
 
 def from_state(state: Any, name: str, *, mode: str | None = None, **extra: Any) -> RenderedRun:

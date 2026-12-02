@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pytest
 
+from sds_agent.agents import grounding as grounding_module
 from sds_agent.agents.grounding import (
     SECTION_QUERIES,
     Grounding,
     GroundingChunk,
     default_grounding,
+    reload_default_grounding,
 )
 from sds_agent.rag.index import INDEX_DIR, PurpleBookIndex
 from sds_agent.rag.models import Chunk
@@ -253,6 +255,56 @@ def test_passages_reach_the_agent_when_there_is_an_index(classification: object)
     assert {chunk.chunk_id for chunk in chunks} <= {c.chunk_id for c in _FIXTURE_CHUNKS}
     assert any(chunk.section_id == "A4.3.4" for chunk in chunks), "Annex 4 guidance"
     assert any(chunk.chunk_id.startswith("3.") for chunk in chunks), "and the hazard's chapter"
+
+
+def test_reloading_closes_the_store_it_replaces(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Qdrant's on-disk mode locks the directory, so the old client has to go first.
+
+    #14's server reloads grounding when the index appears after start-up. A reload that kept
+    the old client until the new one succeeded would fail every time: the second open is
+    refused while the first holds the lock. So the close happens before the load, and this
+    test pins that order rather than only the fact that something was closed.
+    """
+    closed: list[str] = []
+    opened: list[str] = []
+
+    def index_with(label: str) -> PurpleBookIndex:
+        """A fixture index whose client records being closed."""
+        index = _index(_FIXTURE_CHUNKS)
+        index.client.label = label  # type: ignore[attr-defined]
+        index.client.close = lambda: closed.append(label)  # type: ignore[method-assign]
+        return index
+
+    first, second = index_with("first"), index_with("second")
+
+    def load(**_: object) -> PurpleBookIndex:
+        """Hand out the first index, then the second."""
+        opened.append("load")
+        return first if len(opened) == 1 else second
+
+    monkeypatch.setattr("sds_agent.rag.index.load_index", load)
+    monkeypatch.setattr("sds_agent.rag.index._embedding_model", lambda model: _StubEmbedder())
+    # ``reload_default_grounding`` reaches the cached loader through the module, which the
+    # suite-wide fixture in ``tests/conftest.py`` has replaced with the no-index answer. This
+    # test is about that loader, so the real one is put back for its duration.
+    monkeypatch.setattr(grounding_module, "default_grounding", default_grounding)
+    default_grounding.cache_clear()
+
+    before = default_grounding()
+    assert before.retriever.index.client.label == "first"
+    assert closed == [], "nothing is closed while it is still in use"
+
+    after = reload_default_grounding()
+
+    assert closed == ["first"], "the replaced store was closed"
+    assert after.retriever.index.client.label == "second"
+    assert opened == ["load", "load"], "and closed before the new one was opened"
+    default_grounding.cache_clear()
+
+
+def test_closing_grounding_that_has_none_is_harmless() -> None:
+    """A server reloading an unavailable grounding must not need to know it is unavailable."""
+    Grounding(retriever=None).close()
 
 
 # ------------------------------------------------------------------------------------------

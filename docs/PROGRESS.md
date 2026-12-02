@@ -23,7 +23,7 @@
 | M2 | #44 | An unrecognised component passes L5 with no hazards | done |
 | M2 | #45 | Purple Book grounding not connected in a default run | done |
 | M2 | #41 | Margin units and the additivity divisor | done |
-| M3 | #14 | FastAPI + SSE streaming | todo |
+| M3 | #14 | FastAPI + SSE streaming | done |
 | M3 | #15 | Streamlit UI | todo |
 | M4 | #16 | Eval runner | todo |
 | M4 | #17 | Baseline comparison | todo |
@@ -169,11 +169,66 @@
   The Skin Corr. Cat 1 divisor was investigated and **not** changed; see Known issues and the
   new entry under *Assumptions* in `docs/ARCHITECTURE.md`. No H-code and no L5 status moved on
   any of the six mixtures, and `examples/` changes only in Appendix A's margin lines.
+- **#14** — six endpoints, the progress stream over SSE, and the three Known issues it was
+  blocked on. `GET /health` reports the mode, the grounding sentence the manifest carries, the
+  version, the commit and whether a run is in progress; `GET /mixtures` offers the evaluation
+  set so a UI need not know the filenames; `POST /classify` is the rule engine alone, which is
+  what makes #15's slider possible — **2 ms** per call end to end on m4, against roughly 400 ms
+  for a full template-mode run — and it takes no run gate, so it answers while a run is in
+  flight; `POST /sds` returns the CLI's JSON document, the Markdown, the L5 report and the
+  manifest; `POST /sds/stream` is the same run as Server-Sent Events, one message per
+  `StreamEvent` named by its type, ending with `run_finished` and then a `run_document`
+  message carrying the finished document; `GET /runs/{run_id}` reads a run back from
+  `out/runs/<run_id>/`. 41 SSE messages for m4. A keep-alive comment goes out after 10 s of
+  silence, under the 15 s asked for.
+
+  The three carried-over issues. `run_finished` now carries the L5 `status` beside `passed` —
+  two different claims, since a sheet can meet every deterministic check and still need a
+  human — plus the three component lists, so a client watching only the stream can tell that
+  the hazards it is about to show are incomplete. Whole runs are serialised behind one
+  `asyncio.Lock`, because `LLM_MAX_CONCURRENCY` is per `LLMClient` and a provider's rate limit
+  is per key; a second request waits rather than being refused, and `/health` says `busy`. That
+  is the first of the two options the Known issue offered; if runs ever need to overlap — a
+  multi-user demo, or #16 wanting throughput — the gate has to become a process-wide one keyed
+  by provider, and this one should be removed in the same change rather than nested inside it.
+  Grounding is no longer answered once and for ever: a failed load is retried on a 30 s
+  cool-down — not per request, because a missing embedding model costs fastembed about 36 s of
+  download retries — and `reload_default_grounding` closes the Qdrant store **before** opening
+  the new one, since the on-disk mode locks the directory and a second open would otherwise be
+  refused.
+
+  **A client that disconnects mid-stream does not stop its run, and the gate is held until
+  the run really ends.** The first attempt cancelled the run and released the gate when the
+  request was cancelled, which was wrong for a reason worth writing down: graph nodes are
+  synchronous, LangGraph runs them on worker threads, and an agent's provider call goes
+  through `run_async` onto a thread of its own — so cancelling the request cancels the async
+  side and nothing else, because *a running thread cannot be interrupted*. Measured with a
+  chat model sleeping 0.5 s per call and `LLM_MAX_CONCURRENCY=2`: the client left at 0.155 s,
+  the gate was free 58 ms later, the next run's first call started 22 ms after that, and the
+  abandoned run went on calling the provider until 1.158 s — **0.92 s of overlap with four
+  calls in flight against a limit of two.** The gate was released as though the threads had
+  stopped, so the limit it exists to enforce was not the limit.
+
+  The gate therefore belongs to the run, not to the request: `RunGate.start` runs the work in
+  a task that releases the gate when the *work* ends, the streamed response only reads events
+  from a queue that task fills, and `/sds` shields its task. Nothing kills threads, because
+  nothing can. After the fix, same measurement: the gate is released 2.05 s after the
+  disconnect, when the last call has ended; the next run's first call starts 53 ms after the
+  old run's last one; **two** calls in flight, equal to the limit. The abandoned run finishes
+  and stores its document, so `/runs/{run_id}` can still serve work whose client has gone.
+  `tests/unit/api/test_disconnect.py` holds all of this with the slow model, in a subprocess
+  for the reason `slow_run.py` gives; four of its five assertions fail against the old
+  behaviour.
+
+  Bad input is a 422 from the model's own validators; a run that ends `needs_review` is a 200
+  with the status in the body, because discarding the one sheet that most needs reading would
+  be worse than reporting it.
 
 ## Current focus
 
-#14 — FastAPI and SSE streaming. The event contract L5 emits on is already the one #14 will
-expose; `run_finished` now carries the L5 `status` beside `passed`.
+#15 — the Streamlit UI, time-limited to 3 h. It has an API to build against now: `/classify`
+answers in about 2 ms, which is what the concentration slider needs, and `/sds/stream` carries
+the progress events a run display is made of.
 
 ## Next up
 
@@ -320,27 +375,6 @@ could be misled.
   threshold this project already applies when *accepting* a classification from the same
   aggregate, so the two policies agree, but an entry in this file suppresses a compliance
   failure and a reviewer should read it as a judgement rather than a fact.
-- **The concurrency limit is per `LLMClient`, not per process.** `LLM_MAX_CONCURRENCY` caps
-  the calls in flight through one client's `CallGate`, and the agents, the auditor, the claim
-  judge and the compliance reviewer each hold their own client. In the fixed graph they never
-  overlap — the auditor and L5 run strictly after `verify` — so one run never exceeds the
-  limit. A provider's rate limit is per key, though, so #14 must serve one mixture at a time,
-  or move to a single process-wide gate keyed by provider before it serves runs concurrently.
-- **`default_grounding()` is cached once per process.** `lru_cache(maxsize=1)`, because the
-  on-disk Qdrant store refuses a second open from the same process and loading the chunk file
-  and the embedding model takes seconds a six-document run should not pay six times. For the
-  CLI that is right: one process, one run. For #14's long-running server it is not. A server
-  started before `scripts/build_rag_index.py` has run would answer `none, index not built` for
-  as long as it stays up, and every document it produced would say so, even after the index
-  appeared — and the same applies to a failed embedding-model load, which is cached as a
-  degraded `Grounding` just the same. #14 must either not cache a failed state (retry the load
-  when the last attempt produced no retriever) or expose a way to reload, and it must close the
-  Qdrant client it replaces.
-
-- **`run_finished` does not carry the L5 status.** Its payload is `passed` (the deterministic
-  verdict) and `sections`. A stream consumer cannot currently tell `approved` from
-  `needs_review` without the finished document, so #14 must add the status to that event when
-  it exposes the stream over SSE.
 
 ## Schedule
 

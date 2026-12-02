@@ -1,9 +1,10 @@
-"""The command line: generate a safety data sheet from a mixture file.
+"""The command line: generate a safety data sheet from a mixture file, or serve the API.
 
 ::
 
     uv run python -m sds_agent generate eval/mixtures/m1_ethanol_70.yaml --out examples
     uv run python -m sds_agent generate eval/mixtures/*.yaml --out examples
+    uv run sds-agent serve --port 8000
 
 Each input produces ``<stem>.json`` and ``<stem>.md`` in the output folder. The exit status is
 0 when every document was approved, 2 when any came back ``needs_review`` — a deterministic
@@ -20,6 +21,12 @@ from typing import Any
 import yaml
 
 from sds_agent.models import Component, MixtureInput
+
+DEFAULT_HOST = "127.0.0.1"
+"""Loopback, not ``0.0.0.0``. The API has no authentication, so it is not put on a network
+by default; a caller that wants it exposed has to say so."""
+
+DEFAULT_PORT = 8000
 
 EXIT_OK = 0
 EXIT_NEEDS_REVIEW = 2
@@ -123,6 +130,26 @@ def _headline(run: Any) -> str:
     return f"verification passed, {missing} field(s) not determined"
 
 
+def serve(host: str, port: int, *, reload: bool = False) -> int:
+    """Run the HTTP API until interrupted.
+
+    Equivalent to ``uv run uvicorn sds_agent.api:create_app --factory --port <port>``, which
+    is what to use when a process manager wants the uvicorn command itself. The app is built
+    through the factory either way, so the provider configuration is checked once at start-up.
+    """
+    import uvicorn
+
+    uvicorn.run(
+        "sds_agent.api:create_app",
+        factory=True,
+        host=host,
+        port=port,
+        reload=reload,
+        log_level="info",
+    )
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The argument parser, so a test can read the interface without running it."""
     parser = argparse.ArgumentParser(
@@ -152,12 +179,25 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument(
         "--quiet", "-q", action="store_true", help="write the files and print nothing"
     )
+
+    serve_parser = subcommands.add_parser("serve", help="run the HTTP API and the SSE stream")
+    serve_parser.add_argument(
+        "--host", default=DEFAULT_HOST, help=f"interface to bind (default: {DEFAULT_HOST})"
+    )
+    serve_parser.add_argument(
+        "--port", "-p", type=int, default=DEFAULT_PORT, help=f"port (default: {DEFAULT_PORT})"
+    )
+    serve_parser.add_argument(
+        "--reload", action="store_true", help="restart on source changes, for development"
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI and return its exit status."""
     args = build_parser().parse_args(argv)
+    if args.command == "serve":
+        return serve(args.host, args.port, reload=args.reload)
     if args.command != "generate":  # pragma: no cover - argparse rejects anything else
         return EXIT_ERROR
 

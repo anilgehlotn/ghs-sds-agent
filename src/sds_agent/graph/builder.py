@@ -13,6 +13,7 @@ forward to the auditor.
 """
 
 from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -289,6 +290,19 @@ def final_state(
     return SDSState.model_validate(compiled.invoke(SDSState(input=mixture_input)))
 
 
+@dataclass
+class RunCapture:
+    """Where a streamed run leaves its finished state.
+
+    A progress stream is not the whole of what a run produced: the API streams events to a
+    browser and then has to render the document, the L5 report and the manifest from the same
+    run rather than doing it again. The events are the stream's contract and stay as they are;
+    a caller that needs more passes one of these and reads ``state`` when the stream ends.
+    """
+
+    state: SDSState | None = None
+
+
 async def stream_sds(
     mixture_input: MixtureInput,
     *,
@@ -301,12 +315,15 @@ async def stream_sds(
     reviewer: Any = None,
     compliance_reviewer: Any = None,
     verification: Any = None,
+    capture: RunCapture | None = None,
 ) -> AsyncIterator[StreamEvent]:
     """Run one mixture, yielding progress events as they happen.
 
-    Two LangGraph streams are merged: the custom one the nodes write to, which is where
-    ``node_started``, ``retry`` and ``validation_failed`` come from, and the update stream,
-    which says what each node wrote and so yields ``node_finished`` and ``section_ready``.
+    Three LangGraph streams are merged: the custom one the nodes write to, which is where
+    ``node_started``, ``retry`` and ``validation_failed`` come from; the update stream, which
+    says what each node wrote and so yields ``node_finished`` and ``section_ready``; and the
+    values stream, whose last payload is the finished state. ``run_finished`` is built from
+    that state, and ``capture`` is how a caller gets the rest of it.
     """
     compiled = build_graph(
         substance_provider=substance_provider,
@@ -325,19 +342,20 @@ async def stream_sds(
         data={"components": [c.iupac_name for c in mixture_input.components]},
     )
 
-    sheet: SafetyDataSheet | None = None
+    final: dict[str, Any] | None = None
     try:
         async for mode, payload in compiled.astream(
-            SDSState(input=mixture_input), stream_mode=["custom", "updates"]
+            SDSState(input=mixture_input), stream_mode=["custom", "updates", "values"]
         ):
             if mode == "custom":
                 yield StreamEvent.model_validate(payload)
                 continue
+            if mode == "values":
+                final = payload if isinstance(payload, dict) else None
+                continue
             for node, update in (payload or {}).items():
                 for event in _update_events(node, update):
                     yield event
-                if isinstance(update, dict) and update.get("sds") is not None:
-                    sheet = update["sds"]
     except Exception as error:  # noqa: BLE001 - reported as an event, then re-raised
         yield StreamEvent(
             type="error",
@@ -346,14 +364,35 @@ async def stream_sds(
         )
         raise
 
-    yield StreamEvent(
-        type="run_finished",
-        message="run finished",
-        data={
-            "passed": bool(sheet and sheet.compliance.passed),
-            "sections": len(sheet.section_status) if sheet else 0,
-        },
-    )
+    state = SDSState.model_validate(final) if final is not None else None
+    if capture is not None:
+        capture.state = state
+    yield StreamEvent(type="run_finished", message="run finished", data=finish_data(state))
+
+
+def finish_data(state: SDSState | None) -> dict[str, Any]:
+    """What ``run_finished`` carries.
+
+    Everything a consumer needs to decide what to show without fetching the document: the
+    deterministic verdict, the L5 status a reviewer acts on, and the three ways a component
+    can have counted for nothing. ``passed`` and ``status`` are not the same claim — a sheet
+    can meet every deterministic check and still need a human, because a section ran out of
+    retries or the auditor raised something blocking — so both are reported.
+    """
+    sheet = state.sds if state is not None else None
+    report = state.final_compliance if state is not None else None
+    return {
+        "passed": bool(sheet and sheet.compliance.passed),
+        "status": report.status if report is not None else "unknown",
+        "sections": len(sheet.section_status) if sheet else 0,
+        "unidentified_components": list(report.unidentified_components) if report else [],
+        "components_without_concentration": (
+            list(report.components_without_concentration) if report else []
+        ),
+        "components_without_hazard_data": (
+            list(report.components_without_hazard_data) if report else []
+        ),
+    }
 
 
 def _update_events(node: str, update: Any) -> list[StreamEvent]:
