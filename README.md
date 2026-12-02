@@ -37,7 +37,25 @@ uv run sds-agent faults        # writes eval/reports/fault_injection.{json,md}
 uv run sds-agent serve --port 8000
 # equivalently, under a process manager:
 uv run uvicorn sds_agent.api:create_app --factory --port 8000
+
+# the UI — needs the API running, in another terminal
+uv run sds-agent ui                         # http://127.0.0.1:8501
+uv run sds-agent ui --api http://127.0.0.1:8000 --port 8501
 ```
+
+Two terminals, because they are two processes: the UI holds no state the server does not, so
+it can be reloaded or closed without touching a run.
+
+```bash
+# terminal 1
+uv run sds-agent serve
+# terminal 2
+uv run sds-agent ui
+```
+
+The UI runs headless and prints its URL; open that. It **displays only** — every figure on
+every screen comes from `/health`, `/mixtures`, `/classify`, `/sds/stream` or `/runs/{id}`,
+and it classifies nothing, computes no margin and decides no status.
 
 With the server up, `http://127.0.0.1:8000/docs` is the full schema. The endpoints:
 

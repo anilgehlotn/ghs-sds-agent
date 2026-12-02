@@ -7,6 +7,7 @@
     uv run sds-agent serve --port 8000
     uv run sds-agent eval
     uv run sds-agent faults
+    uv run sds-agent ui
 
 Each input produces ``<stem>.json`` and ``<stem>.md`` in the output folder. The exit status is
 0 when every document was approved, 2 when any came back ``needs_review`` — a deterministic
@@ -38,6 +39,12 @@ DEFAULT_HOST = "127.0.0.1"
 by default; a caller that wants it exposed has to say so."""
 
 DEFAULT_PORT = 8000
+
+DEFAULT_UI_PORT = 8501
+"""Streamlit's own default, kept so the UI and the API never collide on a port."""
+
+DEFAULT_API_URL = "http://127.0.0.1:8000"
+"""Where the UI looks for the API when nothing says otherwise."""
 
 EXIT_OK = 0
 EXIT_NEEDS_REVIEW = 2
@@ -180,6 +187,49 @@ def evaluate(out_dir: Path, *, categories: Path, quiet: bool = False) -> int:
     return EXIT_NEEDS_REVIEW if uncategorised or failed_cases else EXIT_OK
 
 
+def launch_ui(host: str, port: int, *, api: str) -> int:
+    """Run the Streamlit UI, pointed at an API that must already be running.
+
+    Two processes on purpose: the UI holds no state the server does not, so it can be
+    restarted, reloaded or closed without touching a run. The API URL goes in the environment
+    because that is the only configuration Streamlit passes through cleanly.
+    """
+    import os
+    import sys
+    from importlib.util import find_spec
+
+    from streamlit.web import cli as streamlit_cli
+
+    from sds_agent.ui.client import API_ENV_VAR
+
+    spec = find_spec("sds_agent.ui.app")
+    if spec is None or spec.origin is None:  # pragma: no cover - the package is installed
+        print("cannot find the UI module sds_agent.ui.app", file=sys.stderr)
+        return EXIT_ERROR
+
+    os.environ[API_ENV_VAR] = api
+    print(f"UI on http://{host}:{port} — open it in a browser. API: {api}")
+    sys.argv = [
+        "streamlit",
+        "run",
+        spec.origin,
+        "--server.address",
+        host,
+        "--server.port",
+        str(port),
+        "--browser.gatherUsageStats",
+        "false",
+        # Headless, and not for want of a browser: Streamlit's first run otherwise stops at
+        # an interactive prompt asking for an email address, which hangs a command launched
+        # from a script. The URL is printed above instead, and nothing is written into the
+        # user's home directory to suppress the prompt.
+        "--server.headless",
+        "true",
+    ]
+    streamlit_cli.main()
+    return EXIT_OK
+
+
 def inject_faults(out_dir: Path, *, faults: Path, quiet: bool = False) -> int:
     """Inject every declared fault into finished documents and report what was caught.
 
@@ -276,6 +326,19 @@ def build_parser() -> argparse.ArgumentParser:
     faults_parser.add_argument(
         "--quiet", "-q", action="store_true", help="write the reports and print nothing"
     )
+
+    ui_parser = subcommands.add_parser("ui", help="run the Streamlit UI over a running API")
+    ui_parser.add_argument(
+        "--api",
+        default=DEFAULT_API_URL,
+        help=f"where the API is (default: {DEFAULT_API_URL}); start it with `sds-agent serve`",
+    )
+    ui_parser.add_argument(
+        "--host", default=DEFAULT_HOST, help=f"interface to bind (default: {DEFAULT_HOST})"
+    )
+    ui_parser.add_argument(
+        "--port", "-p", type=int, default=DEFAULT_UI_PORT, help=f"port (default: {DEFAULT_UI_PORT})"
+    )
     return parser
 
 
@@ -288,6 +351,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return evaluate(args.out, categories=args.categories, quiet=args.quiet)
     if args.command == "faults":
         return inject_faults(args.out, faults=args.faults, quiet=args.quiet)
+    if args.command == "ui":
+        return launch_ui(args.host, args.port, api=args.api)
     if args.command != "generate":  # pragma: no cover - argparse rejects anything else
         return EXIT_ERROR
 
