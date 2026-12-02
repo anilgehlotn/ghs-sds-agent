@@ -1,43 +1,26 @@
 id: m3_hydrochloric_acid_10
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m3_hydrochloric_acid_10-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m3_hydrochloric_acid_10.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Hydrochloric acid 10 %, technical"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Carl Roth"
+    product_number: "0710"
+    sds_revision_date: "2025-03-10"
+    jurisdiction: "EU CLP"
+    url: "https://api.carlroth.com/medias/SDB-0710-DE-EN.pdf?context=bWFzdGVyfHNlY3VyaXR5RGF0YXNoZWV0c3wzMjQ5MzB8YXBwbGljYXRpb24vcGRmfGFETTRMMmcyTlM4NU1qQTJNall6TVRFNU9UQXlMMU5FUWw4d056RXdYMFJGWDBWT0xuQmtaZ3wwMmM4MTRlZDQzZjNhYTY0OWFhOTUxNmFlYzZlYWQ4Mjc2Y2I0OTdjNzlkNzlhNTU3ZWJjZGE0ZWEzMWQ2NWQy"
+    local_file: "m3_carl_roth_0710.pdf"
+composition_from_sds:
+  - name: "Hydrochloric acid ...%"
+    cas: "7647-01-0"
+    concentration_pct_or_range: "10 – < 13"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
+  hazards:
+    - {hazard_class: corrosive_to_metals, category: "1", h_code: H290}
+    - {hazard_class: skin_corrosion_irritation, category: "2", h_code: H315}
+    - {hazard_class: serious_eye_damage_irritation, category: "2", h_code: H319}
+    - {hazard_class: stot_single_exposure, category: "3", h_code: H335}
+  pictograms: [GHS05, GHS07]
+  signal_word: Warning
+  p_statements: [P261, P280, P302+P352, P304+P340, P305+P351+P338, P312]
 source_disagreements: []
-
-notes: ""
+notes: "Only a date of compilation is given (10.03.2025, Version 1.0 en). In Section 3 the component row carries the pure-substance classification (Skin Corr. 1B, Eye Dam. 1), which differs from the mixture's own classification. That table has Note B, GHS-HC and IOELV."

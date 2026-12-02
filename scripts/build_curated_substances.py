@@ -52,10 +52,13 @@ SELECTION_PATH = Path("data/curated/annex_vi_selection.yaml")
 EVALUATION_CAS: dict[str, str] = {
     "64-17-5": "ethanol",
     "7732-18-5": "oxidane (water)",
+    "1330-20-7": "dimethylbenzene (xylene, mixed isomers)",
     "95-47-6": "1,2-dimethylbenzene (o-xylene)",
     "108-38-3": "1,3-dimethylbenzene (m-xylene)",
     "106-42-3": "1,4-dimethylbenzene (p-xylene)",
     "100-41-4": "ethylbenzene",
+    "108-88-3": "toluene",
+    "71-43-2": "benzene",
     "7647-01-0": "chlorane (hydrogen chloride)",
     "7681-52-9": "sodium hypochlorite",
     "1310-73-2": "sodium hydroxide",

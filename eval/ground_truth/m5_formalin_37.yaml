@@ -1,43 +1,34 @@
 id: m5_formalin_37
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m5_formalin_37-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m5_formalin_37.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Formaldehyde solution ROTIPURAN® 37 %, p.a., ACS"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Carl Roth"
+    product_number: "4979"
+    sds_revision_date: "2025-06-12"
+    jurisdiction: "EU CLP"
+    url: "https://api.carlroth.com/medias/SDB-4979-DE-EN.pdf?context=bWFzdGVyfHNlY3VyaXR5RGF0YXNoZWV0c3wzODY3MjJ8YXBwbGljYXRpb24vcGRmfGFHVXdMMmd3TXk4NU1qSTBNekV3TkRJek5UZ3lMMU5FUWw4ME9UYzVYMFJGWDBWT0xuQmtaZ3w4ZDFlOGQ2OGUwNDNiYWZiMmQzOTU2OWI3ZjM1YTUxNjQ0ZjIyMzZlMmIxMDcxNjUxOWUyNjQ3N2RmODMxNjBh"
+    local_file: "m5_carl_roth_4979.pdf"
+composition_from_sds:
+  - name: "Formaldehyde ...%"
+    cas: "50-00-0"
+    concentration_pct_or_range: "30 – 50"
+  - name: "Methanol"
+    cas: "67-56-1"
+    concentration_pct_or_range: "8 – 12"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
+  hazards:
+    - {hazard_class: acute_toxicity_oral, category: "4", h_code: H302}
+    - {hazard_class: acute_toxicity_inhalation, category: "2", h_code: H330}
+    - {hazard_class: skin_corrosion_irritation, category: "1B", h_code: H314}
+    - {hazard_class: serious_eye_damage_irritation, category: "1", h_code: H318}
+    - {hazard_class: skin_sensitisation, category: "1", h_code: H317}
+    - {hazard_class: germ_cell_mutagenicity, category: "2", h_code: H341}
+    - {hazard_class: carcinogenicity, category: "1B", h_code: H350}
+    - {hazard_class: stot_single_exposure, category: "1", h_code: H370}
+    - {hazard_class: stot_single_exposure, category: "3", h_code: H335}
+  pictograms: [GHS05, GHS06, GHS08]
+  signal_word: Danger
+  p_statements: [P260, P280, P303+P361+P353, P304+P340, P305+P351+P338, P308+P311]
 source_disagreements: []
-
-notes: ""
+notes: "EUH071 is present ('Corrosive to the respiratory tract'). Version 1.1 en: compiled 10.03.2025, revised 12.06.2025. The label lists H302, H314, H317, H330, H341, H350 and H370; it omits H318 and H335, which are in 2.1. The mixture is classified Skin Sens. 1, while the formaldehyde component in Section 3 is Skin Sens. 1A. The mixture has no flammability classification. Methanol is listed as a component."

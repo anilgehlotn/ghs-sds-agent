@@ -1,43 +1,24 @@
 id: m1_ethanol_70
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m1_ethanol_70-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m1_ethanol_70.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Ethanol 70 % DAB"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Carl Roth"
+    product_number: "7301"
+    sds_revision_date: "2025-03-10"
+    jurisdiction: "EU CLP"
+    url: "https://api.carlroth.com/medias/SDB-7301-DE-EN.pdf?context=bWFzdGVyfHNlY3VyaXR5RGF0YXNoZWV0c3wyODU4NDR8YXBwbGljYXRpb24vcGRmfGFHVXlMMmd6TVM4NU1qQTJOemN6TURJeU56VXdMMU5FUWw4M016QXhYMFJGWDBWT0xuQmtaZ3w5NGY4ZjMzOWUyNDJmYWNjYzk3N2U2MTI5MTg1MzUxZGIwMzA3NjVmMzM3OTU5MTI2NGYzOWIxMjVhZGE4N2Q2"
+    local_file: "m1_carl_roth_7301.pdf"
+composition_from_sds:
+  - name: "Ethanol"
+    cas: "64-17-5"
+    concentration_pct_or_range: "70"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
+  hazards:
+    - {hazard_class: flammable_liquid, category: "2", h_code: H225}
+    - {hazard_class: serious_eye_damage_irritation, category: "2", h_code: H319}
+  pictograms: [GHS02, GHS07]
+  signal_word: Danger
+  p_statements: [P210, P233, P305+P351+P338]
 source_disagreements: []
-
-notes: ""
+notes: "Non-denatured ethanol. The SDS gives only a 'date of compilation' (10.03.2025, Version 1.0 en) and no revision date. Section 3 lists only ethanol, under a 'Wt%' column. Water is not listed. It is the Germany (en) version."

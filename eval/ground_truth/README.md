@@ -25,6 +25,25 @@ rule engine is built and frozen once filled.
 If two sources disagree, keep the one whose jurisdiction you are evaluating against and write the
 disagreement in `source_disagreements`.
 
+## Concentration policy
+
+A supplier SDS gives Section 3 concentrations as ranges, and usually omits water. The
+evaluation mixtures need single numbers that add to 100 %, so one policy is applied to every
+mixture and recorded in each mixture file's `note`:
+
+> **midpoint of each SDS concentration range; the main component takes the remainder so the
+> total is 100 % w/w; water added where the SDS omits it**
+
+Worked example — m2 (Merck 1.08297): the SDS gives xylene `>= 90 - <= 100`, ethylbenzene
+`>= 2,5 - < 10`, toluene `>= 0,1 - < 0,25`, benzene `>= 0,0025 - < 0,025`. The midpoints of
+the three minor components are 6.0, 0.2 and 0.01, and xylene takes the remaining 93.79 rather
+than its own midpoint of 95, so the total is exactly 100.
+
+This is a choice, not a fact, and it affects the result: a mixture rule compares a sum of
+concentrations against a threshold, so a component sitting near a cut-off can classify
+differently at the bottom of its range than at the top. Where that matters for a comparison,
+record it as a **method difference** rather than an engine error.
+
 ## SDS abbreviation to HazardClass
 
 | SDS abbreviation | HazardClass value |

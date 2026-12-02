@@ -73,9 +73,12 @@ def test_summary_table(capsys: pytest.CaptureFixture[str]) -> None:
 # Annex VI data, or mis-pairing an M-factor, fails a test instead of passing quietly.
 EXPECTED_OUTPUT: dict[str, tuple[list[str], list[str], str | None]] = {
     "m1_ethanol_70": (["H225"], ["GHS02"], "Danger"),
+    # Xylene (CAS 1330-20-7) is 93.79% of this mixture and is classified Flam. Liq. 3,
+    # Acute Tox. 4 (H332/H312) and Skin Irrit. 2. H304 and H373 are gone because ethylbenzene
+    # fell from 20% to 6%, below the 10% generic limit for aspiration and STOT RE.
     "m2_xylenes": (
-        ["H225", "H304", "H312", "H315", "H332", "H373"],
-        ["GHS02", "GHS07", "GHS08"],
+        ["H225", "H312", "H315", "H332"],
+        ["GHS02", "GHS07"],
         "Danger",
     ),
     "m3_hydrochloric_acid_10": (["H315", "H319", "H335"], ["GHS07"], "Warning"),
@@ -102,10 +105,11 @@ def test_output_matches_the_recorded_engine_result(path: Path) -> None:
 
 
 def test_hydrochloric_acid_uses_its_specific_concentration_limits() -> None:
-    """10% HCl is irritant, not corrosive, because of the Annex VI SCLs.
+    """11.5% HCl is irritant, not corrosive, because of the Annex VI SCLs.
 
     Without them the generic 5% limit makes the mixture Skin Corr. 1B (H314), which is what
-    this engine produced before the curated data existed.
+    this engine produced before the curated data existed. The Annex VI band puts Skin Irrit. 2
+    at 10% <= C < 25%, so the concentration policy's 11.5% stays inside the irritant band.
     """
     classification, _ = classify(REPO_ROOT / "eval" / "mixtures" / "m3_hydrochloric_acid_10.yaml")
     codes = {s.code for s in classification.label.hazard_statements}
@@ -114,16 +118,16 @@ def test_hydrochloric_acid_uses_its_specific_concentration_limits() -> None:
     skin = next(
         h for h in classification.hazards if h.hazard_class.value == "skin_corrosion_irritation"
     )
-    assert "10%/10%" in skin.derivation.computation
+    assert "11.5%/10%" in skin.derivation.computation
     assert any("SCL" in (i.note or "") for i in skin.derivation.inputs)
 
 
 def test_sodium_hypochlorite_applies_the_acute_m_factor() -> None:
-    """M = 10 on the acute class carries 5% over the 25% summation threshold."""
+    """M = 10 on the acute class carries 10% well over the 25% summation threshold."""
     classification, _ = classify(REPO_ROOT / "eval" / "mixtures" / "m4_sodium_hypochlorite_5.yaml")
     acute = next(h for h in classification.hazards if h.hazard_class.value == "aquatic_acute")
     assert acute.h_code == "H400"
-    assert "10 x 5%/25%" in acute.derivation.computation
+    assert "10 x 10%/25%" in acute.derivation.computation
     assert acute.derivation.inputs[0].value == 10.0
 
 
