@@ -57,6 +57,15 @@ class SDSState(BaseModel):
     pending_retries: list[str] = Field(default_factory=list)
     """Agents the router should send the run back to, decided by ``verify``."""
 
+    audit_findings: list[VerificationIssue] = Field(default_factory=list)
+    """The auditor's L4 findings.
+
+    Kept apart from ``issues`` on purpose: ``verify`` routes errors back to the agent that
+    owns the section, and an auditor finding must never do that. An LLM auditor able to force
+    retries could steer the document towards whatever it prefers with no deterministic check
+    behind it; the supervisor weighs these instead.
+    """
+
     compliance: ComplianceReport | None = None
     manifest: RunManifest | None = None
     sds: SafetyDataSheet | None = None

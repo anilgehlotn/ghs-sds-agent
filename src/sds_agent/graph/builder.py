@@ -25,16 +25,16 @@ from sds_agent.graph.events import StreamEvent
 from sds_agent.graph.nodes import (
     SubstanceProvider,
     Verifier,
-    agent_checks,
-    auditor,
     classify,
     make_agent_node,
     make_assemble,
+    make_auditor,
     make_resolve_substances,
     make_supervisor_final,
     make_verify,
     route_after_verify,
     snapshot_provider,
+    standard_verifier,
     validate_input,
 )
 from sds_agent.graph.state import SDSState
@@ -75,6 +75,23 @@ def configured_agents(
     return default_agents(client=client, grounding=grounding)
 
 
+def configured_auditor(settings: Settings | None = None) -> Any:
+    """The auditor the current settings call for.
+
+    It shares the provider configuration with the agents but not their client: the audit is a
+    separate conversation with its own prompt, and mixing them would put the writers' context
+    in front of the reviewer.
+    """
+    from sds_agent.agents.auditor import Auditor
+    from sds_agent.llm.client import LLMClient
+    from sds_agent.llm.providers import NO_KEY_PROVIDERS, check_configuration
+
+    active = settings or Settings()
+    check_configuration(active)
+    client = None if active.LLM_PROVIDER in NO_KEY_PROVIDERS else LLMClient(settings=active)
+    return Auditor(client=client)
+
+
 def build_graph(
     *,
     substance_provider: SubstanceProvider | None = None,
@@ -83,6 +100,8 @@ def build_graph(
     snapshot_path: Path | str = SNAPSHOT_PATH,
     settings: Settings | None = None,
     grounding: Any = None,
+    reviewer: Any = None,
+    verification: Any = None,
 ) -> Any:
     """Compile the graph.
 
@@ -110,8 +129,10 @@ def build_graph(
     graph.add_node("classify", classify)
     for agent in chosen:
         graph.add_node(agent.name, make_agent_node(agent))
-    graph.add_node("verify", make_verify(verifier or agent_checks(chosen), chosen))
-    graph.add_node("auditor", auditor)
+    graph.add_node(
+        "verify", make_verify(verifier or standard_verifier(chosen, verification), chosen)
+    )
+    graph.add_node("auditor", make_auditor(reviewer or configured_auditor(settings)))
     graph.add_node("supervisor_final", make_supervisor_final(chosen))
     graph.add_node("assemble", make_assemble(chosen, snapshot_path))
 
@@ -151,6 +172,8 @@ def run_sds(
     snapshot_path: Path | str = SNAPSHOT_PATH,
     settings: Settings | None = None,
     grounding: Any = None,
+    reviewer: Any = None,
+    verification: Any = None,
 ) -> SafetyDataSheet:
     """Run one mixture through the graph and return the finished document."""
     compiled = build_graph(
@@ -160,6 +183,8 @@ def run_sds(
         snapshot_path=snapshot_path,
         settings=settings,
         grounding=grounding,
+        reviewer=reviewer,
+        verification=verification,
     )
     return _finished(compiled.invoke(SDSState(input=mixture_input)))
 
@@ -173,6 +198,8 @@ def final_state(
     snapshot_path: Path | str = SNAPSHOT_PATH,
     settings: Settings | None = None,
     grounding: Any = None,
+    reviewer: Any = None,
+    verification: Any = None,
 ) -> SDSState:
     """Run one mixture and return the whole final state, not only the document.
 
@@ -186,6 +213,8 @@ def final_state(
         snapshot_path=snapshot_path,
         settings=settings,
         grounding=grounding,
+        reviewer=reviewer,
+        verification=verification,
     )
     return SDSState.model_validate(compiled.invoke(SDSState(input=mixture_input)))
 
@@ -199,6 +228,8 @@ async def stream_sds(
     snapshot_path: Path | str = SNAPSHOT_PATH,
     settings: Settings | None = None,
     grounding: Any = None,
+    reviewer: Any = None,
+    verification: Any = None,
 ) -> AsyncIterator[StreamEvent]:
     """Run one mixture, yielding progress events as they happen.
 
@@ -213,6 +244,8 @@ async def stream_sds(
         snapshot_path=snapshot_path,
         settings=settings,
         grounding=grounding,
+        reviewer=reviewer,
+        verification=verification,
     )
     yield StreamEvent(
         type="run_started",

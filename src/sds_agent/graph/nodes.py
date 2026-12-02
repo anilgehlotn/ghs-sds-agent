@@ -94,6 +94,56 @@ def no_issues(state: SDSState) -> list[VerificationIssue]:
     return []
 
 
+def draft_sheet(state: SDSState) -> SafetyDataSheet | None:
+    """The sections written so far, assembled so a whole-document check can read them.
+
+    ``verify_sds`` and the auditor both work on a finished sheet, which is what lets #18 point
+    them at a document they did not watch being built. Inside the graph there is no finished
+    sheet yet, so one is assembled provisionally: the compliance report and manifest are
+    placeholders, and neither check reads them.
+    """
+    if state.classification is None or set(SECTION_MODELS) - set(state.sections):
+        return None
+    return SafetyDataSheet(
+        **{f"section_{number}": state.sections[number] for number in SECTION_MODELS},
+        section_status={},
+        compliance=ComplianceReport(passed=True, issues=[], summary="draft, not yet reviewed"),
+        manifest=RunManifest(
+            input_sha256=input_sha256(state.input),
+            substance_snapshot_id="draft",
+            rule_pack=state.classification.rule_pack,
+            models={},
+            prompt_versions={},
+            created_at=dt.datetime.now(dt.UTC),
+        ),
+    )
+
+
+def standard_verifier(agents: Sequence[SectionAgent], settings: Any = None) -> Verifier:
+    """The default verifier: L0 to L3 over the draft, plus the agents' own findings.
+
+    Both are needed, and they do not overlap. ``verify_sds`` reads the finished document and
+    knows nothing about how it was written, so it can check that a citation resolves but not
+    that the agent was ever given it. An agent checked its citations against the passages it
+    actually retrieved, so it catches one that resolves to a real provision the agent never
+    saw. Each finds what the other cannot.
+    """
+    from sds_agent.verification.verifier import VerificationSettings, verify_sds
+
+    active = settings or VerificationSettings()
+    collect_agent_issues = agent_checks(agents)
+
+    def verify(state: SDSState) -> list[VerificationIssue]:
+        """Every deterministic finding about the current draft."""
+        issues = list(collect_agent_issues(state))
+        sheet = draft_sheet(state)
+        if sheet is not None and state.classification is not None:
+            issues.extend(verify_sds(sheet, state.classification, state.input, settings=active))
+        return issues
+
+    return verify
+
+
 def agent_checks(agents: Sequence[SectionAgent]) -> Verifier:
     """The default verifier: whatever the agents' own L1 and L3 checks found.
 
@@ -222,6 +272,16 @@ def make_verify(
         """
         node_started("verify", "checking the draft")
         issues = list(verifier(state))
+        for one in issues:
+            if one.severity == "error":
+                validation_failed(
+                    "verify",
+                    one.message,
+                    rule_id=one.rule_id,
+                    section=one.section,
+                    field=one.field,
+                    layer=one.layer,
+                )
 
         blocked: dict[str, list[VerificationIssue]] = {}
         for issue in issues:
@@ -268,13 +328,32 @@ def route_after_verify(state: SDSState) -> list[str]:
     return list(state.pending_retries) if state.pending_retries else ["auditor"]
 
 
-def auditor(state: SDSState) -> dict[str, Any]:
-    """L4: an independent read of the whole draft. Reports; never edits.
+def make_auditor(reviewer: Any) -> Callable[[SDSState], dict[str, Any]]:
+    """The auditor node, bound to one reviewer."""
 
-    A stub in this issue — the real auditor is an LLM and arrives with the agents.
-    """
-    node_started("auditor", "reviewing the draft")
-    return {}
+    def auditor(state: SDSState) -> dict[str, Any]:
+        """L4: an independent read of the whole draft. Reports; never edits.
+
+        Findings land in ``audit_findings``, which the retry router never reads, so an audit
+        cannot send an agent back to try again. The supervisor decides what they are worth.
+        """
+        node_started("auditor", "reviewing the draft")
+        sheet = draft_sheet(state)
+        if sheet is None or state.classification is None:
+            return {}
+        findings = reviewer.review(sheet, state.classification)
+        for finding in findings:
+            if finding.severity == "error":
+                validation_failed(
+                    "auditor",
+                    finding.message,
+                    rule_id=finding.rule_id,
+                    section=finding.section,
+                    layer=finding.layer,
+                )
+        return {"audit_findings": list(findings)}
+
+    return auditor
 
 
 def make_supervisor_final(
@@ -307,16 +386,24 @@ def make_supervisor_final(
                 else:
                     status[section] = "ok"
 
+        audit_errors = [finding for finding in state.audit_findings if finding.severity == "error"]
         summary = (
             "no blocking issues"
             if not errors
             else f"{len(errors)} blocking issue(s) across {len(failing_sections) or 1} section(s)"
         )
+        if state.audit_findings:
+            summary += f"; auditor raised {len(state.audit_findings)} finding(s)" + (
+                f", {len(audit_errors)} at error severity" if audit_errors else ""
+            )
+        # The verdict rests on the deterministic layers. An auditor finding is reported, and
+        # #13's supervisor decides what weight it carries: letting an LLM fail a document on
+        # its own say-so is exactly the judgement that issue exists to make.
         return {
             "section_status": status,
             "compliance": ComplianceReport(
                 passed=not errors,
-                issues=[*state.input_issues, *state.issues],
+                issues=[*state.input_issues, *state.issues, *state.audit_findings],
                 summary=summary,
             ),
         }

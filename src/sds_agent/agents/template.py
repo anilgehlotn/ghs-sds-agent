@@ -252,6 +252,24 @@ def handling_exposure_output(classification: MixtureClassification) -> HandlingE
     )
 
 
+AQUATIC_H_CODE_PREFIX = "H4"
+"""Hazard statements for the aquatic environment are the H4xx series.
+
+An aquatic hazard statement *is* a statement about ecotoxicity — "Very toxic to aquatic life"
+— so Section 12 can be written from the label rather than left blank for want of a measured
+L(E)C50. It says less than a test report, and it says it with a citation.
+"""
+
+
+def aquatic_statements(label: LabelElements) -> list[Statement]:
+    """The label's aquatic hazard statements, in code order."""
+    return [
+        statement
+        for statement in label.hazard_statements
+        if statement.code.startswith(AQUATIC_H_CODE_PREFIX)
+    ]
+
+
 def tox_eco_reg_output(classification: MixtureClassification) -> ToxEcoRegOutput:
     """Sections 11 to 13. Toxicological summaries come from the hazard statements."""
     label: LabelElements = classification.label
@@ -262,7 +280,7 @@ def tox_eco_reg_output(classification: MixtureClassification) -> ToxEcoRegOutput
     ]
     return ToxEcoRegOutput(
         toxicological_summaries=summaries,
-        ecotoxicity=ProseField(text=NO_DATA, citation_ids=[]),
+        ecotoxicity=_field(aquatic_statements(label)),
         persistence_degradability=ProseField(text=NO_DATA, citation_ids=[]),
         bioaccumulation=ProseField(text=NO_DATA, citation_ids=[]),
         mobility=ProseField(text=NO_DATA, citation_ids=[]),
