@@ -3,10 +3,12 @@
 from sds_agent.graph.builder import (
     LEAD_AGENT_NAME,
     NODE_ORDER,
+    RunCapture,
     build_graph,
     configured_agents,
     draw_mermaid,
     final_state,
+    finish_data,
     run_sds,
     stream_sds,
 )
@@ -29,6 +31,7 @@ __all__ = [
     "MAX_RETRIES",
     "NODE_ORDER",
     "EventType",
+    "RunCapture",
     "SDSState",
     "StreamEvent",
     "SubstanceProvider",
@@ -38,6 +41,7 @@ __all__ = [
     "configured_agents",
     "draw_mermaid",
     "final_state",
+    "finish_data",
     "input_sha256",
     "live_provider",
     "no_issues",

@@ -16,6 +16,33 @@ and language. Every claim is cited and verified.
 - [Progress](docs/PROGRESS.md) — milestones, issue status, schedule, open questions.
 - [Architecture](docs/ARCHITECTURE.md) — flow, components, agents, verification, decisions.
 
+## Running it
+
+```bash
+# one sheet, or six, written as JSON and Markdown
+uv run sds-agent generate eval/mixtures/m4_sodium_hypochlorite_5.yaml --out out
+uv run sds-agent generate eval/mixtures/*.yaml --out examples
+
+# the HTTP API, with Server-Sent Events for progress (local, no auth)
+uv run sds-agent serve --port 8000
+# equivalently, under a process manager:
+uv run uvicorn sds_agent.api:create_app --factory --port 8000
+```
+
+With the server up, `http://127.0.0.1:8000/docs` is the full schema. The endpoints:
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /health` | mode, grounding state, version, commit, and whether a run is in progress |
+| `GET /mixtures` | the evaluation mixtures, for a UI to offer |
+| `POST /classify` | the rule engine alone — milliseconds, so a slider can call it per move |
+| `POST /sds` | the full run: document, Markdown, L5 report, manifest |
+| `POST /sds/stream` | the same run as SSE, one message per progress event |
+| `GET /runs/{run_id}` | a finished run, read back from `out/runs/` |
+
+Whole runs are served one at a time, because `LLM_MAX_CONCURRENCY` is enforced per client
+while a provider's rate limit is per key; a second request waits. `/classify` never waits.
+
 ## Development
 
 ```bash

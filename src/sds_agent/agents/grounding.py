@@ -133,6 +133,20 @@ class Grounding:
             return f"none, {self.unavailable_reason or NO_INDEX_REASON}"
         return f"Purple Book index ({self.chunk_count} chunks)"
 
+    def close(self) -> None:
+        """Release the vector store this grounding holds open.
+
+        An on-disk Qdrant store is locked by the client that opened it, so a second open in
+        the same process is refused. A long-running server that reloads grounding — because
+        the index was built after it started — has to close the old client before the new one
+        can take the lock. Closing is idempotent and never raises: a store that is already
+        shut, or was never opened, is not a problem for the caller.
+        """
+        client = getattr(getattr(self.retriever, "index", None), "client", None)
+        if client is not None:
+            with contextlib.suppress(Exception):
+                client.close()
+
     def degrade(self, reason: str) -> None:
         """Drop the retriever mid-run, recording why.
 
@@ -308,6 +322,25 @@ def default_grounding() -> Grounding:
     return grounding
 
 
+def reload_default_grounding() -> Grounding:
+    """Load the index again, replacing whatever is cached.
+
+    ``default_grounding`` is cached for the life of the process, which is right for the CLI —
+    one process, one run — and wrong for a server: a server started before
+    ``scripts/build_rag_index.py`` ran would answer "none, index not built" for as long as it
+    stayed up, and every document it produced would say so, even after the index appeared.
+
+    The old store is closed **before** the new one is opened, not after. Qdrant's on-disk mode
+    locks the directory, so opening a second client while the first still holds it fails — a
+    reload that tried to be careful by keeping the old one until the new one succeeded would
+    fail every time.
+    """
+    current = default_grounding()
+    default_grounding.cache_clear()
+    current.close()
+    return default_grounding()
+
+
 __all__ = [
     "ANNEX_4_PREFIX",
     "CHUNKS_PER_HAZARD",
@@ -318,4 +351,5 @@ __all__ = [
     "GroundingChunk",
     "chapter_for_hazard_class",
     "default_grounding",
+    "reload_default_grounding",
 ]

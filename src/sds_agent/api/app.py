@@ -1,0 +1,299 @@
+"""The HTTP surface: health, the evaluation mixtures, classify, a full run, and the stream.
+
+Local and unauthenticated, which is the deliverable: one process, one operator, a Streamlit UI
+on the same machine. That decision is visible in two places — there is no auth, and whole runs
+are serialised behind one gate — and neither would survive being put on a network.
+
+The endpoints divide by cost, not by subject. ``/classify`` is the rule engine alone and
+answers in milliseconds, so a slider can call it on every move. ``/sds`` and ``/sds/stream``
+are the full graph: agents, verification, the auditor and L5, one at a time.
+"""
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from pathlib import Path
+from typing import Any
+
+import yaml
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import StreamingResponse
+from pydantic import ValidationError
+
+from sds_agent.api.classify import classify_mixture
+from sds_agent.api.models import (
+    ClassifyResponse,
+    HealthResponse,
+    MixtureSummary,
+    SdsResponse,
+    StoredRun,
+)
+from sds_agent.api.service import (
+    GroundingProvider,
+    RunGate,
+    RunStore,
+    app_version,
+    provider_mode,
+)
+from sds_agent.api.sse import KEEPALIVE_LINE, event_line, with_keepalive
+from sds_agent.config import Settings
+from sds_agent.graph import RunCapture, final_state, stream_sds
+from sds_agent.models import Component, MixtureInput
+from sds_agent.render import RenderedRun, from_state, git_commit, git_dirty, sds_markdown
+from sds_agent.render.json_output import sds_json
+
+MIXTURE_DIR = Path("eval/mixtures")
+"""Where the evaluation mixtures live. Read-only here; #14 owns no data."""
+
+DEFAULT_RUN_NAME = "mixture"
+"""What a run is called when the caller does not name it."""
+
+DOCUMENT_EVENT = "run_document"
+"""The SSE event carrying the finished document, sent after ``run_finished``.
+
+Not a ``StreamEvent`` type: the graph's event contract describes what happened during a run,
+and this is the API handing over the result. Adding it to ``EventType`` would oblige every
+future consumer of the graph stream to know about a document the graph never emits.
+"""
+
+
+def create_app(
+    *,
+    settings: Settings | None = None,
+    runs_dir: Path | str | None = None,
+    mixture_dir: Path | str | None = None,
+    grounding: GroundingProvider | None = None,
+) -> FastAPI:
+    """Build the application.
+
+    Every collaborator is injectable so the tests can drive the whole surface with a temporary
+    run directory and a stand-in grounding provider, and with no network anywhere. The
+    provider configuration is checked once, here, so a server with a bad key fails at start-up
+    rather than on the first run.
+    """
+    from sds_agent.llm.providers import check_configuration
+
+    active = settings or Settings()
+    check_configuration(active)
+
+    app = FastAPI(
+        title="sds-agent",
+        version=app_version(),
+        summary="GHS-compliant safety data sheets for chemical mixtures.",
+    )
+    app.state.settings = active
+    app.state.gate = RunGate()
+    app.state.grounding = grounding or GroundingProvider()
+    app.state.store = RunStore(root=Path(runs_dir)) if runs_dir else RunStore()
+    app.state.mixture_dir = Path(mixture_dir) if mixture_dir else MIXTURE_DIR
+
+    _register(app)
+    return app
+
+
+def _register(app: FastAPI) -> None:
+    """Attach the routes to one application instance."""
+
+    @app.get("/health", response_model=HealthResponse, tags=["status"])
+    async def health() -> HealthResponse:
+        """What this server is and whether it is free.
+
+        ``grounding`` is the same sentence the run manifest and the Markdown header carry, so
+        an operator can tell from one request whether sheets produced now will say the Purple
+        Book was open. Asking also retries a failed load, which is what lets a server notice
+        an index built while it was up.
+        """
+        current = await app.state.grounding.get()
+        return HealthResponse(
+            version=app_version(),
+            git_commit=git_commit(),
+            git_dirty=git_dirty(),
+            mode=provider_mode(app.state.settings),
+            grounding=current.describe(),
+            busy=app.state.gate.busy,
+        )
+
+    @app.get("/mixtures", response_model=list[MixtureSummary], tags=["status"])
+    async def mixtures() -> list[MixtureSummary]:
+        """The evaluation mixtures, so a UI can offer them without knowing the filenames."""
+        return _load_mixtures(app.state.mixture_dir)
+
+    @app.post("/classify", response_model=ClassifyResponse, tags=["classify"])
+    async def classify(mixture: MixtureInput) -> ClassifyResponse:
+        """Classify a mixture with the rule engine alone.
+
+        Takes no run gate: it holds no model client and opens no index, so it cannot exceed a
+        provider's rate limit, and a slider that queued behind a two-minute run would be
+        unusable. Runs on a worker thread because the engine is synchronous — milliseconds,
+        but an event loop serving a stream should not stop even for those.
+        """
+        return await asyncio.to_thread(classify_mixture, mixture)
+
+    @app.post("/sds", response_model=SdsResponse, tags=["sds"])
+    async def sds(
+        mixture: MixtureInput,
+        name: str = Query(DEFAULT_RUN_NAME, description="what to call the run's output"),
+    ) -> SdsResponse:
+        """Run the whole graph and return the finished document.
+
+        200 whatever the verdict. ``needs_review`` is a result, not a failure: the document
+        exists, it says why it needs a human, and a client that treated it as an error would
+        throw away the one sheet that most needs reading.
+
+        The run is shielded: a caller that hangs up does not stop the graph, because nothing
+        can stop the worker threads it is running on, and pretending otherwise would free the
+        gate while the old run was still calling the provider.
+        """
+        task = await app.state.gate.start(lambda: _run(app, mixture, name))
+        return _response(await asyncio.shield(task))
+
+    @app.post("/sds/stream", tags=["sds"])
+    async def sds_stream(
+        mixture: MixtureInput,
+        name: str = Query(DEFAULT_RUN_NAME, description="what to call the run's output"),
+    ) -> StreamingResponse:
+        """The same run as Server-Sent Events, then the document.
+
+        One SSE message per progress event, named by its type, ending with ``run_finished``
+        and then a ``run_document`` message carrying the JSON document, the Markdown and the
+        run id. A client that only wants progress can stop at ``run_finished`` and fetch the
+        document later from ``/runs/{run_id}``.
+        """
+        return StreamingResponse(
+            _stream(app, mixture, name),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.get("/runs/{run_id}", response_model=StoredRun, tags=["sds"])
+    async def stored_run(run_id: str) -> StoredRun:
+        """One finished run, read back from disk."""
+        found = app.state.store.load(run_id)
+        if found is None:
+            raise HTTPException(status_code=404, detail=f"no stored run with id {run_id!r}")
+        document, markdown = found
+        return StoredRun(run_id=run_id, document=json.loads(document), markdown=markdown)
+
+
+async def _run(app: FastAPI, mixture: MixtureInput, name: str) -> RenderedRun:
+    """One full run, start to stored document. Holds no gate of its own; the task does."""
+    current = await app.state.grounding.get()
+    state = await asyncio.to_thread(final_state, mixture, grounding=current)
+    run = from_state(state, name)
+    app.state.store.save(run)
+    return run
+
+
+async def _run_streamed(
+    app: FastAPI, mixture: MixtureInput, name: str, queue: "asyncio.Queue[Any]"
+) -> None:
+    """One full run, putting each SSE message on a queue for whoever is still listening.
+
+    Deliberately decoupled from the client. The run is on this side of the queue and the
+    response is on the other, so a reader that goes away stops reading and nothing else
+    changes: the run finishes, the document is stored, and ``/runs/{run_id}`` can still serve
+    it. That is what keeps the run gate honest — it is released when this returns, by which
+    time the graph's worker threads really have stopped.
+    """
+    try:
+        current = await app.state.grounding.get()
+        capture = RunCapture()
+        async for event in stream_sds(mixture, grounding=current, capture=capture):
+            await queue.put((event.type, event.model_dump(mode="json")))
+        if capture.state is None:  # pragma: no cover - the stream ended without a state
+            return
+        run = from_state(capture.state, name)
+        app.state.store.save(run)
+        await queue.put(
+            (
+                DOCUMENT_EVENT,
+                {
+                    "run_id": run.run_id,
+                    "name": run.name,
+                    "status": run.status,
+                    "document": sds_json(run),
+                    "markdown": sds_markdown(run),
+                },
+            )
+        )
+    except Exception:  # noqa: BLE001 - already announced to the client as an error event
+        # ``stream_sds`` yields an ``error`` event before it raises, so the client has been
+        # told. Re-raising here would only produce an unretrieved task exception, since the
+        # response may well have gone.
+        pass
+    finally:
+        await queue.put(None)
+
+
+async def _drain(queue: "asyncio.Queue[Any]") -> AsyncIterator[Any]:
+    """The queued messages, until the run says it has finished."""
+    while True:
+        item = await queue.get()
+        if item is None:
+            return
+        yield item
+
+
+async def _stream(app: FastAPI, mixture: MixtureInput, name: str) -> AsyncIterator[str]:
+    """The SSE body of one streamed run.
+
+    The run is a task that owns the gate; this generator only turns its messages into bytes.
+    A client that disconnects closes this generator, which stops the sending and nothing
+    else: the run carries on to the end, because its worker threads cannot be interrupted and
+    freeing the gate while they were still calling the provider let the next run double the
+    concurrency limit. ``/health`` stays ``busy`` until the work is really over.
+    """
+    queue: asyncio.Queue[Any] = asyncio.Queue()
+    await app.state.gate.start(lambda: _run_streamed(app, mixture, name, queue))
+    async for item in with_keepalive(_drain(queue)):
+        if item is None:
+            yield KEEPALIVE_LINE
+            continue
+        event_type, payload = item
+        yield event_line(event_type, payload)
+
+
+def _response(run: RenderedRun) -> SdsResponse:
+    """One finished run as the ``/sds`` body.
+
+    The L5 report and the manifest are taken out of the document rather than rebuilt, so the
+    three cannot disagree about one run.
+    """
+    document = sds_json(run)
+    return SdsResponse(
+        run_id=run.run_id,
+        name=run.name,
+        status=run.status,
+        document=document,
+        markdown=sds_markdown(run),
+        compliance=document["verification"],
+        manifest=document["manifest"],
+    )
+
+
+def _load_mixtures(directory: Path) -> list[MixtureSummary]:
+    """Every mixture file in one directory, in a stable order.
+
+    A file that does not parse is skipped rather than failing the request: the endpoint exists
+    so a UI can offer what is there, and one malformed file should not make the list
+    unavailable. The rest of the system reads these files through
+    ``sds_agent.evaluation.load_mixture``, which validates them properly.
+    """
+    summaries: list[MixtureSummary] = []
+    for path in sorted(Path(directory).glob("*.yaml")):
+        try:
+            payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            components = [Component(**component) for component in payload.get("components") or []]
+        except (OSError, yaml.YAMLError, ValidationError, TypeError):
+            continue
+        if not components:
+            continue
+        summaries.append(
+            MixtureSummary(
+                id=str(payload.get("id") or path.stem),
+                name=str(payload.get("name") or path.stem),
+                description=payload.get("description"),
+                components=components,
+            )
+        )
+    return summaries

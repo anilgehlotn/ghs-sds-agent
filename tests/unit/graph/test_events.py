@@ -147,13 +147,59 @@ async def test_a_validation_failure_is_announced() -> None:
 
 
 async def test_the_finish_event_reports_the_verdict(mixture: MixtureInput) -> None:
-    """A consumer can tell from the last event whether the document passed."""
+    """A consumer can tell from the last event what became of the run.
+
+    The payload grew in #14, which serves this stream over SSE: ``passed`` alone could not
+    tell ``approved`` from ``needs_review``, and a stream consumer had to fetch the finished
+    document to find out — see ``finish_data``. The two are different claims and both are
+    here, beside the three ways a component can have counted for nothing.
+    """
     clean = await collect(mixture)
-    assert clean[-1].data == {"passed": True, "sections": 16}
+    assert clean[-1].data == {
+        "passed": True,
+        "status": "approved",
+        "sections": 16,
+        "unidentified_components": [],
+        "components_without_concentration": [],
+        "components_without_hazard_data": [],
+    }
 
     verifier, _ = failing_verifier(section=4, times=99)
     failed = await collect(mixture, verifier=verifier)
     assert failed[-1].data["passed"] is False
+    assert failed[-1].data["status"] == "needs_review"
+
+
+async def test_the_finish_event_names_a_component_that_counted_for_nothing() -> None:
+    """The name the supplier used, on the stream, without fetching the document.
+
+    "hydrogen chloride" is the name on the supplier SDS; the resolver knows the systematic
+    "chlorane". A UI showing only progress events must still be able to say that the hazards
+    it is about to display are incomplete.
+    """
+    mixture = MixtureInput(
+        components=[
+            {"iupac_name": "hydrogen chloride", "concentration_pct": 11.5},  # type: ignore[list-item]
+            {"iupac_name": "oxidane", "concentration_pct": 88.5},  # type: ignore[list-item]
+        ]
+    )
+    events = await collect(mixture)
+    assert events[-1].data["status"] == "needs_review"
+    assert events[-1].data["unidentified_components"] == ["hydrogen chloride"]
+
+
+async def test_a_streamed_run_can_hand_back_its_finished_state(mixture: MixtureInput) -> None:
+    """The API renders the document from the run it streamed, not from a second run."""
+    from sds_agent.graph import RunCapture
+
+    capture = RunCapture()
+    events = [event async for event in stream_sds(mixture, capture=capture)]
+
+    assert events[-1].type == "run_finished"
+    assert capture.state is not None
+    assert capture.state.sds is not None
+    assert capture.state.final_compliance is not None
+    assert capture.state.classification is not None
 
 
 async def test_an_error_is_announced_and_then_raised(mixture: MixtureInput) -> None:
