@@ -24,6 +24,7 @@ dependencies = [
     "langchain-groq>=1.2.1",
     "langchain-anthropic>=1.7.13",
     "langchain-openai>=1.8.5",
+    "streamlit>=1.68.0",
 ]
 
 [project.scripts]

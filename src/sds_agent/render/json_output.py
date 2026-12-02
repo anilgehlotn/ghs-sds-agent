@@ -8,6 +8,7 @@ diffable output is the whole reason to pin the order.
 """
 
 import json
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from sds_agent.models import SafetyDataSheet, VerificationIssue
@@ -28,7 +29,9 @@ def sds_json(run: RenderedRun) -> dict[str, Any]:
         "components_without_hazard_data": list(run.compliance.components_without_hazard_data),
         "manifest": run.manifest(),
         "document": _document(run.sds),
-        "verification": verification_report(run.compliance, run.issues),
+        "verification": verification_report(
+            run.compliance, run.issues, not_determined=run.not_determined
+        ),
         "data_gaps": run.data_gaps(),
         "derivations": run.derivations(),
     }
@@ -55,9 +58,19 @@ def _document(sds: SafetyDataSheet) -> dict[str, Any]:
 
 
 def verification_report(
-    compliance: FinalComplianceReport, issues: list[VerificationIssue]
+    compliance: FinalComplianceReport,
+    issues: list[VerificationIssue],
+    *,
+    not_determined: Mapping[int, Sequence[str]],
 ) -> dict[str, Any]:
-    """The L0 to L5 report: what was checked, what failed and what still needs a human."""
+    """The L0 to L5 report: what was checked, what failed and what still needs a human.
+
+    ``not_determined`` is the document's stated absences, by section, as
+    ``RenderedRun.not_determined`` counts them — the same count the Markdown banner prints, so
+    a consumer reading the JSON and a reader holding the sheet cannot disagree about how much
+    of it is filled in. Required rather than defaulted: a zero here would read as a complete
+    sheet, and no caller should be able to produce that by forgetting an argument.
+    """
     by_layer: dict[str, list[dict[str, Any]]] = {layer: [] for layer in LAYER_ORDER}
     for one in issues:
         by_layer.setdefault(one.layer, []).append(one.model_dump(mode="json"))
@@ -75,6 +88,12 @@ def verification_report(
             "total": len(issues),
             "errors": sum(1 for one in issues if one.severity == "error"),
             "warnings": sum(1 for one in issues if one.severity == "warning"),
+        },
+        # What is missing from the sheet, which is a different question from what is wrong
+        # with it: a document can pass every check above and still be mostly these.
+        "not_determined_count": sum(len(names) for names in not_determined.values()),
+        "not_determined_by_section": {
+            str(number): list(names) for number, names in sorted(not_determined.items())
         },
         "audit_findings": [
             finding.model_dump(mode="json") for finding in compliance.audit_findings

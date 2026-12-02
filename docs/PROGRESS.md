@@ -24,7 +24,7 @@
 | M2 | #45 | Purple Book grounding not connected in a default run | done |
 | M2 | #41 | Margin units and the additivity divisor | done |
 | M3 | #14 | FastAPI + SSE streaming | done |
-| M3 | #15 | Streamlit UI | todo |
+| M3 | #15 | Streamlit UI | done |
 | M4 | #16 | Eval runner | done |
 | M4 | #17 | Baseline comparison | todo |
 | M4 | #18 | Verifier fault injection | done |
@@ -311,13 +311,78 @@
   With no retrieval index — CI — the two L3 provision faults report as `not_verifiable` rather
   than missed, since a layer that was never given the means to check cannot be said to have
   missed anything.
+- **#15** — the Streamlit UI, `uv run sds-agent ui`, over the API in another terminal. All
+  three priorities are in, including the optional sweep.
+
+  **It displays and nothing else.** Every figure comes from `/health`, `/mixtures`,
+  `/classify`, `/sds/stream` or `/runs/{id}`; the UI classifies nothing, computes no margin and
+  decides no status. The margins are formatted by the renderer's own `margin_text`, so
+  "+130 % of threshold" reads identically on screen and in the Markdown sheet, and the status
+  banner **repeats the sheet's own sentence** verbatim rather than rebuilding it.
+
+  Priority 1: the sidebar shows mode, grounding and busy from `/health`; the mixture comes from
+  `/mixtures` or from an editable table; `Generate SDS` is disabled while the server is busy and
+  streams `/sds/stream` into a live table, one row per node with its state, attempts and the
+  sections it wrote; `run_finished` produces the banner, the component warnings and the L5
+  reasons; the sheet renders with JSON and Markdown downloads and the run id for `/runs/{id}`.
+  Priority 2: a "Why?" tab with one expander per hazard — rule id, computation, inputs table,
+  citation, and the margin with its unit — beside tabs for the data gaps and the L0–L5 report.
+  Priority 3: a slider on one component with another absorbing the difference (water by
+  default, then the largest other component), the H-codes now against the original with
+  appeared/disappeared marked, and an optional sweep that classifies the whole range and
+  reports where each hazard switches. The slider stops half a percent short at both ends,
+  because `Component.concentration_pct` is `gt=0`: a component at 0 % is a different mixture,
+  not this one with none of it, and removing a component is done by deleting its row.
+
+  What the sweep says about m4, as `/classify` answers it, moving sodium hypochlorite down from
+  10 % with water absorbing: **H314 → H315 between 3.5 % and 3.4 %** (the Cat 1 additivity sum
+  falls below 1, so skin corrosion becomes skin irritation); **H400 and H411 → H412 between
+  2.5 % and 2.4 %**, which also drops GHS09; and **H318 → H319 between 2.1 % and 2.0 %**, which
+  is where the **signal word falls from Danger to Warning** and the pictogram from GHS05 to
+  GHS07. Nothing becomes unclassified anywhere in the range: at 0.5 % the mixture is still
+  H315 H319 H412. The label stays Danger at 2.5 %; it is 2.1 % that matters for the signal
+  word, because H314 and H318 are both Danger statements and H318 is the last one to go.
+
+  The logic that is not drawing lives in `ui/data.py` and `ui/whatif.py` — SSE decoding across
+  chunk boundaries, the progress state machine, the banner, the rebalancing, the sweep — and is
+  tested directly, 49 tests, with three more driving the real script through Streamlit's own
+  `AppTest`.
+
+  **Two things the UI needed and the API did not give, both since fixed in the API.**
+  `/health`'s `mode` was captured once at `create_app` while each run re-reads `Settings()`, so
+  a key added while the server was up made the sidebar say `template` for runs that were really
+  calling a provider — seen during #15, when a Gemini key appeared mid-session and the sidebar
+  said `template` beside a sheet whose manifest said `gemini/gemini-3.5-flash-lite`. `/health`
+  now reads the settings per request, and keeps injected settings when a caller passed them, so
+  the rest of the suite can still pin an app to template mode. And the count of fields that
+  state an absence existed only in the Markdown banner and Appendix C; it is now
+  `verification.not_determined_count` with `not_determined_by_section` beside it, from
+  `RenderedRun.not_determined` — the same source the banner prints from, so the API's number
+  and the sheet's are the same number, with a test asserting exactly that on m4. The UI reads
+  that number and formats it with the renderer's own `passed_banner`, so no regex over the
+  rendered Markdown remains.
+
+  Fixing that found a second bug in the UI: the `run_document` event nests the document, and
+  the banner had been reading `verification` one level too high. It failed silently — the
+  "why it needs review" reasons simply never appeared. There is now one named accessor
+  (`document_payload`, `verification_of`) used everywhere instead of a subscript repeated at
+  each use, and a test that reads a payload at the wrong level and asserts it yields nothing
+  rather than a wrong number.
+
+  **The suite no longer depends on whoever's machine it runs on.** `tests/conftest.py` pins
+  `LLM_PROVIDER=template` and clears the four provider keys for the session, alongside the
+  fixture that pins "no retrieval index". Both exist for one reason: CI has neither a key nor
+  an index, so a test that picks up either is testing something CI has never seen. Measured
+  when the Gemini key first appeared — 29 failures in 6 min 41 s, none of them about the code,
+  all of them tests calling a real model. A test that wants a provider still builds its own
+  `Settings(LLM_PROVIDER="fake", …)`.
 
 ## Current focus
 
-#15 — the Streamlit UI, time-limited to 3 h. It has an API to build against now: `/classify`
-answers in about 2 ms, which is what the concentration slider needs, and `/sds/stream` carries
-the progress events a run display is made of. #18 (verifier fault injection) and #17 (baseline,
-needs a key) are the remaining M4 work; #16's runner is what both will report through.
+#17 — the baseline comparison, which is now unblocked: a Gemini key was configured during #15,
+so `LLM_PROVIDER=gemini` and `LLM_MODEL=gemini-3.5-flash-lite` are live and the same model can
+run the baseline and the full system. #16's runner is what it reports through. M5 (#19 to #22)
+is the remaining work after that.
 
 ## Next up
 

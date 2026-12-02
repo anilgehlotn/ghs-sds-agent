@@ -82,6 +82,13 @@ def create_app(
         summary="GHS-compliant safety data sheets for chemical mixtures.",
     )
     app.state.settings = active
+    # How ``/health`` finds the settings to report: per request, not captured here. A run
+    # builds its own ``Settings()`` when it starts, so a key added while the server is up
+    # changes what the next run does — and a ``/health`` answering from a start-up snapshot
+    # would say ``template`` beside a sheet whose manifest named a model. That happened. Hence
+    # a callable: the default re-reads the environment, and a caller that injected settings
+    # keeps the ones it injected, which is what lets the tests pin an app to template mode.
+    app.state.current_settings = (lambda: active) if settings is not None else Settings
     app.state.gate = RunGate()
     app.state.grounding = grounding or GroundingProvider()
     app.state.store = RunStore(root=Path(runs_dir)) if runs_dir else RunStore()
@@ -102,13 +109,17 @@ def _register(app: FastAPI) -> None:
         an operator can tell from one request whether sheets produced now will say the Purple
         Book was open. Asking also retries a failed load, which is what lets a server notice
         an index built while it was up.
+
+        ``mode`` is read from the settings **at this request**, for the same reason: a run
+        re-reads them too, so a snapshot taken at start-up could report ``template`` for runs
+        that are calling a provider.
         """
         current = await app.state.grounding.get()
         return HealthResponse(
             version=app_version(),
             git_commit=git_commit(),
             git_dirty=git_dirty(),
-            mode=provider_mode(app.state.settings),
+            mode=provider_mode(app.state.current_settings()),
             grounding=current.describe(),
             busy=app.state.gate.busy,
         )

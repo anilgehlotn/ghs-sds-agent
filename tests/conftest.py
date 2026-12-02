@@ -20,6 +20,31 @@ from sds_agent.agents import grounding as grounding_module
 
 NO_GROUNDING_IN_TESTS = "the index is not used in tests"
 
+PROVIDER_KEYS = ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
+"""The keys a developer may have in ``.env`` and CI never has."""
+
+
+@pytest.fixture(scope="session", autouse=True)
+def template_mode_in_tests() -> Iterator[None]:
+    """Pin the suite to template mode, whatever the environment configures.
+
+    ``Settings`` reads ``.env``, so a developer with a provider key had every test that runs
+    the graph without injecting agents calling a real model: minutes of wall clock, money, and
+    assertions about prose that a model writes differently each time. Measured when a Gemini
+    key first appeared here — 29 failures and 6 minutes 41, none of them about the code.
+
+    The same argument as the grounding fixture above. CI has no key, so a test that picks one
+    up is testing something CI has never seen. A test that wants a provider builds its own
+    ``Settings(LLM_PROVIDER="fake", ...)`` and is unaffected by this.
+    """
+    patch = pytest.MonkeyPatch()
+    patch.setenv("LLM_PROVIDER", "template")
+    patch.setenv("LLM_MODEL", "")
+    for key in PROVIDER_KEYS:
+        patch.delenv(key, raising=False)
+    yield
+    patch.undo()
+
 
 @pytest.fixture(scope="session", autouse=True)
 def no_default_grounding() -> Iterator[None]:

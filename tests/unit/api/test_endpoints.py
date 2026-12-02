@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 
 from sds_agent.api import app_version
 from sds_agent.cli import generate
-from tests.unit.api.conftest import M4, mixture_payload
+from sds_agent.config import Settings
+from tests.unit.api.conftest import M4, mixture_payload, no_grounding
 
 
 def test_health_says_what_this_server_is(client: TestClient) -> None:
@@ -27,6 +28,72 @@ def test_health_says_what_this_server_is(client: TestClient) -> None:
     assert body["busy"] is False
     assert body["git_commit"]
     assert body["git_dirty"] in (True, False, None)
+
+
+def test_health_reads_the_settings_on_every_request(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run re-reads the settings when it starts, so ``/health`` must too.
+
+    A key configured while the server is up changes what the next run does. ``/health`` used
+    to answer from a snapshot taken at ``create_app``, which meant it could report ``template``
+    beside a sheet whose manifest named a model — seen for real while #15 was being built.
+    """
+    from sds_agent.api import create_app
+
+    monkeypatch.setenv("LLM_PROVIDER", "template")
+    app = create_app(runs_dir=tmp_path / "runs", grounding=no_grounding())
+    with TestClient(app) as fresh:
+        assert fresh.get("/health").json()["mode"] == "template"
+
+        monkeypatch.setenv("LLM_PROVIDER", "fake")
+        monkeypatch.setenv("LLM_MODEL", "fake-model-1")
+        assert fresh.get("/health").json()["mode"] == "fake", "the same server, read again"
+
+        monkeypatch.setenv("LLM_PROVIDER", "gemini")
+        monkeypatch.setenv("LLM_MODEL", "gemini-3.5-flash-lite")
+        assert fresh.get("/health").json()["mode"] == "gemini/gemini-3.5-flash-lite"
+
+
+def test_injected_settings_are_not_overridden_by_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A caller that passed settings in keeps them; only the default path re-reads.
+
+    Which is what lets the rest of this suite pin an app to template mode and have it stay
+    there.
+    """
+    from sds_agent.api import create_app
+
+    app = create_app(
+        settings=Settings(LLM_PROVIDER="template"),
+        runs_dir=tmp_path / "runs",
+        grounding=no_grounding(),
+    )
+    with TestClient(app) as fresh:
+        monkeypatch.setenv("LLM_PROVIDER", "fake")
+        assert fresh.get("/health").json()["mode"] == "template"
+
+
+def test_the_json_reports_how_much_of_the_sheet_is_not_determined(
+    client: TestClient, tmp_path: Path
+) -> None:
+    """The same number the Markdown banner prints, from the same source.
+
+    The UI shows it beside the verdict, so the two must agree: a consumer reading the JSON and
+    a reader holding the sheet should not come to different conclusions about how much of it
+    is filled in.
+    """
+    body = client.post("/sds", params={"name": M4}, json=mixture_payload(M4)).json()
+    verification = body["document"]["verification"]
+    count = verification["not_determined_count"]
+
+    assert count > 0, "a template-mode sheet is mostly stated absences"
+    assert f"{count} field(s) not determined" in body["markdown"], (
+        "the banner's number and the API's number are the same number"
+    )
+    assert sum(len(names) for names in verification["not_determined_by_section"].values()) == count
+    assert verification["not_determined_by_section"]["9"], "Section 9's properties are absences"
 
 
 def test_the_mixtures_are_offered_with_their_components(client: TestClient) -> None:
