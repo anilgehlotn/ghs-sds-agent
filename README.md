@@ -15,6 +15,8 @@ and language. Every claim is cited and verified.
 - [Handoff](docs/HANDOFF.md) — how to work on this repo: rules, branches, commits, commands.
 - [Progress](docs/PROGRESS.md) — milestones, issue status, schedule, open questions.
 - [Architecture](docs/ARCHITECTURE.md) — flow, components, agents, verification, decisions.
+- [Evaluation results](eval/reports/eval_results.md) — the six mixtures against real supplier
+  SDSs, with every missing and extra H-code categorised and evidenced.
 
 ## Running it
 
@@ -22,6 +24,9 @@ and language. Every claim is cited and verified.
 # one sheet, or six, written as JSON and Markdown
 uv run sds-agent generate eval/mixtures/m4_sodium_hypochlorite_5.yaml --out out
 uv run sds-agent generate eval/mixtures/*.yaml --out examples
+
+# the evaluation: six mixtures against the frozen ground truth
+uv run sds-agent eval          # writes eval/reports/eval_results.{json,md}
 
 # the HTTP API, with Server-Sent Events for progress (local, no auth)
 uv run sds-agent serve --port 8000

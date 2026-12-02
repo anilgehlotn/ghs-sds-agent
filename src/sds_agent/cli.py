@@ -5,6 +5,7 @@
     uv run python -m sds_agent generate eval/mixtures/m1_ethanol_70.yaml --out examples
     uv run python -m sds_agent generate eval/mixtures/*.yaml --out examples
     uv run sds-agent serve --port 8000
+    uv run sds-agent eval
 
 Each input produces ``<stem>.json`` and ``<stem>.md`` in the output folder. The exit status is
 0 when every document was approved, 2 when any came back ``needs_review`` — a deterministic
@@ -21,6 +22,12 @@ from typing import Any
 import yaml
 
 from sds_agent.models import Component, MixtureInput
+
+EVAL_REPORT_DIR = Path("eval/reports")
+"""Where the evaluation writes its two report files. Committed, unlike run output."""
+
+EVAL_CATEGORIES = Path("eval/mismatch_categories.yaml")
+"""The committed explanation of every known mismatch. The runner never guesses one."""
 
 DEFAULT_HOST = "127.0.0.1"
 """Loopback, not ``0.0.0.0``. The API has no authentication, so it is not put on a network
@@ -150,6 +157,25 @@ def serve(host: str, port: int, *, reload: bool = False) -> int:
     return EXIT_OK
 
 
+def evaluate(out_dir: Path, *, categories: Path, quiet: bool = False) -> int:
+    """Run the evaluation and write both reports.
+
+    The exit status is 2 when an extra case failed or a mismatch is uncategorised — both mean
+    the report cannot be read at face value — and 0 otherwise. A missing or extra H-code does
+    not fail the command: that is the measurement, not an error.
+    """
+    from sds_agent.evaluation import run_eval, summarise, write_report
+
+    report = run_eval(categories_path=categories)
+    written = write_report(report, out_dir)
+    if not quiet:
+        print(summarise(report))
+        print(f"-> {written['json']}, {written['markdown']}")
+    uncategorised = len(report.mismatches.uncategorised)
+    failed_cases = [case for case in report.extra_cases if not case.passed]
+    return EXIT_NEEDS_REVIEW if uncategorised or failed_cases else EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The argument parser, so a test can read the interface without running it."""
     parser = argparse.ArgumentParser(
@@ -190,6 +216,26 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument(
         "--reload", action="store_true", help="restart on source changes, for development"
     )
+
+    eval_parser = subcommands.add_parser(
+        "eval", help="run the six evaluation mixtures against the frozen ground truth"
+    )
+    eval_parser.add_argument(
+        "--out",
+        "-o",
+        type=Path,
+        default=EVAL_REPORT_DIR,
+        help=f"folder to write the reports into (default: {EVAL_REPORT_DIR})",
+    )
+    eval_parser.add_argument(
+        "--categories",
+        type=Path,
+        default=EVAL_CATEGORIES,
+        help=f"the committed mismatch categorisation (default: {EVAL_CATEGORIES})",
+    )
+    eval_parser.add_argument(
+        "--quiet", "-q", action="store_true", help="write the reports and print nothing"
+    )
     return parser
 
 
@@ -198,6 +244,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "serve":
         return serve(args.host, args.port, reload=args.reload)
+    if args.command == "eval":
+        return evaluate(args.out, categories=args.categories, quiet=args.quiet)
     if args.command != "generate":  # pragma: no cover - argparse rejects anything else
         return EXIT_ERROR
 
