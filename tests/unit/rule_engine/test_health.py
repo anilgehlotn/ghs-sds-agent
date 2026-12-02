@@ -3,7 +3,7 @@
 import pytest
 
 from sds_agent.models import HazardClass, SubstanceRecord
-from sds_agent.rule_engine import classify_hazards
+from sds_agent.rule_engine import classify_hazards, rules
 from sds_agent.rule_engine.engine import ClassificationResult
 from tests.unit.rule_engine.conftest import classification, mixture, record, scl
 
@@ -171,10 +171,14 @@ def test_eye_cat1_from_skin_cat1_ingredients(
     assert hazard.h_code == "H318"
 
 
-def test_eye_cat1_suppressed_when_mixture_is_skin_cat1(
+def test_skin_cat1_implies_eye_cat1_in_the_classification(
     skin_corr_1b: SubstanceRecord, water: SubstanceRecord
 ) -> None:
-    """H318 is not listed separately when H314 already applies, but it is recorded."""
+    """A skin corrosive mixture is classified for serious eye damage too.
+
+    Something that destroys skin destroys the eye, and the classification has to say so even
+    though the label will not repeat it.
+    """
     result = classify_hazards(
         mixture(("skin-corr-1b", 10.0), ("oxidane", 90.0)),
         {"skin-corr-1b": skin_corr_1b, "oxidane": water},
@@ -182,9 +186,89 @@ def test_eye_cat1_suppressed_when_mixture_is_skin_cat1(
     skin = only(result, HazardClass.SKIN_CORROSION_IRRITATION)
     assert skin is not None
     assert skin.h_code == "H314"
-    assert only(result, HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION) is None
+
+    eye = only(result, HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION)
+    assert eye is not None, "Skin Corr. Cat 1 implies Eye Dam. Cat 1"
+    assert eye.category == "1"
+    assert eye.h_code == "H318"
+
+
+def test_the_implied_eye_hazard_says_where_it_came_from(
+    skin_corr_1b: SubstanceRecord, water: SubstanceRecord
+) -> None:
+    """The derivation names the implication and cites the provision for it."""
+    result = classify_hazards(
+        mixture(("skin-corr-1b", 10.0), ("oxidane", 90.0)),
+        {"skin-corr-1b": skin_corr_1b, "oxidane": water},
+    )
+    eye = only(result, HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION)
+    assert eye is not None
+    assert eye.derivation.rule_id == rules.EYE_IMPLIED_BY_SKIN_RULE.rule_id
+    assert eye.derivation.citation == rules.EYE_IMPLIED_BY_SKIN_RULE.citation
+    assert "3.3.2.5" in eye.derivation.citation
+    notes = [i.note for i in eye.derivation.inputs if i.note]
+    assert notes == [rules.EYE_IMPLIED_BY_SKIN_NOTE]
+    assert notes == ["implied by Skin Corr. Cat 1"]
+    assert "Skin Corr. 1B" in eye.derivation.computation
+
+
+def test_only_one_eye_cat1_hazard_is_produced(
+    skin_corr_1b: SubstanceRecord, water: SubstanceRecord
+) -> None:
+    """The additivity route stands down, so H318 is not classified twice.
+
+    Both routes reach Eye Dam. 1 for a skin corrosive mixture: the implication directly, and
+    Table 3.3.3 by counting skin Cat 1 ingredients as eye Cat 1 ones.
+    """
+    result = classify_hazards(
+        mixture(("skin-corr-1b", 10.0), ("oxidane", 90.0)),
+        {"skin-corr-1b": skin_corr_1b, "oxidane": water},
+    )
+    eye_hazards = [
+        h for h in result.hazards if h.hazard_class is HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION
+    ]
+    assert len(eye_hazards) == 1
+    assert [h.h_code for h in result.hazards].count("H318") == 1
+
+
+def test_the_skin_derivation_records_what_it_carried(
+    skin_corr_1b: SubstanceRecord, water: SubstanceRecord
+) -> None:
+    """The skin result notes that it brought the eye classification with it.
+
+    The note has to be clear that the omission is the label's, not the classification's: that
+    conflation is what previously left H318 out of the classification altogether.
+    """
+    result = classify_hazards(
+        mixture(("skin-corr-1b", 10.0), ("oxidane", 90.0)),
+        {"skin-corr-1b": skin_corr_1b, "oxidane": water},
+    )
+    skin = only(result, HazardClass.SKIN_CORROSION_IRRITATION)
+    assert skin is not None
     notes = [i.note for i in skin.derivation.inputs if i.note]
-    assert any("H318 is not listed separately" in note for note in notes)
+    assert any("classified as such" in note for note in notes)
+    assert any("omitted from the label" in note for note in notes)
+    assert not any("not listed separately" in note for note in notes)
+
+
+def test_the_label_still_omits_h318_beside_h314(
+    skin_corr_1b: SubstanceRecord, water: SubstanceRecord
+) -> None:
+    """The redundancy rule is unchanged: H314 covers H318 on the label."""
+    from sds_agent.rule_engine import build_mixture_classification
+
+    result = classify_hazards(
+        mixture(("skin-corr-1b", 10.0), ("oxidane", 90.0)),
+        {"skin-corr-1b": skin_corr_1b, "oxidane": water},
+    )
+    classification, notes = build_mixture_classification(result)
+
+    classified = {h.h_code for h in classification.hazards}
+    labelled = {s.code for s in classification.label.hazard_statements}
+    assert {"H314", "H318"} <= classified
+    assert "H314" in labelled
+    assert "H318" not in labelled, "the label drops it; the classification keeps it"
+    assert any("H318 omitted" in note and "H314 is present" in note for note in notes)
 
 
 def test_eye_scl_keeps_hydrogen_chloride_at_cat2(

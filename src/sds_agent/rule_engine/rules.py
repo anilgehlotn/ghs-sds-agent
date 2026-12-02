@@ -29,6 +29,11 @@ visible in the derivations it affects, and each needs checking against the Purpl
   no letter.
 - SCL bands for classes absent from the substance classification are treated as classifications
   for mixture purposes.
+- Skin Corr. Cat 1 is read as implying Eye Dam. Cat 1 for a *mixture*, although §3.3.2.5 states
+  the implication for substances. The alternative is to leave a corrosive mixture unclassified
+  for an effect it certainly has, and the mixture additivity route in Table 3.3.3 agrees
+  wherever it applies. The implied hazard is a classification; it is the *label* that omits
+  H318 beside H314, under the redundancy rule.
 """
 
 from dataclasses import dataclass
@@ -174,10 +179,35 @@ EYE_SKIN_SCL_NOTE: Final = (
     "so that limit is used instead of the generic eye limit"
 )
 
-EYE_COVERED_BY_SKIN_NOTE: Final = (
-    "serious eye damage Cat 1 is implied by skin corrosion Cat 1; H318 is not listed "
-    "separately because H314 covers it"
+EYE_IMPLIED_BY_SKIN_RULE: Final = Rule(
+    rule_id="eye_dam.cat1_implied_by_skin_cat1",
+    citation=(
+        "UN GHS Rev.11 \u00a73.3.2.5, p. 148 (substances classified as corrosive to skin, "
+        "skin Category 1, are also deemed as inducing serious eye damage, eye Category 1; "
+        "restated for non-test data at \u00a73.3.2.8.4, p. 149)"
+    ),
 )
+"""Skin corrosion Cat 1 carries serious eye damage Cat 1 with it.
+
+The provision is stated for substances. It is applied to a mixture classified skin Cat 1
+because the effect it describes is a property of the material, not of how the material came to
+be classified: something that destroys skin destroys the eye. The mixture additivity route in
+Table 3.3.3 reaches the same place from the other direction, by counting skin Cat 1 ingredients
+as eye Cat 1 ingredients, so the two agree wherever both apply.
+"""
+
+EYE_IMPLIED_BY_SKIN_NOTE: Final = "implied by Skin Corr. Cat 1"
+"""The derivation note on the implied eye Cat 1 hazard."""
+
+EYE_COVERED_BY_SKIN_NOTE: Final = (
+    "serious eye damage Cat 1 is implied by skin corrosion Cat 1 and is classified as such; "
+    "H318 is omitted from the label because H314 covers it"
+)
+"""Recorded on the skin derivation, so the skin result says what it carried with it.
+
+The wording matters: H318 *is* in the classification. What omits it is the label, under the
+statement redundancy rule, and conflating the two is the mix-up this note previously caused.
+"""
 
 # --------------------------------------------------------------------------------------
 # Sensitisation — UN GHS Ch. 3.4 (non-additive)

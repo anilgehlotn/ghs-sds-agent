@@ -416,6 +416,39 @@ def _eye_limit(
     return generic_limit_pct, (f"limit {generic_limit_pct:g}% generic",)
 
 
+def implied_eye_damage(skin_hazard: MixtureHazard) -> MixtureHazard:
+    """Eye Cat 1, carried by a skin Cat 1 result.
+
+    A separate hazard rather than a footnote on the skin one: a reader asking what this mixture
+    is classified for must be told it causes serious eye damage, and a consumer of the
+    classification — the label builder, Section 2 of the sheet, the verifier — should not have
+    to infer one hazard from another. The label is where H318 is dropped beside H314.
+    """
+    return MixtureHazard(
+        hazard_class=HazardClass.SERIOUS_EYE_DAMAGE_IRRITATION,
+        category="1",
+        h_code=rules.EYE_H_CODES["1"],
+        derivation=Derivation(
+            rule_id=rules.EYE_IMPLIED_BY_SKIN_RULE.rule_id,
+            inputs=[
+                DerivationInput(
+                    component="(mixture)",
+                    category=skin_hazard.category,
+                    concentration_pct=None,
+                    value=None,
+                    note=rules.EYE_IMPLIED_BY_SKIN_NOTE,
+                )
+            ],
+            computation=(
+                f"mixture is Skin Corr. {skin_hazard.category} ({skin_hazard.h_code}), "
+                f"so it is also Eye Dam. 1 ({rules.EYE_H_CODES['1']})"
+            ),
+            citation=rules.EYE_IMPLIED_BY_SKIN_RULE.citation,
+        ),
+        confidence=skin_hazard.confidence,
+    )
+
+
 def classify_serious_eye_damage_irritation(
     context: MixtureContext, *, mixture_is_skin_cat1: bool
 ) -> tuple[Outcome, str | None]:
