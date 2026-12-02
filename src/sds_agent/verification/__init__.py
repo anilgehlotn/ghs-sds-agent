@@ -27,9 +27,12 @@ from sds_agent.verification.compliance import (
     ComplianceReviewer,
     ComplianceStatus,
     FinalComplianceReport,
+    components_without_concentration,
+    components_without_hazard_data,
     configured_reviewer,
     final_compliance,
     sections_of,
+    unidentified_components,
 )
 from sds_agent.verification.fields import SECTION_OWNERS, is_determined, owner_of
 from sds_agent.verification.judge import ClaimJudge, SupportVerdict
@@ -72,6 +75,8 @@ __all__ = [
     "check_grounding",
     "check_rule_consistency",
     "check_structure",
+    "components_without_concentration",
+    "components_without_hazard_data",
     "configured_reviewer",
     "duplicate_prose",
     "errors",
@@ -82,6 +87,7 @@ __all__ = [
     "rules_table",
     "sections_of",
     "summarise",
+    "unidentified_components",
     "undetermined_fields",
     "verify_sds",
     "warnings",

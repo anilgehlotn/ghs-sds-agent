@@ -3,9 +3,12 @@
   "name": "m2_xylenes",
   "product_name": "Mixture of xylene (mixed isomers), ethylbenzene, toluene, benzene",
   "status": "approved",
+  "unidentified_components": [],
+  "components_without_concentration": [],
+  "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "bebf0dda-54cf-48b3-b181-0034f27b2cbf",
-    "created_at": "2026-12-02T09:17:45.304165+00:00",
+    "run_id": "bf74be25-3c4f-4930-9ee7-28884fb85cf2",
+    "created_at": "2026-12-02T12:14:47.582600+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -24,7 +27,7 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "4c7b43c13c1935f87e557c16f46a7d3b28867a6d",
+      "git_commit": "665a0e070c0c60addde3327c047ac6171b19a4f2",
       "git_dirty": true
     }
   },
@@ -827,6 +830,21 @@
         "id": "L5.sections.annex_4_order",
         "passed": true,
         "detail": "every section holds the content GHS Annex 4 assigns to it"
+      },
+      {
+        "id": "L5.components.all_identified",
+        "passed": true,
+        "detail": "all 4 component(s) were identified and carry substance data"
+      },
+      {
+        "id": "L5.components.all_concentrations_given",
+        "passed": true,
+        "detail": "all 4 component(s) carry a concentration"
+      },
+      {
+        "id": "L5.components.hazard_data_present",
+        "passed": true,
+        "detail": "every identified component carries a classification, or a source stating it does not meet GHS hazard criteria"
       },
       {
         "id": "L5.classification.matches_rule_engine",

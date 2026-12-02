@@ -23,6 +23,7 @@ compared and what differed, so the report is readable without rerunning the syst
 import datetime as dt
 import re
 from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -110,6 +111,9 @@ TEMPLATE_REVIEW_NOTE = "llm_review: skipped (template mode)"
 CHECK_IDS = (
     "L5.sections.all_present",
     "L5.sections.annex_4_order",
+    "L5.components.all_identified",
+    "L5.components.all_concentrations_given",
+    "L5.components.hazard_data_present",
     "L5.classification.matches_rule_engine",
     "L5.section_3.h_codes_from_substance_data",
     "L5.verification.no_unresolved_failures",
@@ -144,6 +148,24 @@ class FinalComplianceReport(BaseModel):
 
     needs_review_sections: dict[int, list[str]] = Field(default_factory=dict)
     """Section number to the reasons it needs a human, after retries were exhausted."""
+
+    unidentified_components: list[str] = Field(default_factory=list)
+    """Components the data layer could not identify, as they were supplied.
+
+    Kept on the report rather than left in the reasons, because every output has to be able to
+    name them: the banner a reader sees first, the terminal line, and the JSON.
+    """
+
+    components_without_concentration: list[str] = Field(default_factory=list)
+    """Components supplied with no concentration, which no mixture rule can weigh."""
+
+    components_without_hazard_data: list[str] = Field(default_factory=list)
+    """Components identified but carrying no classification, and not documented as unhazardous.
+
+    The three lists are the same failure wearing three faces: a component that counts for
+    nothing in the classification. They are kept apart because the remedy differs — a name the
+    resolver knows, a concentration, or a source — and a reader needs to know which.
+    """
 
     audit_findings: list[VerificationIssue] = Field(default_factory=list)
     """Every L4 finding, blocking or not. Carried in full; a check proves none was dropped."""
@@ -239,9 +261,15 @@ def final_compliance(
     gaps = _all_gaps(classification, resolver_gaps)
     carried = list(output_issues) if output_issues is not None else list(audit_findings)
 
+    unidentified = unidentified_components(present, substances)
+    no_concentration = components_without_concentration(present)
+    no_hazard_data = components_without_hazard_data(present, substances)
     checks = [
         _check_all_present(present),
         _check_annex_4_order(present),
+        _check_components_identified(present, substances, unidentified),
+        _check_concentrations_given(present, no_concentration),
+        _check_hazard_data_present(present, substances, no_hazard_data),
         _check_classification(present, classification),
         _check_section_3_h_codes(present, substances),
         _check_no_unresolved_failures(issues),
@@ -265,6 +293,9 @@ def final_compliance(
         checks=checks,
         reasons=reasons,
         needs_review_sections=needs_review_sections,
+        unidentified_components=unidentified,
+        components_without_concentration=no_concentration,
+        components_without_hazard_data=no_hazard_data,
         audit_findings=list(audit_findings),
         data_gaps=gaps,
         llm_review=TEMPLATE_REVIEW_NOTE,
@@ -311,6 +342,214 @@ def _check_annex_4_order(sections: Mapping[int, Any]) -> ComplianceCheck:
         id="L5.sections.annex_4_order",
         passed=not wrong,
         detail="; ".join(wrong) or "every section holds the content GHS Annex 4 assigns to it",
+    )
+
+
+def unidentified_components(
+    sections: Mapping[int, Any], substances: Mapping[str, SubstanceRecord] | None
+) -> list[str]:
+    """The components the data layer could not identify, named as they were supplied.
+
+    Read off Section 3 rather than off the input, so the check also works on a finished
+    document that no run is attached to — which is what #18 needs. L0 already holds Section 3
+    to exactly the supplied components, so the two cannot disagree without that failing first.
+    """
+    section_3 = sections.get(3)
+    if section_3 is None or substances is None:
+        return []
+    lookup = {key.strip().casefold(): record for key, record in substances.items()}
+    missing: list[str] = []
+    for entry in section_3.components:
+        record = lookup.get(entry.iupac_name.strip().casefold())
+        if record is None or not record.resolved:
+            missing.append(entry.iupac_name)
+    return missing
+
+
+def _check_components_identified(
+    sections: Mapping[int, Any],
+    substances: Mapping[str, SubstanceRecord] | None,
+    unidentified: Sequence[str],
+) -> ComplianceCheck:
+    """Every supplied component must have been identified by the data layer.
+
+    This is the check that stops the worst failure this system can produce. A component the
+    resolver does not know contributes nothing to any rule, so a mixture of 11.5 % hydrogen
+    chloride and water comes out with no hazards, no signal word and no pictogram — a document
+    that looks like a clean bill of health for a corrosive acid. The rule engine records a data
+    gap, but a gap is a note in an appendix; nothing before this check read it, and the
+    document was approved.
+
+    It is a deterministic failure rather than a warning because the output is not merely
+    incomplete, it is wrong in the direction that matters: the absence of a hazard reads as the
+    absence of danger.
+    """
+    section_3 = sections.get(3)
+    if section_3 is None:
+        return ComplianceCheck(
+            id="L5.components.all_identified",
+            passed=False,
+            detail="section 3 is absent, so the components could not be checked",
+        )
+    if substances is None:
+        return ComplianceCheck(
+            id="L5.components.all_identified",
+            passed=False,
+            detail=(
+                "could not be checked: the resolved substance records were not supplied, so "
+                "there is no way to tell an identified component from an unidentified one. A "
+                "check that did not run is not a check that passed"
+            ),
+        )
+    if not unidentified:
+        return ComplianceCheck(
+            id="L5.components.all_identified",
+            passed=True,
+            detail=(
+                f"all {len(section_3.components)} component(s) were identified and carry "
+                "substance data"
+            ),
+        )
+    named = ", ".join(repr(name) for name in unidentified)
+    return ComplianceCheck(
+        id="L5.components.all_identified",
+        passed=False,
+        detail=(
+            f"{len(unidentified)} of {len(section_3.components)} component(s) could not be "
+            f"identified: {named}. Each contributes nothing to any classification rule, so "
+            "the mixture may be under-classified and the absence of a hazard here means no "
+            "data rather than no danger. Supply the component's CAS number instead of its "
+            "name, or the IUPAC name the resolver knows, or add it to the curated data file "
+            "with its sources"
+        ),
+    )
+
+
+def components_without_concentration(sections: Mapping[int, Any]) -> list[str]:
+    """The components supplied with no concentration, named as they were supplied."""
+    section_3 = sections.get(3)
+    if section_3 is None:
+        return []
+    return [entry.iupac_name for entry in section_3.components if entry.concentration_pct is None]
+
+
+def components_without_hazard_data(
+    sections: Mapping[int, Any],
+    substances: Mapping[str, SubstanceRecord] | None,
+    known_not_classified_path: Path | str | None = None,
+) -> list[str]:
+    """Identified components carrying no classification that no source says is correct.
+
+    A component already reported as unidentified is left out: it has no classification because
+    it has no record, which the identification check reports with the remedy that fits.
+    """
+    from sds_agent.data.known_not_classified import KNOWN_NOT_CLASSIFIED_PATH, entry_for
+
+    section_3 = sections.get(3)
+    if section_3 is None or substances is None:
+        return []
+    path = known_not_classified_path or KNOWN_NOT_CLASSIFIED_PATH
+    lookup = {key.strip().casefold(): record for key, record in substances.items()}
+
+    found: list[str] = []
+    for entry in section_3.components:
+        record = lookup.get(entry.iupac_name.strip().casefold())
+        if record is None or not record.resolved or record.classifications:
+            continue
+        if entry_for(record, path) is None:
+            found.append(entry.iupac_name)
+    return found
+
+
+def _check_concentrations_given(
+    sections: Mapping[int, Any], missing: Sequence[str]
+) -> ComplianceCheck:
+    """Every component must carry a concentration.
+
+    The same failure as an unidentified component, reached a different way: every mixture rule
+    works on concentrations, so a component without one is excluded from all of them. Supply
+    hydrochloric acid with no concentration and the sheet comes back with no hazards at all.
+
+    ``L0.input.no_concentrations`` already blocks a mixture where *nothing* has a
+    concentration. This is the partial case, which was passing.
+    """
+    section_3 = sections.get(3)
+    if section_3 is None:
+        return ComplianceCheck(
+            id="L5.components.all_concentrations_given",
+            passed=False,
+            detail="section 3 is absent, so the concentrations could not be checked",
+        )
+    if not missing:
+        return ComplianceCheck(
+            id="L5.components.all_concentrations_given",
+            passed=True,
+            detail=f"all {len(section_3.components)} component(s) carry a concentration",
+        )
+    named = ", ".join(repr(name) for name in missing)
+    return ComplianceCheck(
+        id="L5.components.all_concentrations_given",
+        passed=False,
+        detail=(
+            f"{len(missing)} of {len(section_3.components)} component(s) were supplied with no "
+            f"concentration: {named}. Every mixture rule works on concentrations, so each of "
+            "these was excluded from all of them and the mixture may be under-classified. "
+            "Supply the concentration in % w/w"
+        ),
+    )
+
+
+def _check_hazard_data_present(
+    sections: Mapping[int, Any],
+    substances: Mapping[str, SubstanceRecord] | None,
+    without_data: Sequence[str],
+) -> ComplianceCheck:
+    """An identified component must carry a classification, or a source saying it has none.
+
+    An empty classification list means one of two things and the record cannot say which: the
+    substance has no hazards, or no source reachable by this project has its data. The first is
+    water; the second is a silent under-classification. So the empty list fails, and
+    ``data/curated/known_not_classified.yaml`` is the only way to say it is correct — each
+    entry quoting a source that states the substance does not meet GHS hazard criteria.
+    """
+    section_3 = sections.get(3)
+    if section_3 is None:
+        return ComplianceCheck(
+            id="L5.components.hazard_data_present",
+            passed=False,
+            detail="section 3 is absent, so the components' hazard data could not be checked",
+        )
+    if substances is None:
+        return ComplianceCheck(
+            id="L5.components.hazard_data_present",
+            passed=False,
+            detail=(
+                "could not be checked: the resolved substance records were not supplied. A "
+                "check that did not run is not a check that passed"
+            ),
+        )
+    if not without_data:
+        return ComplianceCheck(
+            id="L5.components.hazard_data_present",
+            passed=True,
+            detail=(
+                "every identified component carries a classification, or a source stating it "
+                "does not meet GHS hazard criteria"
+            ),
+        )
+    named = ", ".join(repr(name) for name in without_data)
+    return ComplianceCheck(
+        id="L5.components.hazard_data_present",
+        passed=False,
+        detail=(
+            f"no hazard classification found for: {named}. Each was identified but carries no "
+            "classification from any source, so it contributed nothing to the classification "
+            "and the mixture may be under-classified — an empty classification cannot be told "
+            "apart from a substance that genuinely has no hazards. Add the substance's Annex "
+            "VI row to data/curated/substances.yaml, or, if a source states it does not meet "
+            "GHS hazard criteria, add it to data/curated/known_not_classified.yaml quoting "
+            "that source"
+        ),
     )
 
 

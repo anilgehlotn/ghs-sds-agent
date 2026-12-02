@@ -412,8 +412,18 @@ def make_supervisor_final(
             reviewer=reviewer,
         )
 
+        already_announced = {issue.rule_id for issue in (*state.input_issues, *state.issues)}
         for check in report.failed_checks:
             if check.id in RESTATED_CHECKS:
+                continue
+            # A mixture where *nothing* carries a concentration was already announced by
+            # ``validate_input``; announcing it again here would say the same thing twice. The
+            # partial case — some components have one, some do not — has no earlier event, and
+            # is exactly what the L5 check exists for, so that one is still announced.
+            if (
+                check.id == "L5.components.all_concentrations_given"
+                and "L0.input.no_concentrations" in already_announced
+            ):
                 continue
             validation_failed(
                 "supervisor_final",

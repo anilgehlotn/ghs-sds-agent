@@ -6,8 +6,8 @@
 
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 4c7b43c13c1935f87e557c16f46a7d3b28867a6d (uncommitted changes)
-- **Run:** 96110b1c-8786-4a25-93e2-19b36c426441 at 2026-12-02T09:17:45.461954+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 665a0e070c0c60addde3327c047ac6171b19a4f2 (uncommitted changes)
+- **Run:** 4e7e1c07-81f2-4a3c-9c3e-0beb7a72ae63 at 2026-12-02T12:14:47.706320+00:00
 - **Input digest:** `6795b0e803aa8133fd659f4907fd426e3e3c6d90ad45b749df0d4a83fc2edda9`
 - **Substance data:** substances.json@8b01139c556c64e8
 
@@ -238,6 +238,9 @@ What is missing, what it costs the classification, and how to close it. Nothing 
 | --- | --- | --- |
 | `L5.sections.all_present` | passed | all 16 sections are present |
 | `L5.sections.annex_4_order` | passed | every section holds the content GHS Annex 4 assigns to it |
+| `L5.components.all_identified` | passed | all 2 component(s) were identified and carry substance data |
+| `L5.components.all_concentrations_given` | passed | all 2 component(s) carry a concentration |
+| `L5.components.hazard_data_present` | passed | every identified component carries a classification, or a source stating it does not meet GHS hazard criteria |
 | `L5.classification.matches_rule_engine` | passed | 2 hazard(s), 2 H-code(s), 9 P-code(s), 2 pictogram(s) and the signal word are exactly the rule engine's |
 | `L5.section_3.h_codes_from_substance_data` | passed | every H-code on 2 component(s) comes from its record |
 | `L5.verification.no_unresolved_failures` | passed | no L0-L3 failure is outstanding |
