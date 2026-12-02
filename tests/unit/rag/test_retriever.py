@@ -230,6 +230,63 @@ def test_get_section_prefers_the_body_over_an_annex() -> None:
     assert retriever.get_section("3.3.2", annex=4) is None
 
 
+def test_get_sections_returns_every_chunk_of_one_provision() -> None:
+    """A table continued over a page break is one provision in several chunks.
+
+    ``get_section`` answers "where does this section start?" and returns one of them.
+    ``get_sections`` answers "which pages is it printed on?", which is what checking a
+    citation needs, so it returns all of them in document order.
+    """
+    from sds_agent.rag.index import PurpleBookIndex
+    from tests.unit.rag.conftest import chunk as make_chunk
+
+    first = make_chunk("Table 3.4.8", "Criteria.", chapter="3.4", page_start=189, is_table=True)
+    second = make_chunk(
+        "Table 3.4.8", "Criteria (cont'd).", chapter="3.4", page_start=190, is_table=True
+    ).model_copy(update={"chunk_id": "Table 3.4.8@p190"})
+    third = make_chunk(
+        "Table 3.4.8",
+        "Criteria (cont'd).",
+        chapter="3.4",
+        page_start=191,
+        page_end=195,
+        is_table=True,
+    ).model_copy(update={"chunk_id": "Table 3.4.8@p191"})
+    index = PurpleBookIndex(
+        chunks=[first, second, third], client=FakeQdrantClient([]), collection_name="test"
+    )
+    retriever = Retriever(index=index, embed_query=fake_embedder)
+
+    assert [chunk.pages for chunk in retriever.get_sections("Table 3.4.8")] == [
+        "189",
+        "190",
+        "191-195",
+    ]
+    assert retriever.get_sections("table  3.4.8") != [], "matched exactly, but not literally"
+    assert retriever.get_sections("9.9.9") == []
+    one = retriever.get_section("Table 3.4.8")
+    assert one in (first, second, third), "the lookup still answers with a single chunk"
+
+
+def test_get_sections_separates_the_body_from_an_annex() -> None:
+    """The annexes renumber from scratch, so listing a section id respects the annex."""
+    from sds_agent.rag.index import PurpleBookIndex
+    from tests.unit.rag.conftest import chunk as make_chunk
+
+    body = make_chunk("3.3.2", "Eye damage criteria.", chapter="3.3", page_start=147)
+    annex = make_chunk(
+        "3.3.2", "Biodegradation test conditions.", chapter="3.3", page_start=537
+    ).model_copy(update={"chunk_id": "A9/3.3.2", "annex": 9, "part": "Annexes"})
+    index = PurpleBookIndex(
+        chunks=[annex, body], client=FakeQdrantClient([]), collection_name="test"
+    )
+    retriever = Retriever(index=index, embed_query=fake_embedder)
+
+    assert retriever.get_sections("3.3.2") == [body]
+    assert retriever.get_sections("3.3.2", annex=9) == [annex]
+    assert retriever.get_sections("3.3.2", annex=4) == []
+
+
 def test_get_section_prefers_the_chunk_that_sits_in_sequence() -> None:
     """A number repeated inside a decision-logic flowchart must not win the lookup.
 

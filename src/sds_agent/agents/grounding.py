@@ -13,10 +13,21 @@ Two kinds of grounding, for two different questions:
 
 Retrieval is optional. The index is built locally and git-ignored, so a run without it still
 produces a document: the agent simply has fewer passages to cite, and the template provider
-needs none at all.
+needs none at all. Optional is not silent, though — :meth:`Grounding.describe` is recorded in
+the run manifest and printed in the Markdown header, so a reader can always tell whether the
+sheet was written with the book open or from memory.
+
+Two things can be absent, and they degrade the same way. The chunk file and the vector store
+are the index; the embedding model is a separate download that fastembed fetches on first use
+and caches in the system temporary directory, so it can disappear without the index doing so.
+:func:`default_grounding` probes both before a run starts, and a failure of either leaves the
+agents with no passages rather than failing the run.
 """
 
+import atexit
+import contextlib
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from sds_agent.models import HazardClass, MixtureClassification
@@ -27,6 +38,14 @@ ANNEX_4_PREFIX = "A4.3"
 
 CHUNKS_PER_HAZARD = 2
 """Passages retrieved per hazard class. Enough to ground prose, few enough to stay readable."""
+
+EMBEDDING_PROBE = "classification criteria"
+"""A throwaway query, used only to find out whether the embedding model can be loaded.
+
+Loading it is a download on a machine that has never run a search. Doing it once up front is
+what lets a missing model be reported in the manifest like a missing index, instead of raising
+from inside an agent half way through a run.
+"""
 
 SECTION_QUERIES: dict[int, str] = {
     4: "first aid measures after inhalation skin contact eye contact ingestion",
@@ -60,22 +79,70 @@ class GroundingChunk:
         return f"{heading}\n  cite as: {self.citation}\n  {' '.join(self.text.split())}"
 
 
+NO_INDEX_REASON = "index not built"
+"""Why grounding is off on a machine that has never run ``scripts/build_rag_index.py``."""
+
+
 @dataclass
 class Grounding:
     """Retrieves the passages one agent may write from.
 
     ``retriever`` is injected. Left as None, grounding returns nothing rather than failing,
     which is what lets the whole system run on a machine that has never built the index.
+    ``unavailable_reason`` says why there is none, so the absence can be reported rather than
+    merely observed.
     """
 
     retriever: Any = None
     chunks_per_hazard: int = CHUNKS_PER_HAZARD
+    unavailable_reason: str | None = None
+    """Why there is no retriever. Only read when ``retriever`` is None."""
+
     _annex_4: dict[int, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Resolve the Annex 4 id for each SDS section from the parsed index."""
         if self.retriever is not None:
             self._annex_4 = self._resolve_annex_4()
+        elif self.unavailable_reason is None:
+            self.unavailable_reason = NO_INDEX_REASON
+
+    # ----------------------------------------------------------------------------------
+    # Reporting
+    # ----------------------------------------------------------------------------------
+
+    @property
+    def available(self) -> bool:
+        """Whether there are passages to retrieve at all."""
+        return self.retriever is not None
+
+    @property
+    def chunk_count(self) -> int:
+        """How many passages the index holds."""
+        if self.retriever is None:
+            return 0
+        return len(self.retriever.index.chunks)
+
+    def describe(self) -> str:
+        """The grounding state, as the manifest and the Markdown header record it.
+
+        One line, always present. A sheet written with no passages behind it reads exactly
+        like one written with them, so the only place the difference can live is here.
+        """
+        if self.retriever is None:
+            return f"none, {self.unavailable_reason or NO_INDEX_REASON}"
+        return f"Purple Book index ({self.chunk_count} chunks)"
+
+    def degrade(self, reason: str) -> None:
+        """Drop the retriever mid-run, recording why.
+
+        Retrieval failing is not worth failing a run for — the document is still produced from
+        the rule engine's own results — but it must not be mistaken for a run that had the
+        book open. After this, ``describe`` says grounding was off and names the cause.
+        """
+        self.retriever = None
+        self._annex_4 = {}
+        self.unavailable_reason = reason
 
     def _resolve_annex_4(self) -> dict[int, str]:
         """The Annex 4 section id that describes each SDS section, as the index holds it.
@@ -134,7 +201,16 @@ class Grounding:
             chapter = HAZARD_CLASS_CHAPTERS.get(hazard_class)
             if chapter is None:
                 continue
-            for result in self.retriever.search(query, k=self.chunks_per_hazard, chapter=chapter):
+            try:
+                results = self.retriever.search(query, k=self.chunks_per_hazard, chapter=chapter)
+            except Exception as error:  # noqa: BLE001 - any retrieval failure degrades the run
+                # Embedding a query loads a model that fastembed caches in the system
+                # temporary directory, so it can vanish between runs and take the network
+                # with it. That is the same situation as an unbuilt index, and is handled the
+                # same way: no passages, said out loud, and the run finishes.
+                self.degrade(f"retrieval failed: {type(error).__name__}: {error}")
+                return []
+            for result in results:
                 chunk = result.chunk
                 if chunk.chunk_id in seen:
                     continue
@@ -178,20 +254,65 @@ def _id_sort_key(section_id: str) -> tuple[int, ...]:
     return tuple(int(part) for part in section_id.split(".") if part.isdigit())
 
 
+def _close_at_exit(client: Any) -> None:
+    """Close the vector store before the interpreter tears itself down.
+
+    An on-disk Qdrant client closes itself in ``__del__``, which during shutdown runs after
+    the import system is gone and prints an ``ImportError`` traceback that has nothing to do
+    with the run. Closing it on the way out keeps that off a user's terminal.
+    """
+
+    def close() -> None:
+        """Close the client, ignoring a store that is already shut."""
+        with contextlib.suppress(Exception):
+            client.close()
+
+    atexit.register(close)
+
+
+@lru_cache(maxsize=1)
 def default_grounding() -> Grounding:
-    """Grounding backed by the built index, or empty grounding when it is absent."""
+    """Grounding backed by the built index, or empty grounding when it is absent.
+
+    Cached for the life of the process, for two reasons. The on-disk Qdrant store is held open
+    by the client that opened it, so a second open in the same process is refused; and loading
+    the chunk file and the embedding model takes seconds, which a run generating six documents
+    would otherwise pay six times.
+
+    Both halves are checked here rather than on first use: a missing index and a missing
+    embedding model both come back as grounding that is off and says why.
+    """
     try:
         from sds_agent.rag.index import RagIndexError, load_index
         from sds_agent.rag.retriever import Retriever
+    except ImportError as error:  # pragma: no cover - the dependencies are not optional
+        return Grounding(
+            retriever=None, unavailable_reason=f"retrieval dependencies unavailable ({error})"
+        )
 
-        return Grounding(retriever=Retriever(index=load_index()))
-    except (ImportError, RagIndexError, OSError):
-        return Grounding(retriever=None)
+    try:
+        index = load_index()
+    except RagIndexError:
+        return Grounding(retriever=None, unavailable_reason=NO_INDEX_REASON)
+    except OSError as error:
+        return Grounding(retriever=None, unavailable_reason=f"index unreadable ({error})")
+
+    _close_at_exit(index.client)
+    grounding = Grounding(retriever=Retriever(index=index))
+    try:
+        grounding.retriever.search(EMBEDDING_PROBE, k=1)
+    except Exception as error:  # noqa: BLE001 - the model download is the usual cause
+        grounding.degrade(
+            f"embedding model {index.embedding_model} unavailable ({type(error).__name__}: {error})"
+        )
+    return grounding
 
 
 __all__ = [
     "ANNEX_4_PREFIX",
     "CHUNKS_PER_HAZARD",
+    "EMBEDDING_PROBE",
+    "NO_INDEX_REASON",
     "SECTION_QUERIES",
     "Grounding",
     "GroundingChunk",

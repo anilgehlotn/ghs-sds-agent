@@ -140,16 +140,16 @@ def test_the_judge_prompt_asks_only_about_support(tmp_path, irritant: Case) -> N
 
 
 class _StubRetriever:
-    """Answers ``get_section`` with a fixed passage per section id."""
+    """Answers the section lookups with a fixed passage per section id."""
 
     def __init__(self, pages: dict[str, str]) -> None:
         self.pages = pages
 
-    def get_section(self, section_id: str, annex: int | None = None) -> object | None:
-        """A stand-in chunk carrying text and pages."""
+    def get_sections(self, section_id: str, annex: int | None = None) -> list[object]:
+        """Every stand-in chunk for the section; one here, since each has one page."""
         pages = self.pages.get(section_id)
         if pages is None:
-            return None
+            return []
 
         class _Chunk:
             """Only what the checks read."""
@@ -157,7 +157,12 @@ class _StubRetriever:
         chunk = _Chunk()
         chunk.pages = pages  # type: ignore[attr-defined]
         chunk.text = f"The text of {section_id}."  # type: ignore[attr-defined]
-        return chunk
+        return [chunk]
+
+    def get_section(self, section_id: str, annex: int | None = None) -> object | None:
+        """The first chunk of the section."""
+        found = self.get_sections(section_id, annex=annex)
+        return found[0] if found else None
 
 
 # ==========================================================================================

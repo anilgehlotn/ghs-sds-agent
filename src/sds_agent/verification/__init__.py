@@ -13,6 +13,7 @@ from sds_agent.verification.checks import (
     check_rule_consistency,
     check_structure,
     duplicate_prose,
+    page_span,
     undetermined_fields,
 )
 from sds_agent.verification.compliance import (
@@ -84,6 +85,7 @@ __all__ = [
     "is_determined",
     "issues_by_agent",
     "owner_of",
+    "page_span",
     "rules_table",
     "sections_of",
     "summarise",

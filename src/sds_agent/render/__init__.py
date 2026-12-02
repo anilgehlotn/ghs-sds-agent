@@ -5,6 +5,7 @@ from pathlib import Path
 from sds_agent.render.document import (
     ANNEX_VI_VERSION,
     GHS_VERSION,
+    NO_GROUNDING,
     TEMPLATE_MODE,
     UNKNOWN_COMMIT,
     RenderedRun,
@@ -30,6 +31,7 @@ def write_run(run: RenderedRun, out_dir: Path | str) -> dict[str, Path]:
 __all__ = [
     "ANNEX_VI_VERSION",
     "GHS_VERSION",
+    "NO_GROUNDING",
     "SECTION_TITLES",
     "TEMPLATE_MODE",
     "UNKNOWN_COMMIT",

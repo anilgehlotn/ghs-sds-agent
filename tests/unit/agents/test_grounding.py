@@ -1,8 +1,15 @@
 """Grounding: which Annex 4 passage grounds each SDS section, and scoped hazard retrieval."""
 
+from pathlib import Path
+
 import pytest
 
-from sds_agent.agents.grounding import SECTION_QUERIES, Grounding, GroundingChunk
+from sds_agent.agents.grounding import (
+    SECTION_QUERIES,
+    Grounding,
+    GroundingChunk,
+    default_grounding,
+)
 from sds_agent.rag.index import INDEX_DIR, PurpleBookIndex
 from sds_agent.rag.models import Chunk
 
@@ -118,3 +125,259 @@ class _FixedRetriever:
     def search(self, query: str, k: int = 5, chapter: str | None = None) -> list:
         """No vector search in this stand-in."""
         return []
+
+
+# ------------------------------------------------------------------------------------------
+# The default path: what a normal run gets, and what it says when it gets nothing
+# ------------------------------------------------------------------------------------------
+#
+# ``default_grounding`` is imported at the top of this file, which binds the real function
+# before the autouse fixture in ``tests/conftest.py`` replaces the module attribute. These
+# tests are about that function itself, so they want the real one; everything else in the
+# suite wants the stand-in.
+
+
+def test_the_grounding_state_is_always_describable() -> None:
+    """A sheet written with no passages reads like one written with fifty.
+
+    So the state is not inferred from the output; it is recorded. Both answers are a sentence
+    a reader can act on, and neither is silence.
+    """
+    assert Grounding(retriever=None).describe() == "none, index not built"
+    assert Grounding(retriever=None, unavailable_reason="index unreadable").describe() == (
+        "none, index unreadable"
+    )
+    grounding = Grounding(retriever=_retriever(_FIXTURE_CHUNKS))
+    assert grounding.describe() == f"Purple Book index ({len(_FIXTURE_CHUNKS)} chunks)"
+    assert grounding.available is True
+
+
+def test_default_grounding_opens_the_built_index(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The point of #45: the default is the index, not an empty Grounding.
+
+    A fixture index, not the real one — CI has never built that, and a test that needed it
+    would be testing a machine rather than the code.
+    """
+    index = _index(_FIXTURE_CHUNKS)
+    monkeypatch.setattr("sds_agent.rag.index.load_index", lambda **_: index)
+    monkeypatch.setattr(
+        "sds_agent.rag.index._embedding_model", lambda model: _StubEmbedder(), raising=True
+    )
+    default_grounding.cache_clear()
+
+    grounding = default_grounding()
+
+    assert grounding.available is True
+    assert grounding.chunk_count == len(_FIXTURE_CHUNKS)
+    assert grounding.annex_4_sections[4] == "A4.3.4", "resolved from the index, not assumed"
+    default_grounding.cache_clear()
+
+
+def test_default_grounding_reports_an_index_that_was_never_built(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CI has no index, and a run there must finish and say grounding was off."""
+    from sds_agent.rag.index import RagIndexError
+
+    def missing(**_: object) -> None:
+        """What ``load_index`` does with nothing to load."""
+        raise RagIndexError("data/index/chunks.jsonl not found")
+
+    monkeypatch.setattr("sds_agent.rag.index.load_index", missing)
+    default_grounding.cache_clear()
+
+    grounding = default_grounding()
+
+    assert grounding.available is False
+    assert grounding.describe() == "none, index not built"
+    assert grounding.for_sections(None, (4, 5, 6)) == []  # type: ignore[arg-type]
+    default_grounding.cache_clear()
+
+
+def test_a_missing_embedding_model_degrades_exactly_like_a_missing_index(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Loading the index is local; embedding a query is a download.
+
+    fastembed caches the model in the system temporary directory, so it can be gone on a
+    machine whose index is intact, and the first query would then raise from inside an agent.
+    The probe moves that failure to the start of the run and turns it into the same stated
+    absence a missing index produces.
+    """
+    index = _index(_FIXTURE_CHUNKS)
+
+    def no_model(model_name: str) -> object:
+        """fastembed with no cached model and no network."""
+        raise RuntimeError("Could not download model from HuggingFace")
+
+    monkeypatch.setattr("sds_agent.rag.index.load_index", lambda **_: index)
+    monkeypatch.setattr("sds_agent.rag.index._embedding_model", no_model)
+    default_grounding.cache_clear()
+
+    grounding = default_grounding()
+
+    assert grounding.available is False
+    assert grounding.describe().startswith("none, embedding model ")
+    assert index.embedding_model in grounding.describe()
+    assert "Could not download model" in grounding.describe()
+    assert grounding.for_sections(None, (4, 5, 6)) == []  # type: ignore[arg-type]
+    default_grounding.cache_clear()
+
+
+def test_retrieval_failing_mid_run_leaves_the_run_ungrounded_not_broken(
+    classification: object,
+) -> None:
+    """A query that raises after the run has started must not take the document with it."""
+    grounding = Grounding(retriever=_FailingRetriever(_FIXTURE_CHUNKS))
+
+    passages = grounding.for_sections(classification, (4, 5, 6))  # type: ignore[arg-type]
+
+    assert all(chunk.section_id.startswith("A4.3") for chunk in passages), (
+        "the Annex 4 guidance is an exact lookup and does not need the embedding model"
+    )
+    assert grounding.available is False
+    assert grounding.describe().startswith("none, retrieval failed: RuntimeError")
+
+
+def test_passages_reach_the_agent_when_there_is_an_index(classification: object) -> None:
+    """The reproduction for #45, the other way round: a real agent, real retrieval, passages.
+
+    Before #45 this count was zero on every run, because nothing ever built the retriever.
+    """
+    from sds_agent.agents.sections import EmergencyResponseAgent
+
+    grounding = Grounding(retriever=_retriever(_FIXTURE_CHUNKS))
+    chunks = grounding.for_sections(classification, EmergencyResponseAgent.owned_sections)  # type: ignore[arg-type]
+
+    assert chunks, "an agent with no passages can cite nothing but statement codes"
+    assert {chunk.chunk_id for chunk in chunks} <= {c.chunk_id for c in _FIXTURE_CHUNKS}
+    assert any(chunk.section_id == "A4.3.4" for chunk in chunks), "Annex 4 guidance"
+    assert any(chunk.chunk_id.startswith("3.") for chunk in chunks), "and the hazard's chapter"
+
+
+# ------------------------------------------------------------------------------------------
+# A small index, standing in for the real one
+# ------------------------------------------------------------------------------------------
+
+_VECTOR = [0.0] * 384
+"""The fake query vector. The stand-in vector store ignores it; BM25 does the ranking."""
+
+
+def _body(section_id: str, chapter: str, title: str, text: str) -> Chunk:
+    """One chunk of the book's body."""
+    return Chunk(
+        chunk_id=section_id,
+        chapter=chapter,
+        section_id=section_id,
+        section_title=title,
+        page_start=100,
+        page_end=100,
+        text=text,
+        part="Chapter 3",
+    )
+
+
+_FIXTURE_CHUNKS: list[Chunk] = [
+    _chunk("A4.3.4", "SECTION 4: First-aid measures"),
+    _chunk("A4.3.5", "SECTION 5: Fire-fighting measures"),
+    _chunk("A4.3.6", "SECTION 6: Accidental release measures"),
+    _body(
+        "3.2.3.3",
+        "3.2",
+        "Classification of mixtures when data are not available",
+        "First aid after skin contact with a corrosive mixture requires immediate washing.",
+    ),
+    _body(
+        "3.3.2.1",
+        "3.3",
+        "Definitions",
+        "Serious eye damage after eye contact is tissue damage that is not reversible.",
+    ),
+    _body(
+        "3.8.2.1",
+        "3.8",
+        "Classification criteria",
+        "Inhalation of a vapour causing respiratory irritation is a single exposure effect.",
+    ),
+]
+"""Enough of the book to ground Sections 4 to 6 for a skin, eye and inhalation hazard."""
+
+
+class _FakeQdrant:
+    """A stand-in vector store returning a fixed ranking, so no model is loaded."""
+
+    def __init__(self, chunk_ids: list[str]) -> None:
+        self.chunk_ids = chunk_ids
+
+    def query_points(self, collection_name: str, query: object, limit: int, with_payload: bool):
+        """The configured ranking, truncated to the limit."""
+        from types import SimpleNamespace
+
+        return SimpleNamespace(
+            points=[
+                SimpleNamespace(payload={"chunk_id": chunk_id})
+                for chunk_id in self.chunk_ids[:limit]
+            ]
+        )
+
+
+def _index(chunks: list[Chunk]) -> PurpleBookIndex:
+    """A built index over the fixture chunks."""
+    return PurpleBookIndex(
+        chunks=chunks,
+        client=_FakeQdrant([chunk.chunk_id for chunk in chunks]),
+        collection_name="test",
+    )
+
+
+class _StubEmbedder:
+    """Stands in for the loaded fastembed model, so no download is needed."""
+
+    def embed(self, texts: list[str]) -> list:
+        """One zero vector per text, as ndarray-alikes."""
+        import numpy as np
+
+        return [np.zeros(384) for _ in texts]
+
+
+def _retriever(chunks: list[Chunk]):
+    """The real retriever over the fixture index, with the embedding model stubbed out."""
+    from sds_agent.rag.retriever import Retriever
+
+    return Retriever(index=_index(chunks), embed_query=lambda query: _VECTOR)
+
+
+class _FailingRetriever:
+    """A retriever whose exact lookups work and whose searches raise.
+
+    Which is what a machine with an index but no embedding model looks like once a run has
+    already started.
+    """
+
+    def __init__(self, chunks: list[Chunk]) -> None:
+        self.index = PurpleBookIndex(chunks=chunks, client=None, collection_name="test")
+
+    def get_section(self, section_id: str, annex: int | None = None) -> Chunk | None:
+        """Exact lookup, which needs no vectors."""
+        return next((c for c in self.index.chunks if c.section_id == section_id), None)
+
+    def search(self, query: str, k: int = 5, chapter: str | None = None) -> list:
+        """What fastembed does with no cached model and no network."""
+        raise RuntimeError("Could not download model from HuggingFace")
+
+
+@pytest.fixture
+def classification() -> object:
+    """A real classification, so hazard scoping has real hazard classes to scope by."""
+    import yaml
+
+    from sds_agent.graph.nodes import snapshot_provider
+    from sds_agent.models import Component, MixtureInput
+    from sds_agent.rule_engine import build_mixture_classification, classify_hazards
+
+    payload = yaml.safe_load(
+        Path("eval/mixtures/m3_hydrochloric_acid_10.yaml").read_text(encoding="utf-8")
+    )
+    mixture = MixtureInput(components=[Component(**c) for c in payload["components"]])
+    result = classify_hazards(mixture.components, snapshot_provider()(mixture))
+    return build_mixture_classification(result)[0]

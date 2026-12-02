@@ -302,3 +302,125 @@ def test_the_committed_diagram_matches_the_graph() -> None:
     assert diagram.read_text(encoding="utf-8") == build_graph().get_graph().draw_mermaid(), (
         "docs/graph.mmd is out of date; redraw it"
     )
+
+
+# ------------------------------------------------------------------------------------------
+# Grounding (#45)
+# ------------------------------------------------------------------------------------------
+
+
+def test_a_default_run_grounds_itself_in_the_index(
+    monkeypatch: pytest.MonkeyPatch, mixture: MixtureInput
+) -> None:
+    """The bug #45 reported: the default was an empty ``Grounding``, so agents got nothing.
+
+    The index itself is a fixture one. What is being tested is the wiring — that a caller who
+    passes no grounding gets the built index rather than nothing at all — and the real index
+    is git-ignored, so CI could never check that.
+    """
+    from sds_agent.graph.builder import configured_agents
+
+    grounding = _fixture_grounding()
+    monkeypatch.setattr("sds_agent.graph.builder.default_grounding", lambda: grounding)
+
+    agents = configured_agents()
+    prose_agents = [agent for agent in agents if hasattr(agent, "grounding")]
+
+    assert len(prose_agents) == 3, "the three prose agents are the ones that cite passages"
+    assert all(agent.grounding is grounding for agent in prose_agents)
+
+    state = final_state(mixture)
+
+    assert state.grounding == f"Purple Book index ({grounding.chunk_count} chunks)"
+    assert state.sds is not None, "the run finished"
+
+    offered = _passages_per_agent(mixture, grounding)
+    assert set(offered) == {"emergency_response", "handling_exposure", "tox_eco_reg"}
+    assert all(count > 0 for count in offered.values()), offered
+
+
+def test_a_run_without_an_index_says_so_rather_than_nothing(mixture: MixtureInput) -> None:
+    """A sheet written with no passages must not look like one written with them."""
+    state = final_state(mixture)
+    assert state.grounding.startswith("none, "), state.grounding
+    assert state.sds is not None, "and the run still finishes"
+
+
+def test_injected_agents_keep_their_own_grounding(mixture: MixtureInput) -> None:
+    """A caller that brings agents brings their grounding, and the manifest reports that one."""
+    from sds_agent.agents.base import IdentificationHazardsAgent
+    from sds_agent.agents.sections import (
+        EmergencyResponseAgent,
+        HandlingExposureAgent,
+        ToxEcoRegAgent,
+    )
+
+    grounding = _fixture_grounding()
+    agents = [
+        IdentificationHazardsAgent(),
+        EmergencyResponseAgent(client=None, grounding=grounding),
+        HandlingExposureAgent(client=None, grounding=grounding),
+        ToxEcoRegAgent(client=None, grounding=grounding),
+    ]
+
+    state = final_state(mixture, agents=agents)
+
+    assert state.grounding == f"Purple Book index ({grounding.chunk_count} chunks)"
+
+
+def test_l3_checks_the_document_against_the_same_index_the_agents_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """L3 could parse a Purple Book citation but not check it; now it can.
+
+    Before #45 the default verification carried no retriever, so a citation naming a provision
+    that does not exist was reported once as a warning that the index was unavailable. The
+    index the agents retrieve from is now the one L3 resolves citations against.
+    """
+    from sds_agent.graph.builder import _verification
+
+    grounding = _fixture_grounding()
+    settings = _verification(grounding)
+    assert settings.retriever is grounding.retriever
+
+    index = grounding.retriever.index
+    assert index.by_section.get("A4.3.4") is not None
+    assert index.by_section.get("9.9.9") is None, "nothing in the book is numbered 9.9.9"
+
+
+def _fixture_grounding():
+    """Grounding over a handful of chunks, with no embedding model and no vector store."""
+    from sds_agent.agents.grounding import Grounding
+    from tests.unit.agents.test_grounding import _FIXTURE_CHUNKS, _retriever
+
+    return Grounding(retriever=_retriever(_FIXTURE_CHUNKS))
+
+
+def _passages_per_agent(mixture: MixtureInput, grounding: object) -> dict[str, int]:
+    """How many passages each prose agent is offered for this mixture.
+
+    The count #45 is about. It was zero for every agent on every mixture, and nothing in the
+    output said so.
+    """
+    from sds_agent.agents.sections import (
+        EmergencyResponseAgent,
+        HandlingExposureAgent,
+        ToxEcoRegAgent,
+    )
+
+    classification = build_mixture_classification(
+        classify_hazards(mixture.components, _snapshot(mixture))
+    )[0]
+    return {
+        agent.name: len(
+            grounding.for_sections(classification, agent.owned_sections)  # type: ignore[attr-defined]
+        )
+        for agent in (EmergencyResponseAgent, HandlingExposureAgent, ToxEcoRegAgent)
+    }
+
+
+def _snapshot(mixture: MixtureInput) -> dict:
+    """The committed substance records for one mixture."""
+    from sds_agent.graph.nodes import snapshot_provider
+
+    return snapshot_provider()(mixture)

@@ -80,6 +80,14 @@ class SDSState(BaseModel):
     manifest: RunManifest | None = None
     sds: SafetyDataSheet | None = None
 
+    grounding: str = ""
+    """What grounded this run's prose, as ``Grounding.describe`` words it.
+
+    A string rather than the object: this is state a renderer reads, and the renderers must
+    report what the run had without being able to retrieve anything themselves. Empty only
+    before ``assemble`` has run.
+    """
+
     @property
     def error_issues(self) -> list[VerificationIssue]:
         """Every issue that must block a pass, from validation and verification alike."""

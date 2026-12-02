@@ -484,3 +484,52 @@ def _cited_texts(value: object) -> list[dict]:
     if isinstance(value, list):
         return [entry for item in value for entry in _cited_texts(item)]
     return []
+
+
+# ------------------------------------------------------------------------------------------
+# Grounding wired into L3 (#45)
+# ------------------------------------------------------------------------------------------
+
+
+def test_a_provision_the_book_does_not_have_is_an_l3_error(tmp_path, mixture) -> None:
+    """With an index in the run, L3 resolves provision citations instead of giving up on them.
+
+    The agent's own check passes here — the passage was in its context, so it was allowed to
+    cite it — and the document check is the one that catches it: the citation names §9.9.9,
+    and the book has no such section. Before #45 no retriever reached the verifier, so this
+    came back as a single warning that citations could not be checked.
+    """
+    from tests.unit.graph.test_graph import _fixture_grounding
+
+    passage = chunk(chunk_id="made-up", citation="UN GHS Rev.11 §9.9.9, p. 1")
+    client, _ = fake_client(
+        tmp_path, *[emergency_output("Rinse the skin with water.", passage.chunk_id)] * 3
+    )
+
+    state = final_state(
+        mixture,
+        agents=_agents(client=client, grounding=_grounding([passage])),
+        grounding=_fixture_grounding(),
+    )
+
+    unknown = [issue for issue in state.issues if issue.rule_id == "L3.citation.unknown_section"]
+    assert unknown, [issue.rule_id for issue in state.issues]
+    assert "9.9.9" in unknown[0].message
+    assert not [issue for issue in state.issues if issue.rule_id == "L3.index.unavailable"], (
+        "the index was available, so nothing should say it was not"
+    )
+    assert state.section_status[4] == "needs_review"
+
+
+def test_without_an_index_an_unverifiable_provision_is_a_warning(tmp_path, mixture) -> None:
+    """CI has no index, and the same document must not be failed for an unchecked citation."""
+    passage = chunk(chunk_id="made-up", citation="UN GHS Rev.11 §9.9.9, p. 1")
+    client, _ = fake_client(
+        tmp_path, emergency_output("Rinse the skin with water.", passage.chunk_id)
+    )
+
+    state = final_state(mixture, agents=_agents(client=client, grounding=_grounding([passage])))
+
+    unavailable = [issue for issue in state.issues if issue.rule_id == "L3.index.unavailable"]
+    assert unavailable and unavailable[0].severity == "warning"
+    assert state.section_status[4] == "ok"

@@ -34,6 +34,13 @@ GHS_VERSION = "UN GHS Rev. 11 (2025)"
 TEMPLATE_MODE = "template"
 """The mode recorded when no model wrote anything; see ``docs/PROGRESS.md``."""
 
+NO_GROUNDING = "none, not recorded"
+"""What the manifest says when a run did not record its grounding state.
+
+Never produced by the graph, which always records one. It is the default for a ``RenderedRun``
+assembled by hand, and it says that the question was not answered rather than answering it.
+"""
+
 UNKNOWN_COMMIT = "unavailable"
 """What the manifest records when the working tree is not a git checkout."""
 
@@ -133,6 +140,9 @@ class RenderedRun:
     resolver_gaps: list[DataGap] = field(default_factory=list)
     mode: str = TEMPLATE_MODE
     models: dict[str, str] = field(default_factory=dict)
+    grounding: str = NO_GROUNDING
+    """What grounded the prose: the Purple Book index, or why there was none."""
+
     run_id: str = ""
     created_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     commit: str = ""
@@ -174,6 +184,7 @@ class RenderedRun:
             "created_at": self.created_at.isoformat(),
             "mode": self.mode,
             "models": dict(sorted(self.models.items())),
+            "grounding": self.grounding,
             "prompt_versions": dict(sorted(sheet_manifest.prompt_versions.items())),
             "rule_pack": sheet_manifest.rule_pack,
             "input_sha256": sheet_manifest.input_sha256,
@@ -246,6 +257,7 @@ def from_state(state: Any, name: str, *, mode: str | None = None, **extra: Any) 
         resolver_gaps=resolver_gaps(state.substances),
         mode=mode or inferred,
         models=models,
+        grounding=getattr(state, "grounding", "") or NO_GROUNDING,
         **extra,
     )
 

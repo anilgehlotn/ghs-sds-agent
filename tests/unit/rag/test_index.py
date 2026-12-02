@@ -133,3 +133,22 @@ def test_stats_are_written(fixture_chunks: list[Chunk], tmp_path: Path) -> None:
 def test_fake_embedder_shape() -> None:
     """The stand-in embedder returns the model's dimensionality."""
     assert len(fake_embedder("anything")) == DIMENSIONS
+
+
+def test_the_model_cache_lives_in_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
+    """fastembed's own default is the system temporary directory, which gets emptied.
+
+    A machine whose index is intact would then need the network again to embed one query, so
+    the download is kept under the git-ignored ``data/cache/`` beside the other large local
+    sources. fastembed's own variable still wins, which is how a run is pointed at a shared
+    or read-only copy.
+    """
+    from sds_agent.rag.index import CACHE_ENV_VAR, MODEL_CACHE_DIR, model_cache_dir
+
+    monkeypatch.delenv(CACHE_ENV_VAR, raising=False)
+    assert MODEL_CACHE_DIR == Path("data/cache/models")
+    assert model_cache_dir() == str(MODEL_CACHE_DIR)
+    assert MODEL_CACHE_DIR.is_dir(), "asking for it creates it, so a download has somewhere to go"
+
+    monkeypatch.setenv(CACHE_ENV_VAR, "/somewhere/else")
+    assert model_cache_dir() == "/somewhere/else"

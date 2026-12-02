@@ -21,7 +21,7 @@
 | M2 | #13 | Supervisor final check + assembly | done |
 | M2 | #43 | Startup crash from the example .env; shared-semaphore hang | done |
 | M2 | #44 | An unrecognised component passes L5 with no hazards | done |
-| M2 | #45 | Purple Book grounding not connected in a default run | todo |
+| M2 | #45 | Purple Book grounding not connected in a default run | done |
 | M2 | #41 | Margin units and the additivity divisor | todo |
 | M3 | #14 | FastAPI + SSE streaming | todo |
 | M3 | #15 | Streamlit UI | todo |
@@ -98,6 +98,56 @@
   and a pandoc-ready Markdown sheet
   whose appendices carry the working: A the hazard derivations, B the data gaps, C the L0-L5
   report. `python -m sds_agent generate <mixture.yaml> --out <dir>` writes both.
+- **#45** — the Purple Book was indexed, chunked, retrievable and never actually read.
+  `default_agents()` fell back to an empty `Grounding()` and `default_grounding()` was called
+  from nowhere, so every agent on every run was offered **zero** passages; with the index
+  built, m4's three prose agents now get 20, 21 and 24. The default is resolved in one place,
+  `build_graph`, and handed to both the agents and the L3 verifier — which had the same hole:
+  `VerificationSettings.retriever` was never set, so L3 could parse a provision citation but
+  not check that the provision exists. The grounding state is recorded on every run, in the
+  JSON manifest, in the Markdown header and on the CLI line, as either
+  `Purple Book index (1899 chunks)` or `none, <why>`; a sheet written with no passages behind
+  it is otherwise indistinguishable from one written with them. **In template mode the
+  documents do not change** beyond that line: template prose is built from the hazard and
+  precautionary statements the rule engine selected and cites Annex 3 for them, so no
+  retrieved passage is ever cited and `examples/` still shows no Purple Book provisions. The
+  passages change what a *model* may cite — they are the only thing an LLM-written field can
+  be grounded in — and that path is exercised with a scripted model rather than a key. Tests
+  never touch the real index: `tests/conftest.py` replaces `default_grounding` with the
+  no-index answer for the whole session, which is the state CI runs in, and the grounded path
+  is tested against a six-chunk fixture index.
+
+  Real passages reaching L3 then exposed a second bug, fixed in the same issue. One provision
+  is often several chunks — a section longer than the chunk budget, or a table continued over
+  a page break, is indexed once per page range and each chunk carries its own citation — and
+  `_check_provision_citation` resolved the section id to one canonical chunk and required the
+  cited page to equal *that* chunk's pages. Every other chunk of the same provision was
+  therefore reported as `L3.citation.page_mismatch`, an error, which spent the owning agent's
+  two retries and left the section needing review: 104 such errors across the six mixtures,
+  from five provisions (`Table 3.3.6`, `Table 3.4.8`, `Table 4.1.1`, `§3.4.5.3.1.2` and
+  Annex 1 `§4.1`). The page is now checked against **every** chunk the index holds for that
+  section id, through a new `Retriever.get_sections`; `get_section` keeps answering with one,
+  which is what a reader asking where a section starts wants.
+
+  The comparison is also numeric rather than textual. A chunk's `pages` is a label — `"189"`,
+  `"191-195"` — and matching labels failed a correct citation a second way: page 193 *is* on
+  `Table 3.4.8`, but `"193"` equals none of that table's three labels. A cited page now passes
+  when it falls inside the span of any one chunk, and a cited range when it lies inside a
+  single chunk's span — a range straddling two chunks claims the pages between them, which the
+  index does not record. Nothing is weakened: 188, 197 and 999 all still fail against a table
+  printed on 189-195, as does 190-192 across the gap between two chunks. A page label that is
+  not a number or a range is reported as a page mismatch naming what the index held, so an
+  unreadable page can neither crash a run nor pass a citation unchecked.
+
+  With both fixes, the scripted-model run over all six mixtures raises no L3 issue at all, and
+  m3, m4 and m6 come back `approved`; m1, m2 and m5 still need review for an unrelated L2
+  reason, which is that the stub prose cites passages where
+  `L2.flammable.handling_keeps_from_ignition` wants P210.
+
+  The embedding model is also cached in the project now, at `data/cache/models` (git-ignored
+  by the existing `data/cache/*` rule), instead of fastembed's default folder in the system
+  temporary directory. `FASTEMBED_CACHE_PATH` still wins when it is set. The download is 64 MB
+  and takes about 70 s once; a run with it cached takes 2.8 s end to end.
 
 ## Current focus
 
@@ -106,12 +156,12 @@ expose; `run_finished` now carries the L5 `status` beside `passed`.
 
 ## Next up
 
-A code review of main after #13 found four real problems, now tracked as issues: #43 (startup
-crash from the README .env, and real-LLM runs hanging on a shared semaphore), #45 (Purple Book
-grounding never connected to the agents in a default run) and #44 (an unrecognised component
-gives "no hazards" and still passes L5). These come before #14. #41 (margin units, additivity
-divisor) comes before #15. #17 needs a free Gemini or Groq key and #43 and #45 finished;
-otherwise it is documented as pending.
+A code review of main after #13 found four real problems, tracked as issues: #43 (startup
+crash from the README .env, and real-LLM runs hanging on a shared semaphore), #44 (an
+unrecognised component gives "no hazards" and still passes L5) and #45 (Purple Book grounding
+never connected to the agents in a default run) are done. #41 (margin units, additivity
+divisor) comes before #15. #17 needs a free Gemini or Groq key; otherwise it is documented as
+pending.
 
 ## Preview accuracy (template mode, before #16)
 
@@ -182,8 +232,33 @@ could be misled.
   (`annex_vi_table3.xlsx`) and the Purple Book PDF (`ghs_rev11_en.pdf`). Both are git-ignored,
   and both had to be fetched by hand: ECHA and UNECE refuse automated clients.
 - **The retrieval index is git-ignored too.** Rebuild it with
-  `uv run python scripts/build_rag_index.py`. Code that needs it degrades rather than fails:
-  grounding returns no passages and L3 reports that citations could not be verified.
+  `uv run python scripts/build_rag_index.py`. A run without it still produces a document, and
+  since #45 it says so: the manifest and the Markdown header carry
+  `grounding: none, index not built` instead of `grounding: Purple Book index (1899 chunks)`,
+  the agents are offered no passages, and L3's provision checks are skipped — they are only
+  announced as an `L3.index.unavailable` warning when the document actually cites a provision,
+  which in template mode it never does. Two things can be missing, and both degrade this way.
+  The index is local files, so loading it needs no network. **Embedding a query needs the
+  embedding model**, which fastembed downloads once (`BAAI/bge-small-en-v1.5`, from
+  `qdrant/bge-small-en-v1.5-onnx-q` on Hugging Face) and caches *in the system temporary
+  directory*, so a reboot or a temp-file cleanup can take it away while leaving the index
+  intact. Since #45 the model is cached inside the project, at `data/cache/models`, so it
+  survives as long as the index does; `FASTEMBED_CACHE_PATH` overrides that.
+  `default_grounding()` embeds one throwaway query before the run starts, so a model that
+  cannot be loaded is reported in the header exactly like a missing index rather than raising
+  from inside an agent. With the model cached, a grounded run makes no network call at all —
+  checked with every proxy pointed at a dead port and `HF_HUB_OFFLINE=1`.
+
+- **In template mode the agents receive passages and cite none of them.** This is not a
+  wiring fault and it is not a silent one. Template prose is assembled from the hazard and
+  precautionary statements the rule engine selected, and it cites Annex 3 for them, which is
+  a stronger citation than a retrieved paragraph; no field is ever written from a passage, so
+  no passage is ever cited. The retrieved passages still do two things — they are what a
+  model's prose would have to be grounded in, and they fix what any prose is *allowed* to
+  cite — but with no provider configured, `examples/` carries Annex 3 citations only and
+  `grounding: Purple Book index (1899 chunks)` in the header says the book was open. **#19
+  must say this in the README**, because "Purple Book RAG" beside an example sheet with no
+  Purple Book citation in it reads as a broken feature otherwise.
 - Rebuild the derived data with `scripts/build_curated_substances.py` (pass
   `--version "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)"`) and
   then `scripts/build_substance_snapshot.py`.
@@ -233,6 +308,17 @@ could be misled.
   overlap — the auditor and L5 run strictly after `verify` — so one run never exceeds the
   limit. A provider's rate limit is per key, though, so #14 must serve one mixture at a time,
   or move to a single process-wide gate keyed by provider before it serves runs concurrently.
+- **`default_grounding()` is cached once per process.** `lru_cache(maxsize=1)`, because the
+  on-disk Qdrant store refuses a second open from the same process and loading the chunk file
+  and the embedding model takes seconds a six-document run should not pay six times. For the
+  CLI that is right: one process, one run. For #14's long-running server it is not. A server
+  started before `scripts/build_rag_index.py` has run would answer `none, index not built` for
+  as long as it stays up, and every document it produced would say so, even after the index
+  appeared — and the same applies to a failed embedding-model load, which is cached as a
+  degraded `Grounding` just the same. #14 must either not cache a failed state (retry the load
+  when the last attempt produced no retriever) or expose a way to reload, and it must close the
+  Qdrant client it replaces.
+
 - **`run_finished` does not carry the L5 status.** Its payload is `passed` (the deterministic
   verdict) and `sections`. A stream consumer cannot currently tell `approved` from
   `needs_review` without the finished document, so #14 must add the status to that event when

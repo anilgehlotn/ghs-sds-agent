@@ -347,3 +347,22 @@ def test_appendix_c_separates_blocking_from_advisory_findings(run: RenderedRun) 
     assert run.compliance.blocking_audit_findings == []
     for finding in run.compliance.advisory_audit_findings:
         assert f"`{finding.rule_id}`" in appendix
+
+
+def test_the_manifest_and_the_header_record_the_grounding_state(run: RenderedRun) -> None:
+    """Whether the book was open is not derivable from the sheet, so it is written down.
+
+    Both answers are a sentence. In this suite the index is deliberately absent, which is the
+    state CI runs in, so the run reports that and names it as the reason.
+    """
+    manifest = run.manifest()
+    assert manifest["grounding"] == run.grounding
+    assert manifest["grounding"].startswith("none, "), manifest["grounding"]
+    assert f"- **Grounding:** {run.grounding}" in sds_markdown(run)
+    assert sds_json(run)["manifest"]["grounding"] == run.grounding
+
+
+def test_the_header_reports_a_grounded_run_with_its_size(run: RenderedRun) -> None:
+    """And the other answer, worded as the index: the count is what makes it checkable."""
+    grounded = replace(run, grounding="Purple Book index (1899 chunks)")
+    assert "- **Grounding:** Purple Book index (1899 chunks)" in sds_markdown(grounded)
