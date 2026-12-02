@@ -5,8 +5,9 @@ switching from one vendor to another is configuration rather than a code change,
 here pins a model that will be superseded.
 """
 
-from typing import Literal
+from typing import Any, Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["template", "fake", "gemini", "groq", "anthropic", "openai"]
@@ -48,7 +49,37 @@ class Settings(BaseSettings):
 
     LOG_LEVEL: str = "INFO"
 
+    @field_validator(
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "LLM_FALLBACK_PROVIDER",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_unset(cls, value: Any) -> Any:
+        """Treat an empty value in the environment as "not set".
+
+        ``.env.example`` lists every optional variable with an empty value, because a reader
+        has to be able to see what can be configured. A dotenv file has no way to say "absent"
+        other than by leaving the value blank, so ``cp .env.example .env`` hands these fields
+        the empty string. For ``LLM_FALLBACK_PROVIDER`` that was a startup crash — ``""`` is
+        not one of the allowed providers — and for an API key it was worse than a crash: the
+        key read as present and empty, which is a credential this process does not have.
+
+        Whitespace is stripped first, so a line left as ``GEMINI_API_KEY= `` is also unset
+        rather than a key made of one space.
+        """
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value.strip() if isinstance(value, str) else value
+
     def api_key_for(self, provider: str) -> str | None:
-        """The configured key for one provider, or None when it needs no key."""
+        """The configured key for one provider, or None when it needs no key.
+
+        None means both "this provider needs no key" and "no key is configured"; the caller
+        that cares about the difference knows which provider it asked about.
+        """
         name = PROVIDER_KEY_NAMES.get(provider)
         return getattr(self, name) if name is not None else None

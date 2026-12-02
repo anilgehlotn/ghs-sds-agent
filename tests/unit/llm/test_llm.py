@@ -171,11 +171,16 @@ async def _no_sleep(self, attempt: int) -> None:
 
 
 def test_concurrency_is_bounded(tmp_path) -> None:
-    """The semaphore is sized from the setting, so a provider is not flooded."""
+    """The gate is sized from the setting, so a provider is not flooded.
+
+    That the limit also holds across threads and event loops is what
+    ``tests/unit/llm/test_concurrency.py`` measures, through the real graph; here it is only
+    the sizing.
+    """
     llm = client(tmp_path, FakeChatModel(answers=[Answer(text="x")]), LLM_MAX_CONCURRENCY=3)
-    assert llm._semaphore._value == 3
+    assert llm._gate.limit == 3
     floor = client(tmp_path, FakeChatModel(answers=[Answer(text="x")]), LLM_MAX_CONCURRENCY=0)
-    assert floor._semaphore._value == 1, "a zero limit would deadlock"
+    assert floor._gate.limit == 1, "a zero limit would deadlock"
 
 
 # ------------------------------------------------------------------------------------------

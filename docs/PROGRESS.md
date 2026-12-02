@@ -19,6 +19,10 @@
 | M2 | #11 | Four section agents | done |
 | M2 | #12 | Verification + retry loop + auditor | done |
 | M2 | #13 | Supervisor final check + assembly | done |
+| M2 | #43 | Startup crash from the example .env; shared-semaphore hang | done |
+| M2 | #44 | An unrecognised component passes L5 with no hazards | todo |
+| M2 | #45 | Purple Book grounding not connected in a default run | todo |
+| M2 | #41 | Margin units and the additivity divisor | todo |
 | M3 | #14 | FastAPI + SSE streaming | todo |
 | M3 | #15 | Streamlit UI | todo |
 | M4 | #16 | Eval runner | todo |
@@ -52,6 +56,16 @@
   OpenAI), plus a template mode that needs no key at all.
 - **#12** — verification layers L0 to L3 as a standalone `verify_sds`, and the independent
   auditor at L4.
+- **#43** — two bugs a code review of `main` found. `cp .env.example .env`, which the README
+  tells a reader to run, made `Settings` unconstructable: a dotenv file cannot say "absent"
+  except by leaving a value blank, and `LLM_FALLBACK_PROVIDER=` was read as `""`. Blank now
+  means unset for the fallback provider and for all four API keys, so an empty key is no key
+  rather than an empty credential. Second, the client's concurrency limit was an
+  `asyncio.Semaphore` shared by three agents that LangGraph runs on three threads with three
+  event loops; an asyncio primitive cannot be awaited from more than one loop, so a real-LLM
+  run with `LLM_MAX_CONCURRENCY=2` hung forever. It is now a `CallGate` over a
+  `threading.BoundedSemaphore`, acquired off-loop only when contended, so the limit is global
+  across threads and loops instead of per loop.
 - **#13** — L5, ten deterministic compliance checks over the finished document, and the two
   outputs. The checks compare Section 2 against the rule engine element for element, Section
   3's component H-codes against the records the data layer resolved, and every value in
@@ -72,8 +86,12 @@ expose; `run_finished` now carries the L5 `status` beside `passed`.
 
 ## Next up
 
-#14 and #15 put the system behind an API and a UI; #16 to #18 measure it. #18 depends on
-`verify_sds` being callable on a finished document, which #12 built for exactly that reason.
+A code review of main after #13 found four real problems, now tracked as issues: #43 (startup
+crash from the README .env, and real-LLM runs hanging on a shared semaphore), #45 (Purple Book
+grounding never connected to the agents in a default run) and #44 (an unrecognised component
+gives "no hazards" and still passes L5). These come before #14. #41 (margin units, additivity
+divisor) comes before #15. #17 needs a free Gemini or Groq key and #43 and #45 finished;
+otherwise it is documented as pending.
 
 ## Preview accuracy (template mode, before #16)
 
@@ -180,6 +198,12 @@ could be misled.
   `concentration − limit`, in percentage points. Appendix A therefore prints the number
   unlabelled and explains both readings in its preamble. Tracked in #41; fix before
   #15, which cannot put a mixed-unit number on a slider.
+- **The concurrency limit is per `LLMClient`, not per process.** `LLM_MAX_CONCURRENCY` caps
+  the calls in flight through one client's `CallGate`, and the agents, the auditor, the claim
+  judge and the compliance reviewer each hold their own client. In the fixed graph they never
+  overlap — the auditor and L5 run strictly after `verify` — so one run never exceeds the
+  limit. A provider's rate limit is per key, though, so #14 must serve one mixture at a time,
+  or move to a single process-wide gate keyed by provider before it serves runs concurrently.
 - **`run_finished` does not carry the L5 status.** Its payload is `passed` (the deterministic
   verdict) and `sections`. A stream consumer cannot currently tell `approved` from
   `needs_review` without the finished document, so #14 must add the status to that event when
@@ -190,7 +214,10 @@ could be misled.
 | When | Plan |
 | --- | --- |
 | Tue night | M0 — done |
-| Wed | M1 — rule engine ‖ data + RAG — done |
-| Wed evening – Thu noon | M2 — #10 to #13 done |
-| Thu | #14 to #18 — API, UI, evaluation |
-| Fri until 3:00 PM | #19 to #22 — README, architecture note, demo video, submission |
+| Wed | M1 — done |
+| Wed evening – night | M2 — #10 to #13 done; #43, #44 |
+| Thu morning | #45 grounding, #41 margin units, #14 API + SSE |
+| Thu afternoon | #16 eval runner (six mixtures + one unrecognised name), #18 fault injection |
+| Thu evening | #15 UI, time-limited to 3 h; #17 baseline if a key is set, else documented as pending |
+| Fri until 1:00 PM | #19 README, #20 architecture note, #21 demo video |
+| Fri 1:00 – 3:00 PM | #22 final check, regenerate examples on a clean commit, reply-all submission |
