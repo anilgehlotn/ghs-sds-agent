@@ -40,6 +40,16 @@ def test_every_mixture_classifies(path: Path) -> None:
     for hazard in classification.hazards:
         assert hazard.derivation.computation.strip()
         assert hazard.derivation.citation.strip()
+        # #41: the margin is unreadable without its unit, so no hazard may ship without one.
+        assert hazard.derivation.margin_unit in {
+            "percent_of_threshold",
+            "percentage_points",
+            "percent_of_estimate",
+            "not_applicable",
+        }, hazard.derivation.margin_unit
+        assert (hazard.derivation.margin_pct is None) == (
+            hazard.derivation.margin_unit == "not_applicable"
+        )
     for statement in classification.label.hazard_statements:
         assert statement.text.strip()
     restored = MixtureClassification.model_validate_json(classification.model_dump_json())

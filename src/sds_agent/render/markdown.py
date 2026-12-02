@@ -457,6 +457,29 @@ def _render(value: Any, notes: Footnotes) -> str:
 # ==========================================================================================
 
 
+MARGIN_UNITS: dict[str, str] = {
+    "percent_of_threshold": "% of threshold",
+    "percentage_points": "percentage points",
+    "percent_of_estimate": "% above the computed ATE_mix",
+}
+"""How each margin unit reads in the document.
+
+``Derivation.margin_pct`` held two units under one name until #41, which is why Appendix A
+used to carry a paragraph explaining both readings and printing the number bare. The unit
+now travels with the number, so the number can simply be read.
+"""
+
+
+def margin_text(margin: float | None, unit: str) -> str:
+    """One margin as Appendix A prints it, with the unit it is measured in."""
+    if margin is None:
+        return "not applicable to this rule"
+    suffix = MARGIN_UNITS.get(unit)
+    if suffix is None:  # pragma: no cover - a new unit must be given its wording
+        return f"{margin:+g} ({unit})"
+    return f"{margin:+g} {suffix}"
+
+
 def _appendix_a(run: RenderedRun) -> str:
     """Appendix A: why each hazard was assigned."""
     lines = [
@@ -464,13 +487,9 @@ def _appendix_a(run: RenderedRun) -> str:
         "",
         "One entry per classified hazard: the rule that assigned it, the component inputs it "
         "was computed from, the computation itself, the provision behind the rule, and how "
-        "far the result sits from the threshold that decided it.",
-        "",
-        "The margin is reported in the unit the rule itself works in: for a summation rule, "
-        "how far the weighted sum sits above the threshold, as a percentage of it; for a "
-        "single-component rule, how far the component's concentration sits above its limit, "
-        "in percentage points. A positive margin means the classification is held with room "
-        "to spare; a small one means a modest reformulation could change it.",
+        "far the result sits from the threshold that decided it. Each margin carries its own "
+        "unit. A positive margin means the classification is held with room to spare; a small "
+        "one means a modest reformulation could change it.",
     ]
     if not run.classification.hazards:
         lines.extend(["", "The mixture is not classified for any hazard, so nothing was derived."])
@@ -478,11 +497,7 @@ def _appendix_a(run: RenderedRun) -> str:
 
     for hazard in run.classification.hazards:
         derivation = hazard.derivation
-        margin = (
-            f"{derivation.margin_pct:+g}"
-            if derivation.margin_pct is not None
-            else "not applicable to this rule"
-        )
+        margin = margin_text(derivation.margin_pct, derivation.margin_unit)
         lines.extend(
             [
                 "",

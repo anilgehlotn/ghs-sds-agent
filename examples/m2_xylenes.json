@@ -7,8 +7,8 @@
   "components_without_concentration": [],
   "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "60c67414-4d09-4b48-9095-9df4fc5f16b9",
-    "created_at": "2026-12-02T12:39:01.372466+00:00",
+    "run_id": "a5397db9-7198-4473-a4e4-615532a01bb0",
+    "created_at": "2026-12-02T13:15:21.910565+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -28,7 +28,7 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "1581b162938f6ff3ba5d03d1751d90c0de17397d",
+      "git_commit": "0dec6830125574124fb98c6e073e7671dd8c3cad",
       "git_dirty": true
     }
   },
@@ -74,7 +74,8 @@
               ],
               "computation": "100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4)",
               "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
-              "margin_pct": 70.52727272727275
+              "margin_pct": 70.52727272727275,
+              "margin_unit": "percent_of_estimate"
             },
             "confidence": "high"
           },
@@ -102,7 +103,8 @@
               ],
               "computation": "100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4)",
               "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
-              "margin_pct": 81.43636363636364
+              "margin_pct": 81.43636363636364,
+              "margin_unit": "percent_of_estimate"
             },
             "confidence": "medium"
           },
@@ -123,7 +125,8 @@
               ],
               "computation": "sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1",
               "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-              "margin_pct": 837.9000000000001
+              "margin_pct": 837.9000000000001,
+              "margin_unit": "percent_of_threshold"
             },
             "confidence": "high"
           },
@@ -144,7 +147,8 @@
               ],
               "computation": "most severe flammable component present at or above 1%: ethylbenzene at 6% is Cat 2 -> mixture estimated Cat 2",
               "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
-              "margin_pct": null
+              "margin_pct": null,
+              "margin_unit": "not_applicable"
             },
             "confidence": "low"
           }
@@ -1076,7 +1080,8 @@
       ],
       "computation": "100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4)",
       "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
-      "margin_pct": 70.52727272727275
+      "margin_pct": 70.52727272727275,
+      "margin_unit": "percent_of_estimate"
     },
     {
       "h_code": "H332",
@@ -1102,7 +1107,8 @@
       ],
       "computation": "100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4)",
       "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
-      "margin_pct": 81.43636363636364
+      "margin_pct": 81.43636363636364,
+      "margin_unit": "percent_of_estimate"
     },
     {
       "h_code": "H315",
@@ -1121,7 +1127,8 @@
       ],
       "computation": "sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1",
       "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
-      "margin_pct": 837.9000000000001
+      "margin_pct": 837.9000000000001,
+      "margin_unit": "percent_of_threshold"
     },
     {
       "h_code": "H225",
@@ -1140,7 +1147,8 @@
       ],
       "computation": "most severe flammable component present at or above 1%: ethylbenzene at 6% is Cat 2 -> mixture estimated Cat 2",
       "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
-      "margin_pct": null
+      "margin_pct": null,
+      "margin_unit": "not_applicable"
     }
   ]
 }

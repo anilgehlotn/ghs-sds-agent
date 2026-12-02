@@ -90,6 +90,7 @@ def test_every_hazard_has_a_complete_derivation(
         assert hazard.derivation.rule_id
         assert hazard.derivation.computation.strip()
         assert hazard.derivation.citation.strip()
+        assert hazard.derivation.margin_unit, "a margin with no unit cannot be read (#41)"
         assert hazard.confidence in {"high", "medium", "low"}
 
 

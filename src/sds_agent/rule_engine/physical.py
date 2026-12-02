@@ -80,7 +80,10 @@ def classify_flammable_liquid(context: MixtureContext) -> Outcome:
                         inputs=[],
                         computation=computation,
                         citation=rules.FLAMMABLE_MEASURED_RULE.citation,
+                        # A flash point against a band boundary, not a concentration against
+                        # a limit: there is no threshold the margin could be a percentage of.
                         margin_pct=None,
+                        margin_unit="not_applicable",
                     ),
                     confidence=confidence,
                 )
@@ -122,7 +125,11 @@ def classify_flammable_liquid(context: MixtureContext) -> Outcome:
                 f"{rules.FLAMMABLE_RELEVANT_CUTOFF_PCT:g}%: {term.component} at "
                 f"{term.concentration_pct:g}% is Cat {category} -> mixture estimated Cat {category}"
             ),
+            # The category comes from the most severe flammable component's own category, so
+            # the ingredient margin ``single_ingredient_derivation`` computed means nothing
+            # here and is dropped along with its unit.
             "margin_pct": None,
+            "margin_unit": "not_applicable",
         }
     )
     return Outcome(

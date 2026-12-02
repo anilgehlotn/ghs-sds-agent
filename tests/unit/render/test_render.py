@@ -23,7 +23,12 @@ from sds_agent.render import (
     sds_markdown,
     write_run,
 )
-from sds_agent.render.markdown import SECTION_TITLES, commit_note, passed_banner
+from sds_agent.render.markdown import (
+    SECTION_TITLES,
+    commit_note,
+    margin_text,
+    passed_banner,
+)
 from sds_agent.verification.compliance import CHECK_IDS
 from tests.unit.render.conftest import render_mixture
 
@@ -79,6 +84,10 @@ def test_the_json_carries_every_derivation(run: RenderedRun) -> None:
         hazard.h_code for hazard in run.classification.hazards
     ]
     assert all(row["rule_id"] and row["computation"] and row["citation"] for row in derivations)
+    # #41: the margin and the unit it is measured in travel together, here as well.
+    for row, hazard in zip(derivations, run.classification.hazards, strict=True):
+        assert row["margin_pct"] == hazard.derivation.margin_pct
+        assert row["margin_unit"] == hazard.derivation.margin_unit
 
 
 def test_the_json_carries_every_data_gap(run: RenderedRun) -> None:
@@ -240,6 +249,41 @@ def test_appendix_a_explains_every_hazard(run: RenderedRun) -> None:
         for item in derivation.inputs:
             assert item.component in appendix
     assert "Margin to threshold" in appendix
+
+
+def test_appendix_a_prints_each_margin_with_its_unit(run: RenderedRun) -> None:
+    """The number alone meant nothing, which is what #41 was about.
+
+    Appendix A used to print it bare under a paragraph explaining that it might be either of
+    two things. The unit is now on the line with the number, and the paragraph is gone.
+    """
+    appendix = _appendix(sds_markdown(run), "A")
+    for hazard in run.classification.hazards:
+        derivation = hazard.derivation
+        assert (
+            f"**Margin to threshold:** "
+            f"{margin_text(derivation.margin_pct, derivation.margin_unit)}" in appendix
+        )
+    assert "% of threshold" in appendix, "m4 is classified by summation"
+    assert "explains both readings" not in appendix
+    assert "in percentage points. A positive margin" not in appendix
+
+
+@pytest.mark.parametrize(
+    ("margin", "unit", "expected"),
+    [
+        (130.0, "percent_of_threshold", "+130 % of threshold"),
+        (3.5, "percentage_points", "+3.5 percentage points"),
+        (-0.4, "percentage_points", "-0.4 percentage points"),
+        (100.0, "percent_of_estimate", "+100 % above the computed ATE_mix"),
+        (None, "not_applicable", "not applicable to this rule"),
+    ],
+)
+def test_a_margin_reads_as_a_quantity_with_a_unit(
+    margin: float | None, unit: str, expected: str
+) -> None:
+    """Each unit has its own wording, so two margins cannot be mistaken for one quantity."""
+    assert margin_text(margin, unit) == expected
 
 
 def test_appendix_b_lists_every_data_gap(run: RenderedRun) -> None:

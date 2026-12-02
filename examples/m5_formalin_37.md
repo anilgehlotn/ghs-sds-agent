@@ -7,8 +7,8 @@
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
 - **Grounding:** Purple Book index (1899 chunks)
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 1581b162938f6ff3ba5d03d1751d90c0de17397d (uncommitted changes)
-- **Run:** 99d3c6b8-7973-4c3a-88a2-79c66e4cd967 at 2026-12-02T12:39:02.862732+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 0dec6830125574124fb98c6e073e7671dd8c3cad (uncommitted changes)
+- **Run:** 73a3b8a2-3afe-4c90-b8d6-ba62d37959a2 at 2026-12-02T13:15:23.761290+00:00
 - **Input digest:** `4c17d5d721b4c455d972bb34244715caf75bbdc801ae664f50e42e90486e1f8c`
 - **Substance data:** substances.json@8b01139c556c64e8
 
@@ -250,15 +250,13 @@ Component H-codes are each substance's own harmonised classification, which is n
 
 ## Appendix A — "Why?" hazard derivations
 
-One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it.
-
-The margin is reported in the unit the rule itself works in: for a summation rule, how far the weighted sum sits above the threshold, as a percentage of it; for a single-component rule, how far the component's concentration sits above its limit, in percentage points. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
+One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it. Each margin carries its own unit. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
 
 ### H302 — acute toxicity oral, Category 4
 
 - **Rule:** `acute_tox.ate_mix`
 - **Computation:** 100/ATE_mix = 40/500 [formaldehyde] + 10/100 [methanol] = 0.18 => ATE_mix = 555.6 mg/kg <= 2000 mg/kg (Cat 4)
-- **Margin to threshold:** +260
+- **Margin to threshold:** +260 % above the computed ATE_mix
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)
 
@@ -271,7 +269,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `acute_tox.ate_mix`
 - **Computation:** 100/ATE_mix = 40/100 [formaldehyde] = 0.4 => ATE_mix = 250 ppmV <= 500 ppmV (Cat 2)
-- **Margin to threshold:** +100
+- **Margin to threshold:** +100 % above the computed ATE_mix
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)
 
@@ -283,7 +281,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `skin_corr.cat1_additivity`
 - **Computation:** sum(40%/25% [formaldehyde]) = 1.600 >= 1
-- **Margin to threshold:** +60
+- **Margin to threshold:** +60 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (sum of Cat 1 ingredients >= 5%)
 
@@ -308,7 +306,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `skin_sens.cut_off`
 - **Computation:** 40% [formaldehyde] (Cat 1A) >= 0.1%
-- **Margin to threshold:** +39.9
+- **Margin to threshold:** +39.9 percentage points
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.4.4.1, Table 3.4.5 (Cat 1/1B >= 1.0%, Cat 1A >= 0.1%)
 
@@ -320,7 +318,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `muta.cut_off`
 - **Computation:** 40% [formaldehyde] (Cat 2) >= 1%
-- **Margin to threshold:** +39
+- **Margin to threshold:** +39 percentage points
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.5.3.1, Table 3.5.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)
 
@@ -332,7 +330,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `carc.cut_off`
 - **Computation:** 40% [formaldehyde] (Cat 1B) >= 0.1%
-- **Margin to threshold:** +39.9
+- **Margin to threshold:** +39.9 percentage points
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.6.3.1, Table 3.6.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)
 
@@ -344,7 +342,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `stot_se.cut_off`
 - **Computation:** 10% [methanol] (Cat 1) >= 10%
-- **Margin to threshold:** +0
+- **Margin to threshold:** +0 percentage points
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.8.3.4.5, Table 3.8.1 (Cat 1 >= 10%; 1% <= Cat 1 < 10% -> Cat 2; Cat 2 >= 10% -> Cat 2)
 
@@ -356,7 +354,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `stot_se.cat3_additivity`
 - **Computation:** sum(40%/5% [formaldehyde]) = 8.000 >= 1
-- **Margin to threshold:** +700
+- **Margin to threshold:** +700 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)
 

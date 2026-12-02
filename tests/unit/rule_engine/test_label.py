@@ -40,6 +40,7 @@ def hazard(
             inputs=[],
             computation="fixture",
             citation="test fixture",
+            margin_unit="not_applicable",
         ),
         confidence=confidence,
     )

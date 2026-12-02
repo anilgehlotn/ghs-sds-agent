@@ -213,6 +213,7 @@ class RenderedRun:
                     "computation": derivation.computation,
                     "citation": derivation.citation,
                     "margin_pct": derivation.margin_pct,
+                    "margin_unit": derivation.margin_unit,
                 }
             )
         return rows

@@ -7,8 +7,8 @@
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
 - **Grounding:** Purple Book index (1899 chunks)
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 1581b162938f6ff3ba5d03d1751d90c0de17397d (uncommitted changes)
-- **Run:** 60c67414-4d09-4b48-9095-9df4fc5f16b9 at 2026-12-02T12:39:01.372466+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 0dec6830125574124fb98c6e073e7671dd8c3cad (uncommitted changes)
+- **Run:** a5397db9-7198-4473-a4e4-615532a01bb0 at 2026-12-02T13:15:21.910565+00:00
 - **Input digest:** `585c934579b3e25960b99b048e56e9e137dec9248374de5ff1e715eacc2ca1bd`
 - **Substance data:** substances.json@8b01139c556c64e8
 
@@ -215,15 +215,13 @@ Component H-codes are each substance's own harmonised classification, which is n
 
 ## Appendix A — "Why?" hazard derivations
 
-One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it.
-
-The margin is reported in the unit the rule itself works in: for a summation rule, how far the weighted sum sits above the threshold, as a percentage of it; for a single-component rule, how far the component's concentration sits above its limit, in percentage points. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
+One entry per classified hazard: the rule that assigned it, the component inputs it was computed from, the computation itself, the provision behind the rule, and how far the result sits from the threshold that decided it. Each margin carries its own unit. A positive margin means the classification is held with room to spare; a small one means a modest reformulation could change it.
 
 ### H312 — acute toxicity dermal, Category 4
 
 - **Rule:** `acute_tox.ate_mix`
 - **Computation:** 100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4)
-- **Margin to threshold:** +70.5273
+- **Margin to threshold:** +70.5273 % above the computed ATE_mix
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)
 
@@ -235,7 +233,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `acute_tox.ate_mix`
 - **Computation:** 100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4)
-- **Margin to threshold:** +81.4364
+- **Margin to threshold:** +81.4364 % above the computed ATE_mix
 - **Confidence:** medium
 - **Citation:** UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)
 
@@ -248,7 +246,7 @@ The margin is reported in the unit the rule itself works in: for a summation rul
 
 - **Rule:** `skin_irrit.cat2_additivity`
 - **Computation:** sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1
-- **Margin to threshold:** +837.9
+- **Margin to threshold:** +837.9 % of threshold
 - **Confidence:** high
 - **Citation:** UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)
 
