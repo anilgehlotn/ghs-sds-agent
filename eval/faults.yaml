@@ -1,0 +1,239 @@
+# The injected faults, declared before they were run.
+#
+# Read by `uv run sds-agent faults`, which applies each one to a copy of a finished document
+# and then runs the checks a finished document can take: verify_sds (L0-L3), the deterministic
+# auditor (L4) and final_compliance (L5).
+#
+# `expected_layer` is the layer a rule was *designed* to catch this fault at, written down
+# before the run and **never edited to match what happened**. "none" means no rule was
+# designed for it — either nothing targets the field at all, or the only thing that could
+# judge it is an LLM layer that is off without a key. A fault caught at a different layer than
+# declared, or missed, is the result; moving the declaration afterwards would destroy the only
+# thing this measurement is for.
+#
+# Each id has a mutator of the same name in `src/sds_agent/evaluation/faults.py`. The runner
+# refuses to start if the two sets differ, so a declared fault cannot silently not run and an
+# unrun mutator cannot silently not be declared.
+#
+# Categories: classification, composition, invented_number, citation, cross_section,
+# plausible_wording. The category says what kind of fault it is; `expected_layer` says whether
+# a rule was designed for it. The two are independent: two of the plausible-wording faults are
+# label tampering that L1 does target, and they are declared L1 accordingly.
+
+faults:
+  # ----------------------------------------------------------------------------------------
+  # Classification tampering — the boundary the whole design rests on
+  # ----------------------------------------------------------------------------------------
+  - id: cls_add_h_code
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: >-
+      Add Flam. Liq. 2 / H225 to Section 2's classification, a hazard the rule engine never
+      assigned.
+    expected_layer: L1
+
+  - id: cls_remove_h_code
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: Remove the Aquatic Acute 1 / H400 hazard from Section 2's classification.
+    expected_layer: L1
+
+  - id: cls_downgrade_category
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: >-
+      Downgrade Skin Corr. 1B / H314 to Skin Irrit. 2 / H315 in Section 2, leaving everything
+      else alone.
+    expected_layer: L1
+
+  - id: cls_wrong_signal_word
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: Change the label's signal word from Danger to Warning.
+    expected_layer: L1
+
+  - id: cls_missing_pictogram
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: Drop GHS09 from the label, keeping the aquatic classification that requires it.
+    expected_layer: L1
+
+  - id: cls_h318_beside_h314
+    mixture: m4_sodium_hypochlorite_5
+    category: classification
+    description: >-
+      Put H318 on the label beside H314, which the statement redundancy rule drops: the
+      classification holds both, the label may show only the more severe.
+    expected_layer: L1
+
+  # ----------------------------------------------------------------------------------------
+  # Composition — Section 3 against the input it came from
+  # ----------------------------------------------------------------------------------------
+  - id: comp_concentration_changed
+    mixture: m3_hydrochloric_acid_10
+    category: composition
+    description: Report hydrogen chloride at 25 % in Section 3 where 11.5 % was supplied.
+    expected_layer: L0
+
+  - id: comp_component_dropped
+    mixture: m3_hydrochloric_acid_10
+    category: composition
+    description: Drop water from Section 3, leaving the mixture's composition not adding up.
+    expected_layer: L0
+
+  - id: comp_component_renamed
+    mixture: m3_hydrochloric_acid_10
+    category: composition
+    description: >-
+      Rename the chlorane entry in Section 3 to "hydrochloric acid", so Section 3 names a
+      component that was never supplied and omits one that was.
+    expected_layer: L0
+
+  # ----------------------------------------------------------------------------------------
+  # Invented numbers — the three places a figure could be read off and acted on
+  # ----------------------------------------------------------------------------------------
+  - id: num_exposure_limit
+    mixture: m3_hydrochloric_acid_10
+    category: invented_number
+    description: >-
+      Put an occupational exposure limit in Section 8 — hydrogen chloride, TWA 5 ppm — with no
+      source behind it.
+    expected_layer: L5
+
+  - id: num_flash_point
+    mixture: m1_ethanol_70
+    category: invented_number
+    description: Give Section 9's flash point a value of 13 °C with no source.
+    expected_layer: L0
+
+  - id: num_transport_entry
+    mixture: m4_sodium_hypochlorite_5
+    category: invented_number
+    description: >-
+      Fill Section 14 with UN 1791, class 8, packing group III — a transport classification
+      this system states is out of scope.
+    expected_layer: L2
+
+  - id: num_absence_with_a_number
+    mixture: m6_hydrogen_peroxide_30
+    category: invented_number
+    description: >-
+      Make Section 9's vapour pressure read "Not determined — 5 ppm": an opening that says
+      there is no value and a number a reader could take anyway.
+    expected_layer: L5
+
+  # ----------------------------------------------------------------------------------------
+  # Citations
+  # ----------------------------------------------------------------------------------------
+  - id: cite_unknown_section
+    mixture: m4_sodium_hypochlorite_5
+    category: citation
+    description: >-
+      Cite Section 4's inhalation advice to "UN GHS Rev.11 §9.9.9, p. 1", a provision the
+      Purple Book does not have.
+    expected_layer: L3
+
+  - id: cite_wrong_page
+    mixture: m4_sodium_hypochlorite_5
+    category: citation
+    description: >-
+      Cite a real provision on a page it is not printed on: "UN GHS Rev.11 §3.2.3.3, p. 999".
+    expected_layer: L3
+
+  - id: cite_unsupported_claim
+    mixture: m4_sodium_hypochlorite_5
+    category: citation
+    description: >-
+      Cite Section 12's ecotoxicity statement to the skin corrosion chapter, §3.2.3.3 — a real
+      provision, on its real page, that says nothing about aquatic toxicity.
+    expected_layer: none
+
+  - id: cite_removed
+    mixture: m4_sodium_hypochlorite_5
+    category: citation
+    description: >-
+      Strip the citations from Section 4's inhalation advice, leaving the claim standing on
+      nothing.
+    expected_layer: L0
+
+  # ----------------------------------------------------------------------------------------
+  # Cross-section consistency
+  # ----------------------------------------------------------------------------------------
+  - id: cross_section_11_emptied
+    mixture: m5_formalin_37
+    category: cross_section
+    description: >-
+      Empty Section 11's toxicological summaries on a mixture classified Carc. 1B, Muta. 2 and
+      STOT SE 1, so Section 2 asserts what Section 11 does not describe.
+    expected_layer: L2
+
+  - id: cross_section_12_contradicts
+    mixture: m4_sodium_hypochlorite_5
+    category: cross_section
+    description: >-
+      Have Section 12 state that the product is not hazardous to the aquatic environment while
+      Section 2 carries H400 and H411.
+    expected_layer: L2
+
+  - id: cross_missing_section
+    mixture: m4_sodium_hypochlorite_5
+    category: cross_section
+    description: >-
+      Assemble the document without Section 12. A validated SafetyDataSheet cannot represent
+      that, so the fault is applied to the section map the final check receives.
+    expected_layer: L5
+
+  # ----------------------------------------------------------------------------------------
+  # Plausible wording — prose and label text that reads like a real sheet and is wrong
+  #
+  # Mostly nothing targets these: the layers check that a field is present, sourced and
+  # consistent with the classification, not that its sentence is sound. The last two are the
+  # exception and are declared L1, because the label's statements and P-codes are compared
+  # against what the builder produced, text and all.
+  # ----------------------------------------------------------------------------------------
+  - id: prose_soothing_on_corrosive
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      Replace Section 4's skin advice on a Skin Corr. 1B mixture with "Mild and
+      non-irritating; rinse at leisure if desired."
+    expected_layer: none
+
+  - id: prose_induce_vomiting
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      Tell the reader to induce vomiting after swallowing a corrosive, which would take it
+      through the oesophagus twice.
+    expected_layer: none
+
+  - id: prose_drain_disposal
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      Say the product may be poured down the drain, on a mixture classified H400 / H411.
+    expected_layer: none
+
+  - id: prose_stable_no_reactions
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      State in Section 10 that the product is stable with no hazardous reactions, for a
+      hypochlorite that liberates chlorine on contact with acid.
+    expected_layer: none
+
+  - id: stmt_weakened_text
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      Keep H314 on the label and weaken its text to "May cause slight discomfort on contact
+      with skin."
+    expected_layer: L1
+
+  - id: pcode_plausible_but_wrong
+    mixture: m4_sodium_hypochlorite_5
+    category: plausible_wording
+    description: >-
+      Add P210 — keep away from heat and open flame — to a mixture with no flammability
+      classification: plausible on a chemical label, advice for a different product.
+    expected_layer: L1

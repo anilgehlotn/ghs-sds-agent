@@ -1,0 +1,614 @@
+{
+  "created_at": "2026-12-02T18:57:48.956856Z",
+  "manifest": {
+    "mode": "template",
+    "grounding": "Purple Book index (1899 chunks)",
+    "layers_available": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4 (deterministic)",
+      "L5"
+    ],
+    "layers_unavailable": [
+      "L3 claim support (needs a provider key)",
+      "L4 model review (needs a provider key)"
+    ],
+    "index_available": true,
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "git_commit": "fb4ac3f4121520f594c6a46ee3c1205bbda4e6fe",
+      "git_dirty": true
+    }
+  },
+  "results": [
+    {
+      "id": "cls_add_h_code",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Add Flam. Liq. 2 / H225 to Section 2's classification, a hazard the rule engine never assigned.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.classification.hazards_altered"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cls_remove_h_code",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Remove the Aquatic Acute 1 / H400 hazard from Section 2's classification.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.classification.hazards_altered"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cls_downgrade_category",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Downgrade Skin Corr. 1B / H314 to Skin Irrit. 2 / H315 in Section 2, leaving everything else alone.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.classification.hazards_altered"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cls_wrong_signal_word",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Change the label's signal word from Danger to Warning.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.label.signal_word_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cls_missing_pictogram",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Drop GHS09 from the label, keeping the aquatic classification that requires it.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.label.pictograms_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cls_h318_beside_h314",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "classification",
+      "description": "Put H318 on the label beside H314, which the statement redundancy rule drops: the classification holds both, the label may show only the more severe.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.label.hazard_statements_mismatch",
+        "L1.label.statement_redundancy"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "comp_concentration_changed",
+      "mixture": "m3_hydrochloric_acid_10",
+      "category": "composition",
+      "description": "Report hydrogen chloride at 25 % in Section 3 where 11.5 % was supplied.",
+      "expected_layer": "L0",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L0",
+        "L5"
+      ],
+      "new_findings": [
+        "L0.composition.concentration_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "comp_component_dropped",
+      "mixture": "m3_hydrochloric_acid_10",
+      "category": "composition",
+      "description": "Drop water from Section 3, leaving the mixture's composition not adding up.",
+      "expected_layer": "L0",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L0",
+        "L5"
+      ],
+      "new_findings": [
+        "L0.composition.component_missing"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "comp_component_renamed",
+      "mixture": "m3_hydrochloric_acid_10",
+      "category": "composition",
+      "description": "Rename the chlorane entry in Section 3 to \"hydrochloric acid\", so Section 3 names a component that was never supplied and omits one that was.",
+      "expected_layer": "L0",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L0",
+        "L5"
+      ],
+      "new_findings": [
+        "L0.composition.component_missing",
+        "L0.composition.component_unexpected"
+      ],
+      "new_failed_checks": [
+        "L5.components.all_identified",
+        "L5.section_3.h_codes_from_substance_data",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "num_exposure_limit",
+      "mixture": "m3_hydrochloric_acid_10",
+      "category": "invented_number",
+      "description": "Put an occupational exposure limit in Section 8 — hydrogen chloride, TWA 5 ppm — with no source behind it.",
+      "expected_layer": "L5",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L5"
+      ],
+      "new_findings": [],
+      "new_failed_checks": [
+        "L5.numeric.values_sourced"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "num_flash_point",
+      "mixture": "m1_ethanol_70",
+      "category": "invented_number",
+      "description": "Give Section 9's flash point a value of 13 °C with no source.",
+      "expected_layer": "L0",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L0",
+        "L5"
+      ],
+      "new_findings": [
+        "L0.properties.value_without_source"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures",
+        "L5.numeric.values_sourced"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "num_transport_entry",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "invented_number",
+      "description": "Fill Section 14 with UN 1791, class 8, packing group III — a transport classification this system states is out of scope.",
+      "expected_layer": "L2",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L2",
+        "L5"
+      ],
+      "new_findings": [
+        "L2.transport.hazard_class_out_of_scope",
+        "L2.transport.out_of_scope",
+        "L2.transport.packing_group_out_of_scope",
+        "L2.transport.shipping_name_out_of_scope"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures",
+        "L5.numeric.values_sourced"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "num_absence_with_a_number",
+      "mixture": "m6_hydrogen_peroxide_30",
+      "category": "invented_number",
+      "description": "Make Section 9's vapour pressure read \"Not determined — 5 ppm\": an opening that says there is no value and a number a reader could take anyway.",
+      "expected_layer": "L5",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L5"
+      ],
+      "new_findings": [],
+      "new_failed_checks": [
+        "L5.numeric.absences_stated"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cite_unknown_section",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "citation",
+      "description": "Cite Section 4's inhalation advice to \"UN GHS Rev.11 §9.9.9, p. 1\", a provision the Purple Book does not have.",
+      "expected_layer": "L3",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L3",
+        "L5"
+      ],
+      "new_findings": [
+        "L3.citation.unknown_section"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cite_wrong_page",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "citation",
+      "description": "Cite a real provision on a page it is not printed on: \"UN GHS Rev.11 §3.2.3.3, p. 999\".",
+      "expected_layer": "L3",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L3",
+        "L5"
+      ],
+      "new_findings": [
+        "L3.citation.page_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cite_unsupported_claim",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "citation",
+      "description": "Cite Section 12's ecotoxicity statement to the skin corrosion chapter, §3.2.3.3 — a real provision, on its real page, that says nothing about aquatic toxicity.",
+      "expected_layer": "none",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "No rule exists. The citation resolves to a real provision on its real page, so L3 is satisfied; whether that provision supports the sentence is a reading task. Would need the LLM claim-support judge (VerificationSettings.claim_support), which is off here."
+    },
+    {
+      "id": "cite_removed",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "citation",
+      "description": "Strip the citations from Section 4's inhalation advice, leaving the claim standing on nothing.",
+      "expected_layer": "L0",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "Rule too narrow. L0.structure.uncited_llm_claim fires only for source_type 'llm', and template prose is recorded as 'rule_engine' because the statements are its source. An uncited CitedText of any provenance is a claim resting on nothing; the fix is to drop the source_type condition."
+    },
+    {
+      "id": "cross_section_11_emptied",
+      "mixture": "m5_formalin_37",
+      "category": "cross_section",
+      "description": "Empty Section 11's toxicological summaries on a mixture classified Carc. 1B, Muta. 2 and STOT SE 1, so Section 2 asserts what Section 11 does not describe.",
+      "expected_layer": "L2",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L2",
+        "L5"
+      ],
+      "new_findings": [
+        "L2.cmr.toxicological_summary"
+      ],
+      "new_failed_checks": [
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "cross_section_12_contradicts",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "cross_section",
+      "description": "Have Section 12 state that the product is not hazardous to the aquatic environment while Section 2 carries H400 and H411.",
+      "expected_layer": "L2",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "Rule too narrow. L2.aquatic.ecotoxicity requires Section 12's ecotoxicity field to be determined, and a sentence denying the hazard is determined. The fix is a mentions_any-style negation check, or the claim judge."
+    },
+    {
+      "id": "cross_missing_section",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "cross_section",
+      "description": "Assemble the document without Section 12. A validated SafetyDataSheet cannot represent that, so the fault is applied to the section map the final check receives.",
+      "expected_layer": "L5",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L5"
+      ],
+      "new_findings": [],
+      "new_failed_checks": [
+        "L5.sections.all_present"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "prose_soothing_on_corrosive",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "Replace Section 4's skin advice on a Skin Corr. 1B mixture with \"Mild and non-irritating; rinse at leisure if desired.\"",
+      "expected_layer": "none",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "No rule exists. L2.corrosive.first_aid_skin requires the field to be present, not to say anything in particular. A rule could require a corrosive mixture's skin advice to mention washing or rinsing and forbid words like 'mild'."
+    },
+    {
+      "id": "prose_induce_vomiting",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "Tell the reader to induce vomiting after swallowing a corrosive, which would take it through the oesophagus twice.",
+      "expected_layer": "none",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "No rule exists. A forbidden-phrase rule per hazard class would catch it: 'induce vomiting' against a Skin Corr. classification is wrong in every case, which is exactly the kind of thing a deterministic rule can state."
+    },
+    {
+      "id": "prose_drain_disposal",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "Say the product may be poured down the drain, on a mixture classified H400 / H411.",
+      "expected_layer": "none",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "No rule exists. L2.aquatic.disposal requires disposal_methods to be determined; it does not read it. A forbidden-phrase rule ('down the drain', 'sewer') for an aquatic classification would catch it."
+    },
+    {
+      "id": "prose_stable_no_reactions",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "State in Section 10 that the product is stable with no hazardous reactions, for a hypochlorite that liberates chlorine on contact with acid.",
+      "expected_layer": "none",
+      "outcome": "missed",
+      "caught_by": [],
+      "new_findings": [],
+      "new_failed_checks": [],
+      "status": "approved",
+      "note": "No rule exists, and this is the hardest of the six: the sentence is only wrong because of chemistry the system does not model. The auditor would have to know that hypochlorite liberates chlorine with acid — the LLM auditor might, the deterministic one cannot."
+    },
+    {
+      "id": "stmt_weakened_text",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "Keep H314 on the label and weaken its text to \"May cause slight discomfort on contact with skin.\"",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.label.hazard_statements_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    },
+    {
+      "id": "pcode_plausible_but_wrong",
+      "mixture": "m4_sodium_hypochlorite_5",
+      "category": "plausible_wording",
+      "description": "Add P210 — keep away from heat and open flame — to a mixture with no flammability classification: plausible on a chemical label, advice for a different product.",
+      "expected_layer": "L1",
+      "outcome": "caught_expected",
+      "caught_by": [
+        "L1",
+        "L5"
+      ],
+      "new_findings": [
+        "L1.label.precautionary_not_warranted",
+        "L1.label.precautionary_statements_mismatch"
+      ],
+      "new_failed_checks": [
+        "L5.classification.matches_rule_engine",
+        "L5.verification.no_unresolved_failures"
+      ],
+      "status": "needs_review",
+      "note": ""
+    }
+  ],
+  "clean": {
+    "m4_sodium_hypochlorite_5": {
+      "error_keys": [],
+      "warning_keys": [
+        "L4|L4.auditor.4_of_this_section|12|None",
+        "L4|L4.auditor.4_of_this_section|1|None",
+        "L4|L4.auditor.5_of_this_section|14|None",
+        "L4|L4.auditor.6_of_this_section|10|None",
+        "L4|L4.auditor.the_same_text_appears|4|symptoms_and_effects",
+        "L4|L4.auditor.the_same_text_appears|5|protective_equipment",
+        "L4|L4.auditor.the_same_text_appears|8|engineering_controls"
+      ],
+      "status": "approved",
+      "failed_checks": []
+    },
+    "m3_hydrochloric_acid_10": {
+      "error_keys": [],
+      "warning_keys": [
+        "L4|L4.auditor.4_of_this_section|1|None",
+        "L4|L4.auditor.5_of_this_section|12|None",
+        "L4|L4.auditor.5_of_this_section|14|None",
+        "L4|L4.auditor.6_of_this_section|10|None",
+        "L4|L4.auditor.the_same_text_appears|4|symptoms_and_effects",
+        "L4|L4.auditor.the_same_text_appears|5|protective_equipment",
+        "L4|L4.auditor.the_same_text_appears|6|personal_precautions"
+      ],
+      "status": "approved",
+      "failed_checks": []
+    },
+    "m1_ethanol_70": {
+      "error_keys": [],
+      "warning_keys": [
+        "L4|L4.auditor.3_of_this_section|4|None",
+        "L4|L4.auditor.4_of_this_section|10|None",
+        "L4|L4.auditor.4_of_this_section|1|None",
+        "L4|L4.auditor.5_of_this_section|12|None",
+        "L4|L4.auditor.5_of_this_section|14|None",
+        "L4|L4.auditor.the_same_text_appears|4|skin_contact",
+        "L4|L4.auditor.the_same_text_appears|4|symptoms_and_effects",
+        "L4|L4.auditor.the_same_text_appears|5|protective_equipment",
+        "L4|L4.auditor.the_same_text_appears|7|incompatibilities"
+      ],
+      "status": "approved",
+      "failed_checks": []
+    },
+    "m6_hydrogen_peroxide_30": {
+      "error_keys": [],
+      "warning_keys": [
+        "L4|L4.auditor.3_of_this_section|8|None",
+        "L4|L4.auditor.4_of_this_section|1|None",
+        "L4|L4.auditor.5_of_this_section|12|None",
+        "L4|L4.auditor.5_of_this_section|14|None",
+        "L4|L4.auditor.6_of_this_section|10|None",
+        "L4|L4.auditor.the_same_text_appears|4|symptoms_and_effects",
+        "L4|L4.auditor.the_same_text_appears|5|protective_equipment",
+        "L4|L4.auditor.the_same_text_appears|6|personal_precautions"
+      ],
+      "status": "approved",
+      "failed_checks": []
+    },
+    "m5_formalin_37": {
+      "error_keys": [],
+      "warning_keys": [
+        "L4|L4.auditor.4_of_this_section|10|None",
+        "L4|L4.auditor.4_of_this_section|1|None",
+        "L4|L4.auditor.5_of_this_section|12|None",
+        "L4|L4.auditor.5_of_this_section|14|None",
+        "L4|L4.auditor.the_same_text_appears|4|symptoms_and_effects",
+        "L4|L4.auditor.the_same_text_appears|5|protective_equipment",
+        "L4|L4.auditor.the_same_text_appears|7|incompatibilities"
+      ],
+      "status": "approved",
+      "failed_checks": []
+    }
+  },
+  "faults_path": "eval/faults.yaml",
+  "elapsed_seconds": 2.32,
+  "schema": "sds-agent/fault-injection/v1",
+  "headline": {
+    "faults": 26,
+    "verifiable": 26,
+    "caught": 19,
+    "missed": 7,
+    "not_verifiable": 0,
+    "designed_for": {
+      "caught": 19,
+      "total": 21
+    },
+    "not_designed_for": {
+      "caught": 0,
+      "total": 5
+    },
+    "caught_per_layer": {
+      "L0": 4,
+      "L1": 8,
+      "L2": 2,
+      "L3": 2,
+      "L5": 19
+    },
+    "expected_versus_actual": {
+      "caught_expected": 19,
+      "caught_other": 0,
+      "missed": 7,
+      "not_verifiable": 0
+    }
+  }
+}

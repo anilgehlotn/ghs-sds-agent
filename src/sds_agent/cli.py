@@ -6,6 +6,7 @@
     uv run python -m sds_agent generate eval/mixtures/*.yaml --out examples
     uv run sds-agent serve --port 8000
     uv run sds-agent eval
+    uv run sds-agent faults
 
 Each input produces ``<stem>.json`` and ``<stem>.md`` in the output folder. The exit status is
 0 when every document was approved, 2 when any came back ``needs_review`` — a deterministic
@@ -25,6 +26,9 @@ from sds_agent.models import Component, MixtureInput
 
 EVAL_REPORT_DIR = Path("eval/reports")
 """Where the evaluation writes its two report files. Committed, unlike run output."""
+
+EVAL_FAULTS = Path("eval/faults.yaml")
+"""The committed fault declarations, with the layer each was expected to be caught at."""
 
 EVAL_CATEGORIES = Path("eval/mismatch_categories.yaml")
 """The committed explanation of every known mismatch. The runner never guesses one."""
@@ -176,6 +180,22 @@ def evaluate(out_dir: Path, *, categories: Path, quiet: bool = False) -> int:
     return EXIT_NEEDS_REVIEW if uncategorised or failed_cases else EXIT_OK
 
 
+def inject_faults(out_dir: Path, *, faults: Path, quiet: bool = False) -> int:
+    """Inject every declared fault into finished documents and report what was caught.
+
+    The exit status is 0 whatever the catch rate: a miss is a measurement, not a failure of the
+    command. Only a fault that could not be applied at all is an error.
+    """
+    from sds_agent.evaluation import run_fault_injection, summarise_faults, write_fault_report
+
+    report = run_fault_injection(faults_path=faults)
+    written = write_fault_report(report, out_dir)
+    if not quiet:
+        print(summarise_faults(report))
+        print(f"-> {written['json']}, {written['markdown']}")
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The argument parser, so a test can read the interface without running it."""
     parser = argparse.ArgumentParser(
@@ -236,6 +256,26 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument(
         "--quiet", "-q", action="store_true", help="write the reports and print nothing"
     )
+
+    faults_parser = subcommands.add_parser(
+        "faults", help="inject faults into finished documents and measure what is caught"
+    )
+    faults_parser.add_argument(
+        "--out",
+        "-o",
+        type=Path,
+        default=EVAL_REPORT_DIR,
+        help=f"folder to write the reports into (default: {EVAL_REPORT_DIR})",
+    )
+    faults_parser.add_argument(
+        "--faults",
+        type=Path,
+        default=EVAL_FAULTS,
+        help=f"the committed fault declarations (default: {EVAL_FAULTS})",
+    )
+    faults_parser.add_argument(
+        "--quiet", "-q", action="store_true", help="write the reports and print nothing"
+    )
     return parser
 
 
@@ -246,6 +286,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return serve(args.host, args.port, reload=args.reload)
     if args.command == "eval":
         return evaluate(args.out, categories=args.categories, quiet=args.quiet)
+    if args.command == "faults":
+        return inject_faults(args.out, faults=args.faults, quiet=args.quiet)
     if args.command != "generate":  # pragma: no cover - argparse rejects anything else
         return EXIT_ERROR
 
