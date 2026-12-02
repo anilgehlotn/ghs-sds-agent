@@ -434,6 +434,7 @@ def test_every_agent_has_a_versioned_prompt() -> None:
         "emergency_response",
         "handling_exposure",
         "tox_eco_reg",
+        "auditor",
     }
     assert set(files.values()) == {PROMPT_VERSION}
 
