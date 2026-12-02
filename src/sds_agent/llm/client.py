@@ -9,12 +9,16 @@ raises. Between those two outcomes it handles the four things that go wrong in p
 * **the provider stays broken**, so it moves to the fallback provider if one is configured;
 * **nothing works**, so it raises rather than inventing a result.
 
+Concurrency is limited by :class:`CallGate` rather than by an asyncio primitive, because one
+client is shared by agents that LangGraph runs on separate threads with separate event loops.
+
 Every call is recorded — provider, model, prompt version, whether the cache answered it — and
 the records go into the run manifest, so a finished document says what produced its prose.
 """
 
 import asyncio
 import random
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +56,64 @@ module to all five. The message is what they have in common.
 """
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
+
+
+class CallGate:
+    """At most ``limit`` provider calls in flight at once, across threads and event loops.
+
+    Not an ``asyncio.Semaphore``, and that is the whole point. LangGraph runs the three prose
+    agents in one superstep on separate threads, and ``agents.sections.run_async`` gives each
+    thread its own event loop, so one client's semaphore would be awaited from three loops at
+    once. An asyncio primitive cannot do that: a waiter parks on a future belonging to its own
+    loop, and the release comes from a different loop, which has no safe way to wake it. With
+    three agents and a limit of two the third agent waited forever.
+
+    A ``threading.BoundedSemaphore`` is loop-agnostic and thread-safe, which is exactly the
+    guarantee needed. What remains is how to wait for it without blocking an event loop, and
+    the answer here is to never block at all: the slot is taken with a non-blocking acquire,
+    and a caller that cannot have one sleeps on its own loop and tries again.
+
+    **Why polling rather than a blocking acquire on a worker thread.** Waiting inside
+    ``asyncio.to_thread(semaphore.acquire)`` reads better and leaks a slot. Cancelling the
+    awaiting task — which #14 does when an SSE client disconnects, and which any timeout does
+    — cancels the *future*, not the thread: the worker stays blocked in ``acquire``, takes the
+    slot when one is freed, and nothing ever releases it, because the ``async with`` that
+    would have released it was cancelled before it began. The limit then shrinks by one for
+    the life of the process, and the worker is lost too. Polling has no such window. The only
+    statement between a successful acquire and returning to the caller is ``return``, with no
+    await in between, so there is no point at which a cancelled caller can be holding a slot;
+    from there the ``async with`` guarantees :meth:`__aexit__`.
+
+    The costs are real and small. A waiting call wakes every ``POLL_SECONDS`` instead of being
+    woken the instant a slot frees, which adds up to that much latency to a provider call
+    measured in seconds; and polling is not first-come-first-served, so with far more waiters
+    than slots one could in principle be passed over repeatedly. With a handful of callers per
+    client and multi-second calls, neither is worth the leak.
+
+    A per-loop semaphore would also have avoided the original deadlock and is not acceptable:
+    three loops would each hold a full allowance, so ``LLM_MAX_CONCURRENCY=2`` would permit
+    six concurrent calls and the limit would silently stop being the limit.
+    """
+
+    POLL_SECONDS = 0.02
+    """How often a waiting call re-checks for a free slot."""
+
+    def __init__(self, limit: int) -> None:
+        self.limit = max(1, limit)
+        self._semaphore = threading.BoundedSemaphore(self.limit)
+
+    async def __aenter__(self) -> "CallGate":
+        """Take a slot, yielding to the loop until one is free.
+
+        Cancellation is delivered inside the sleep, where this call holds nothing.
+        """
+        while not self._semaphore.acquire(blocking=False):
+            await asyncio.sleep(self.POLL_SECONDS)
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> None:
+        """Give the slot back, whether the call succeeded or raised."""
+        self._semaphore.release()
 
 
 class LLMError(RuntimeError):
@@ -94,7 +156,7 @@ class LLMClient:
     def __post_init__(self) -> None:
         """Prepare the cache and the concurrency limit."""
         self.cache = ResponseCache(self.cache_dir)
-        self._semaphore = asyncio.Semaphore(max(1, self.settings.LLM_MAX_CONCURRENCY))
+        self._gate = CallGate(self.settings.LLM_MAX_CONCURRENCY)
 
     # ----------------------------------------------------------------------------------
     # Providers
@@ -174,7 +236,7 @@ class LLMClient:
                     "LLM_MODE=cached to record it."
                 )
 
-        async with self._semaphore:
+        async with self._gate:
             result, record = await self._call_with_retries(payload, schema, prompt_version)
 
         self.cache.put(
