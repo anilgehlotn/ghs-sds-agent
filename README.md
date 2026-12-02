@@ -17,6 +17,8 @@ and language. Every claim is cited and verified.
 - [Architecture](docs/ARCHITECTURE.md) — flow, components, agents, verification, decisions.
 - [Evaluation results](eval/reports/eval_results.md) — the six mixtures against real supplier
   SDSs, with every missing and extra H-code categorised and evidenced.
+- [Fault injection](eval/reports/fault_injection.md) — 26 faults injected into finished
+  documents, what the verification layers caught, and every miss with the reason.
 
 ## Running it
 
@@ -27,6 +29,9 @@ uv run sds-agent generate eval/mixtures/*.yaml --out examples
 
 # the evaluation: six mixtures against the frozen ground truth
 uv run sds-agent eval          # writes eval/reports/eval_results.{json,md}
+
+# fault injection: 26 faults into finished documents, and what the layers catch
+uv run sds-agent faults        # writes eval/reports/fault_injection.{json,md}
 
 # the HTTP API, with Server-Sent Events for progress (local, no auth)
 uv run sds-agent serve --port 8000

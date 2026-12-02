@@ -27,7 +27,7 @@
 | M3 | #15 | Streamlit UI | todo |
 | M4 | #16 | Eval runner | done |
 | M4 | #17 | Baseline comparison | todo |
-| M4 | #18 | Verifier fault injection | todo |
+| M4 | #18 | Verifier fault injection | done |
 | M5 | #19 | Final README | todo |
 | M5 | #20 | Architecture note | todo |
 | M5 | #21 | Demo video | todo |
@@ -268,6 +268,49 @@
   named `hydrogen chloride`, as the supplier's sheet names it, where the resolver knows only
   the systematic `chlorane`. It is scored pass/fail on whether the run says so — status
   `needs_review`, the name in the reasons a reader sees — which is #44's fix, held in place.
+- **#18** — `uv run sds-agent faults`: 26 declared faults, each applied to a copy of a
+  finished document from the evaluation mixtures, then the checks a finished document can take
+  — `verify_sds` (L0-L3), the deterministic auditor (L4) and `final_compliance` (L5). Reports
+  at `eval/reports/fault_injection.{md,json}`, 6 s for the run.
+
+  **Caught 19 of 26.** Split the way that matters: **19 of 21** faults a rule was designed for,
+  **0 of 5** it was not. Every one of the 19 was caught by the layer `eval/faults.yaml`
+  declared for it before the run — no fault was caught by a different layer than predicted,
+  which is the result that says the layers do what their names claim. Per layer: L0 4, L1 8,
+  L2 2, L3 2, and L5 19 (L5 restates every unresolved L0-L3 failure, so it sees nearly
+  everything).
+
+  A fault counts as caught only if it produced an **error-level** finding, or an L5 verdict of
+  `needs_review`, that the clean document did not already have. That subtraction matters: the
+  clean documents carry 7 to 9 advisory auditor findings each, and crediting those to a fault
+  would have turned every result into a catch. Building the baseline also found a bug in the
+  harness rather than in the system — re-checking L5 without the resolved substance records
+  failed three component checks on every mixture, which the subtraction would have hidden; the
+  records are now passed, so all five clean documents re-check as `approved` with zero
+  error-level findings.
+
+  **The two misses a rule was designed for are both "rule too narrow", and both worth fixing.**
+  `L0.structure.uncited_llm_claim` fires only for `source_type: llm`, so stripping the
+  citations off template prose — recorded as `rule_engine` — leaves a claim resting on nothing
+  and nothing notices. `L2.aquatic.ecotoxicity` requires Section 12's field to be *determined*,
+  so a sentence saying the product is **not** hazardous to the aquatic environment satisfies it
+  while contradicting H400 and H411 two sections earlier. Both are in Known issues.
+
+  **The five faults no rule was designed for were all missed, as declared.** Four are prose
+  that reads like a real sheet and is dangerous — a corrosive called "mild and non-irritating",
+  "induce vomiting" after swallowing one, "may be poured down the drain" on an H400 mixture,
+  "stable, no hazardous reactions" for a hypochlorite — and one is a citation to a real
+  provision, on its real page, that says nothing about the claim. The report names what would
+  catch each: forbidden-phrase rules per hazard class for three of them, the LLM claim-support
+  judge for the citation, and for the hypochlorite sentence, chemistry the system does not
+  model at all. **None of those fixes is implemented**, and no verification rule was changed to
+  improve the number: 19 of 26 is the measurement.
+
+  Three faults could only be judged by a layer that needs a provider key (the claim-support
+  judge and the auditor's model review); they are listed as such and **not** counted as caught.
+  With no retrieval index — CI — the two L3 provision faults report as `not_verifiable` rather
+  than missed, since a layer that was never given the means to check cannot be said to have
+  missed anything.
 
 ## Current focus
 
@@ -398,6 +441,29 @@ could be misled.
   (2.300 / +130 % of threshold now, 2.750 / +175 with the alternative, same classification
   either way) and the text that still has to settle it, CLP Annex I 3.2.3.3, which is not in
   this repository.
+- **An uncited claim is only caught when a model wrote it.**
+  `L0.structure.uncited_llm_claim` requires `source_type == "llm"`, so a `CitedText` with no
+  citations passes whenever its provenance is `rule_engine` — which is every field in template
+  mode. #18 injected exactly that (`cite_removed`) and nothing noticed: the sentence stayed on
+  the sheet with nothing behind it. The invariant the agents are built on is that a claim
+  carries a citation or is a stated absence, and that does not depend on who wrote it. The fix
+  is to drop the `source_type` condition from the check; the reason it was there is that some
+  text legitimately has no provision to cite, so the exemptions (the product name, Section
+  15's disclosure about this system) would have to be named explicitly rather than inferred
+  from provenance. Not changed in #18: the injection measures the layers, it does not edit
+  them.
+
+- **L2 checks that a field is filled, not that it agrees.** Every cross-section rule with
+  `requirement: determined` is satisfied by any sentence at all. #18's
+  `cross_section_12_contradicts` put "The product is not hazardous to the aquatic environment"
+  in Section 12 of a mixture classified H400 and H411, and `L2.aquatic.ecotoxicity` passed it,
+  because the field was determined. The same hole covers the four prose faults nothing caught:
+  "mild and non-irritating" for a corrosive, "induce vomiting", "may be poured down the drain",
+  "stable, no hazardous reactions". A deterministic fix exists for most of them — a
+  forbidden-phrase list per hazard class, the mirror of the existing `mentions_any` — and the
+  rest need the LLM claim judge or chemistry the system does not model. See
+  `eval/reports/fault_injection.md` for the per-fault analysis. Not changed in #18.
+
 - **The flammable-liquid estimate over-classifies, and contradicts "unknown = not
   determined".** `physical.classify_flammable_liquid` falls back to the category of the most
   severe flammable component present at 1 % or more. No GHS provision supports that: §2.6.4.1
