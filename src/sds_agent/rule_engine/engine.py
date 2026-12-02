@@ -75,8 +75,13 @@ def classify_hazards(
         context, mixture_is_skin_cat1=bool(skin_cat1)
     )
     collect(eye_outcome)
-    if covered_note is not None and skin_cat1:
-        _record_eye_coverage(hazards, skin_cat1[0], covered_note)
+    if skin_cat1:
+        # Skin Corr. Cat 1 carries Eye Dam. Cat 1 with it, so the implied hazard is
+        # classified rather than merely mentioned. The eye additivity path returns nothing for
+        # Cat 1 in this case, so there is exactly one H318 either way.
+        hazards.append(health.implied_eye_damage(skin_cat1[0]))
+        if covered_note is not None:
+            _record_eye_coverage(hazards, skin_cat1[0], covered_note)
 
     collect(health.classify_respiratory_sensitisation(context))
     collect(health.classify_skin_sensitisation(context))
@@ -98,7 +103,12 @@ def classify_hazards(
 def _record_eye_coverage(
     hazards: list[MixtureHazard], skin_hazard: MixtureHazard, note: str
 ) -> None:
-    """Note on the skin derivation that eye Cat 1 is implied but not listed separately."""
+    """Note on the skin derivation that it carried eye Cat 1 with it.
+
+    The eye hazard is classified in its own right; this records on the skin result that the
+    additivity route for eye Cat 1 stood down in favour of the implication, so a reader of the
+    skin derivation is not left wondering where H318 came from.
+    """
     index = hazards.index(skin_hazard)
     derivation = skin_hazard.derivation
     updated = derivation.model_copy(
