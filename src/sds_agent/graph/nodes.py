@@ -7,7 +7,7 @@ and sends the run back to those agents alone, never the whole graph.
 
 import datetime as dt
 import hashlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +18,7 @@ from sds_agent.graph.state import SDSState
 from sds_agent.models import (
     SECTION_MODELS,
     ComplianceReport,
+    DataGap,
     MixtureInput,
     RunManifest,
     SafetyDataSheet,
@@ -26,6 +27,7 @@ from sds_agent.models import (
     VerificationIssue,
 )
 from sds_agent.rule_engine import build_mixture_classification, classify_hazards
+from sds_agent.verification.compliance import RESTATED_CHECKS, final_compliance
 
 MAX_RETRIES = 2
 """How many times one agent may be sent back. After this its sections need review."""
@@ -357,12 +359,17 @@ def make_auditor(reviewer: Any) -> Callable[[SDSState], dict[str, Any]]:
 
 
 def make_supervisor_final(
-    agents: Sequence[SectionAgent],
+    agents: Sequence[SectionAgent], reviewer: Any = None
 ) -> Callable[[SDSState], dict[str, Any]]:
-    """The supervisor node, bound to the agents so it can attribute exhausted retries."""
+    """The supervisor node, bound to the agents so it can attribute exhausted retries.
+
+    ``reviewer`` is the optional L5 model review. It is None in template mode, which is the
+    default, and even when present it can only add notes — ``final_compliance`` decides the
+    verdict before it is consulted.
+    """
 
     def supervisor_final(state: SDSState) -> dict[str, Any]:
-        """L5: decide whether the document passes, and flag what needs a human.
+        """L5: run the deterministic compliance checks and decide what needs a human.
 
         A section needs review when the agent that owns it ran out of retries with errors
         still outstanding. Everything else is marked ok, including a section the verifier never
@@ -386,29 +393,76 @@ def make_supervisor_final(
                 else:
                     status[section] = "ok"
 
-        audit_errors = [finding for finding in state.audit_findings if finding.severity == "error"]
-        summary = (
-            "no blocking issues"
-            if not errors
-            else f"{len(errors)} blocking issue(s) across {len(failing_sections) or 1} section(s)"
+        if state.classification is None:
+            raise ValueError("cannot review: the mixture was never classified")
+
+        # Everything the document will carry, assembled before the checks run so that the
+        # carry-through check is made against the output itself and not against its own
+        # arguments. If a finding is dropped here, L5 says so.
+        all_issues = [*state.input_issues, *state.issues, *state.audit_findings]
+        report = final_compliance(
+            state.sections,
+            state.classification,
+            section_status=status,
+            issues=[*state.input_issues, *state.issues],
+            audit_findings=state.audit_findings,
+            resolver_gaps=resolver_gaps(state.substances),
+            substances=state.substances,
+            output_issues=all_issues,
+            reviewer=reviewer,
         )
+
+        for check in report.failed_checks:
+            if check.id in RESTATED_CHECKS:
+                continue
+            validation_failed(
+                "supervisor_final",
+                check.detail,
+                rule_id=check.id,
+                layer="L5",
+            )
+
+        audit_errors = report.blocking_audit_findings
+        summary = (
+            f"L5 {report.status}: {len(report.failed_checks)} of {len(report.checks)} "
+            "deterministic check(s) failed"
+        )
+        if errors:
+            summary += (
+                f"; {len(errors)} blocking issue(s) across {len(failing_sections) or 1} section(s)"
+            )
         if state.audit_findings:
             summary += f"; auditor raised {len(state.audit_findings)} finding(s)" + (
                 f", {len(audit_errors)} at error severity" if audit_errors else ""
             )
-        # The verdict rests on the deterministic layers. An auditor finding is reported, and
-        # #13's supervisor decides what weight it carries: letting an LLM fail a document on
-        # its own say-so is exactly the judgement that issue exists to make.
+        if report.needs_review_sections:
+            summary += f"; sections {sorted(report.needs_review_sections)} need review"
+
+        # ``passed`` is the deterministic verdict and nothing else: it says the checks that
+        # can be proved were all met. The auditor's weight is carried by ``report.status``,
+        # which an advisory finding does not move and a blocking one does — an LLM that could
+        # fail a document on its own say-so would be a check with nothing behind it.
         return {
             "section_status": status,
+            "final_compliance": report,
             "compliance": ComplianceReport(
-                passed=not errors,
-                issues=[*state.input_issues, *state.issues, *state.audit_findings],
+                passed=report.deterministic_passed,
+                issues=all_issues,
                 summary=summary,
             ),
         }
 
     return supervisor_final
+
+
+def resolver_gaps(substances: Mapping[str, SubstanceRecord]) -> list[DataGap]:
+    """Every data gap the substance resolver recorded, across all components.
+
+    The rule engine keeps its own gaps in the classification; these are the data layer's, and
+    nothing downstream carries them, so L5 collects them here and the renderers report them
+    beside the engine's.
+    """
+    return [gap for record in substances.values() for gap in record.data_gaps]
 
 
 def make_assemble(

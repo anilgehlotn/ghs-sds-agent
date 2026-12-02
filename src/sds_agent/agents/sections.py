@@ -62,8 +62,15 @@ PROMPT_DIR = Path(__file__).parent / "prompts"
 PROMPT_VERSION = "v1"
 """Bumped when a prompt file changes; recorded in the manifest and in the cache key."""
 
-NO_EXPOSURE_LIMIT_SOURCE = "No occupational exposure limit data source configured"
-"""Section 8 limits need a published list this system does not yet carry."""
+NO_EXPOSURE_LIMIT_SOURCE = (
+    "Not determined — no occupational exposure limit data source is configured"
+)
+"""Section 8 limits need a published list this system does not yet carry.
+
+Worded as a stated absence like every other one: L5 requires a field in Sections 8, 9 and 14
+that carries no value to open with "Not determined", so a reader can tell a missing number
+from a measured one without reading the sentence.
+"""
 
 TRANSPORT_OUT_OF_SCOPE = (
     "Not determined — transport classification under the UN Model Regulations is outside "

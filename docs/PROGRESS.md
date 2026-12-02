@@ -18,7 +18,7 @@
 | M2 | #10 | SDS section models + graph skeleton | done |
 | M2 | #11 | Four section agents | done |
 | M2 | #12 | Verification + retry loop + auditor | done |
-| M2 | #13 | Supervisor final check + assembly | todo |
+| M2 | #13 | Supervisor final check + assembly | done |
 | M3 | #14 | FastAPI + SSE streaming | todo |
 | M3 | #15 | Streamlit UI | todo |
 | M4 | #16 | Eval runner | todo |
@@ -52,10 +52,23 @@
   OpenAI), plus a template mode that needs no key at all.
 - **#12** — verification layers L0 to L3 as a standalone `verify_sds`, and the independent
   auditor at L4.
+- **#13** — L5, ten deterministic compliance checks over the finished document, and the two
+  outputs. The checks compare Section 2 against the rule engine element for element, Section
+  3's component H-codes against the records the data layer resolved, and every value in
+  Sections 8, 9 and 14 against its source; they prove that no auditor finding and no data gap
+  was dropped on the way to the output, and they list every section still needing review with
+  the reason. An optional model review runs only when a provider key is configured and can add
+  notes and nothing else — the report is built before it is consulted, so there is no code path
+  from a model to a verdict. The outputs are a JSON document with a run manifest (run id, mode,
+  Annex VI ATP 23, GHS Rev. 11, the commit and whether the tree was dirty, the input digest)
+  and a pandoc-ready Markdown sheet
+  whose appendices carry the working: A the hazard derivations, B the data gaps, C the L0-L5
+  report. `python -m sds_agent generate <mixture.yaml> --out <dir>` writes both.
 
 ## Current focus
 
-#13 — the supervisor's final compliance check (L5) and the JSON and Markdown output.
+#14 — FastAPI and SSE streaming. The event contract L5 emits on is already the one #14 will
+expose; `run_finished` now carries the L5 `status` beside `passed`.
 
 ## Next up
 
@@ -90,6 +103,24 @@ Known causes of the mismatches, none of them yet diagnosed as an engine error:
   which ATE applies.
 - **m1 H319 and most of m2's missing codes** — supplier self-classifications that go beyond the
   harmonised Annex VI entries, so no Annex VI data could produce them.
+
+## What `approved` and `needs_review` mean
+
+L5 reports two things and keeps them apart.
+
+- **`compliance.passed` on the document** is the deterministic verdict and nothing else: all
+  ten checks met. It is not moved by anything an LLM said.
+- **The L5 `status`** is the verdict a reviewer acts on. It is `needs_review` when a
+  deterministic check failed, when a section still needs a human after its retries, or when
+  the auditor raised a finding it marked `error`.
+
+The auditor's own severity decides which of its findings block. `AuditFinding.severity` is
+`error | warning | info` and `as_issue` carries it onto the L4 issue, so L5 reads the
+auditor's judgement rather than inventing a weighting. In template mode every finding is a
+warning or a note — completeness counts and prose repeated across fields — so all six
+mixtures come back `approved` with their findings listed in Appendix C. A sheet only stops
+being approved when something provable is wrong with it, or when the auditor says a reader
+could be misled.
 
 ## Notes for #16
 
@@ -136,6 +167,23 @@ Known causes of the mismatches, none of them yet diagnosed as an engine error:
   so m2's xylene resolves to CAS 108-38-3. The Annex VI row (601-022-00-9) covers both CAS
   numbers with identical classification, so the result is unaffected; only the recorded CAS
   differs from the Merck SDS. Passing the CAS instead of the name resolves it exactly.
+- **Skin Corr. Cat 1 additivity: the divisor for ingredients with SCLs is unverified.**
+  Additivity correctly includes an ingredient that sits below its own limit — in m4, sodium
+  hydroxide at 1.5 % w/w contributes to the Cat 1 sum. The open question is what it is divided
+  by. The engine uses the limit of the band matching the substance entry's category (NaOH is
+  1A, so 5 %), giving `sum(10%/5% + 1.5%/5%) = 2.300` and a margin of +130; the lowest Cat 1
+  limit (NaOH 1B, 2 %) would give 2.750 and a margin of +175. The classification is unchanged
+  either way — sodium hypochlorite alone gives 10/5 = 2.000 ≥ 1 — so only the margin moves.
+  To be checked against CLP Annex I 3.2.3.3, tracked in #41, before #15.
+- **`Derivation.margin_pct` carries two units under one name.** A summation rule stores
+  `(sum/threshold − 1) × 100`, a percentage of the threshold; a single-component rule stores
+  `concentration − limit`, in percentage points. Appendix A therefore prints the number
+  unlabelled and explains both readings in its preamble. Tracked in #41; fix before
+  #15, which cannot put a mixed-unit number on a slider.
+- **`run_finished` does not carry the L5 status.** Its payload is `passed` (the deterministic
+  verdict) and `sections`. A stream consumer cannot currently tell `approved` from
+  `needs_review` without the finished document, so #14 must add the status to that event when
+  it exposes the stream over SSE.
 
 ## Schedule
 
@@ -143,6 +191,6 @@ Known causes of the mismatches, none of them yet diagnosed as an engine error:
 | --- | --- |
 | Tue night | M0 — done |
 | Wed | M1 — rule engine ‖ data + RAG — done |
-| Wed evening – Thu noon | M2 — #10 to #12 done, #13 remaining |
-| Thu | #13 to #18 — supervisor and output, API, UI, evaluation |
+| Wed evening – Thu noon | M2 — #10 to #13 done |
+| Thu | #14 to #18 — API, UI, evaluation |
 | Fri until 3:00 PM | #19 to #22 — README, architecture note, demo video, submission |

@@ -1,0 +1,922 @@
+{
+  "schema": "sds-agent/sds-document/v1",
+  "name": "m3_hydrochloric_acid_10",
+  "product_name": "Mixture of hydrogen chloride, water",
+  "status": "approved",
+  "manifest": {
+    "run_id": "998ad5fb-4dc6-44bb-95fa-2b5562b8acc3",
+    "created_at": "2026-12-02T09:17:45.343076+00:00",
+    "mode": "template",
+    "models": {
+      "emergency_response": "template",
+      "handling_exposure": "template",
+      "identification_hazards": "template",
+      "tox_eco_reg": "template"
+    },
+    "prompt_versions": {
+      "emergency_response": "v1",
+      "handling_exposure": "v1",
+      "tox_eco_reg": "v1"
+    },
+    "rule_pack": "un-ghs-rev11-clp-aligned",
+    "input_sha256": "d00f62c1eea1a0fc3369adf1e8a6df1e1e997158b851ffd04ba8d6c0d8d0f21e",
+    "substance_snapshot_id": "substances.json@8b01139c556c64e8",
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "git_commit": "4c7b43c13c1935f87e557c16f46a7d3b28867a6d",
+      "git_dirty": true
+    }
+  },
+  "document": {
+    "section_1": {
+      "product_identifier": {
+        "text": "Mixture of hydrogen chloride, water",
+        "citations": [],
+        "source_type": "user"
+      },
+      "other_identifiers": [],
+      "recommended_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "restrictions_on_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "supplier_details": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "emergency_phone": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      }
+    },
+    "section_2": {
+      "classification": {
+        "rule_pack": "un-ghs-rev11-clp-aligned",
+        "hazards": [
+          {
+            "hazard_class": "skin_corrosion_irritation",
+            "category": "2",
+            "h_code": "H315",
+            "derivation": {
+              "rule_id": "skin_irrit.cat2_additivity",
+              "inputs": [
+                {
+                  "component": "hydrogen chloride",
+                  "category": "1B",
+                  "concentration_pct": 11.5,
+                  "value": 10.0,
+                  "note": "limit 10% from the substance SCL; Cat 1 ingredient counted toward Cat 2 (10x weighting)"
+                }
+              ],
+              "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+              "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+              "margin_pct": 14.999999999999991
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "serious_eye_damage_irritation",
+            "category": "2",
+            "h_code": "H319",
+            "derivation": {
+              "rule_id": "eye_irrit.cat2_additivity",
+              "inputs": [
+                {
+                  "component": "hydrogen chloride",
+                  "category": "1B",
+                  "concentration_pct": 11.5,
+                  "value": 10.0,
+                  "note": "limit 10% from the substance eye SCL; skin Cat 1 counted as eye Cat 1; Cat 1 ingredient counted toward Cat 2 (10x weighting)"
+                }
+              ],
+              "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+              "citation": "UN GHS Rev.11 §3.3.3.3.4, Table 3.3.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+              "margin_pct": 14.999999999999991
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "stot_single_exposure",
+            "category": "3",
+            "h_code": "H335",
+            "derivation": {
+              "rule_id": "stot_se.cat3_additivity",
+              "inputs": [
+                {
+                  "component": "hydrogen chloride",
+                  "category": "3",
+                  "concentration_pct": 11.5,
+                  "value": 10.0,
+                  "note": "limit 10% from the substance SCL; Cat 3 effect H335"
+                }
+              ],
+              "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+              "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
+              "margin_pct": 14.999999999999991
+            },
+            "confidence": "high"
+          }
+        ],
+        "label": {
+          "pictograms": [
+            "GHS07"
+          ],
+          "signal_word": "Warning",
+          "hazard_statements": [
+            {
+              "code": "H315",
+              "text": "Causes skin irritation"
+            },
+            {
+              "code": "H319",
+              "text": "Causes serious eye irritation"
+            },
+            {
+              "code": "H335",
+              "text": "May cause respiratory irritation"
+            }
+          ],
+          "precautionary_statements": [
+            {
+              "code": "P261",
+              "text": "Avoid breathing dust/fume/gas/mist/vapors/spray."
+            },
+            {
+              "code": "P264",
+              "text": "Wash hands [and ...] thoroughly after handling."
+            },
+            {
+              "code": "P264+P265",
+              "text": "Wash hands [and ...] thoroughly after handling. Do not touch eyes."
+            },
+            {
+              "code": "P271",
+              "text": "Use only outdoors or in a well-ventilated area."
+            },
+            {
+              "code": "P280",
+              "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/..."
+            },
+            {
+              "code": "P302+P352",
+              "text": "IF ON SKIN: Wash with plenty of water/..."
+            },
+            {
+              "code": "P304+P340",
+              "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing."
+            },
+            {
+              "code": "P305+P351+P338",
+              "text": "IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing."
+            },
+            {
+              "code": "P319",
+              "text": "Get medical help if you feel unwell."
+            },
+            {
+              "code": "P321",
+              "text": "Specific treatment (see information on this label and safety datasheet))."
+            },
+            {
+              "code": "P332+P317",
+              "text": "IF SKIN irritation occurs: Get emergency medical help."
+            },
+            {
+              "code": "P337+P317",
+              "text": "If eye irritation persists: Get emergency medical help."
+            },
+            {
+              "code": "P362+P364",
+              "text": "Take off contaminated clothing. And wash it before reuse."
+            },
+            {
+              "code": "P403+P233",
+              "text": "Store in a well-ventilated place. Keep container tightly closed."
+            },
+            {
+              "code": "P405",
+              "text": "Store locked up."
+            },
+            {
+              "code": "P501",
+              "text": "Dispose of contents/container to ..."
+            }
+          ]
+        },
+        "data_gaps": []
+      },
+      "label_notes": [],
+      "other_hazards": []
+    },
+    "section_3": {
+      "components": [
+        {
+          "display_name": "hydrogen chloride",
+          "iupac_name": "chlorane",
+          "cas": "7647-01-0",
+          "concentration_pct": 11.5,
+          "h_codes": [
+            "H314",
+            "H335"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 017-002-01-X, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "water",
+          "iupac_name": "oxidane",
+          "cas": "7732-18-5",
+          "concentration_pct": 88.5,
+          "h_codes": [],
+          "source": null
+        }
+      ]
+    },
+    "section_4": {
+      "inhalation": {
+        "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P304+P340"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_contact": {
+        "text": "IF ON SKIN: Wash with plenty of water. IF SKIN irritation occurs: Get emergency medical help. Take off contaminated clothing. And wash it before reuse.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P302+P352",
+          "UN GHS Rev.11 Annex 3, P332+P317",
+          "UN GHS Rev.11 Annex 3, P362+P364"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_contact": {
+        "text": "IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing. If eye irritation persists: Get emergency medical help.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P305+P351+P338",
+          "UN GHS Rev.11 Annex 3, P337+P317"
+        ],
+        "source_type": "rule_engine"
+      },
+      "ingestion": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "symptoms_and_effects": {
+        "text": "Effects to expect from the classified hazards: Causes skin irritation. Causes serious eye irritation. May cause respiratory irritation.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H315",
+          "UN GHS Rev.11 Annex 3, H319",
+          "UN GHS Rev.11 Annex 3, H335"
+        ],
+        "source_type": "rule_engine"
+      },
+      "immediate_medical_attention": {
+        "text": "Get medical help if you feel unwell. IF SKIN irritation occurs: Get emergency medical help. If eye irritation persists: Get emergency medical help.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P319",
+          "UN GHS Rev.11 Annex 3, P332+P317",
+          "UN GHS Rev.11 Annex 3, P337+P317"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_5": {
+      "suitable_media": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "unsuitable_media": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "specific_hazards": {
+        "text": "Effects to expect from the classified hazards: Causes skin irritation. Causes serious eye irritation. May cause respiratory irritation.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H315",
+          "UN GHS Rev.11 Annex 3, H319",
+          "UN GHS Rev.11 Annex 3, H335"
+        ],
+        "source_type": "rule_engine"
+      },
+      "protective_equipment": {
+        "text": "Wash hands thoroughly after handling. Do not touch eyes. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P264+P265",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_6": {
+      "personal_precautions": {
+        "text": "Avoid breathing dust/fume/gas/mist/vapors/spray. Wash hands thoroughly after handling. Do not touch eyes. Use only outdoors or in a well-ventilated area. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P264+P265",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "environmental_precautions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "containment_and_cleanup": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_7": {
+      "safe_handling": {
+        "text": "Avoid breathing dust/fume/gas/mist/vapors/spray. Wash hands thoroughly after handling. Do not touch eyes. Use only outdoors or in a well-ventilated area. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P264",
+          "UN GHS Rev.11 Annex 3, P264+P265",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "storage_conditions": {
+        "text": "Store in a well-ventilated place. Keep container tightly closed. Store locked up.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P403+P233",
+          "UN GHS Rev.11 Annex 3, P405"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatibilities": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_8": {
+      "control_parameters": {
+        "reason": "Not determined — no occupational exposure limit data source is configured"
+      },
+      "engineering_controls": {
+        "text": "Avoid breathing dust/fume/gas/mist/vapors/spray. Use only outdoors or in a well-ventilated area.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P271"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_protection": {
+        "text": "Wash hands thoroughly after handling. Do not touch eyes. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P264+P265",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_protection": {
+        "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "respiratory_protection": {
+        "text": "Avoid breathing dust/fume/gas/mist/vapors/spray.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P261"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_9": {
+      "properties": [
+        {
+          "name": "Physical state",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Colour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Odour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "pH",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Melting point/freezing point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Initial boiling point and boiling range",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flash point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Evaporation rate",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flammability",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour pressure",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Relative density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Solubility",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Partition coefficient: n-octanol/water",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Auto-ignition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Decomposition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Kinematic viscosity",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        }
+      ]
+    },
+    "section_10": {
+      "reactivity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "chemical_stability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "hazardous_reactions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "conditions_to_avoid": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "incompatible_materials": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "decomposition_products": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_11": {
+      "summaries": [
+        {
+          "text": "Causes skin irritation.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H315"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Causes serious eye irritation.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H319"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "May cause respiratory irritation.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H335"
+          ],
+          "source_type": "rule_engine"
+        }
+      ],
+      "acute_toxicity_estimates": []
+    },
+    "section_12": {
+      "ecotoxicity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "persistence_degradability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "bioaccumulation": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "mobility": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "other_effects": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_13": {
+      "disposal_methods": {
+        "text": "Dispose of contents/container to.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P501"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_14": {
+      "un_number": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "proper_shipping_name": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "transport_hazard_class": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "packing_group": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "environmental_hazards": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      }
+    },
+    "section_15": {
+      "regulations": [
+        {
+          "text": "Classified under the un-ghs-rev11-clp-aligned rule pack, implementing the UN Globally Harmonized System of Classification and Labelling of Chemicals, Revision 11 (2025).",
+          "citations": [
+            "UN GHS Rev.11"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmonised classifications and specific concentration limits for components are taken from EU CLP Regulation (EC) No 1272/2008 Annex VI, as amended by ATP 23 (Commission Delegated Regulation (EU) 2025/1222).",
+          "citations": [
+            "EU CLP Annex VI, ATP 23"
+          ],
+          "source_type": "clp_annex_vi"
+        },
+        {
+          "text": "No national or regional regulatory inventory has been checked for this mixture. Supply, use and transport requirements in the jurisdiction of placing on the market must be confirmed separately.",
+          "citations": [],
+          "source_type": "rule_engine"
+        }
+      ]
+    },
+    "section_16": {
+      "revision_date": "2026-12-02",
+      "data_sources": [
+        "UN GHS Rev.11 (Purple Book)",
+        "EU CLP Annex VI, index 017-002-01-X, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02"
+      ],
+      "abbreviations": [
+        "ATE: acute toxicity estimate",
+        "CAS: Chemical Abstracts Service registry number",
+        "GHS: Globally Harmonized System of Classification and Labelling of Chemicals",
+        "H-code: hazard statement code",
+        "P-code: precautionary statement code",
+        "SCL: specific concentration limit"
+      ],
+      "disclaimer": "Generated from the components and concentrations supplied. The classification is deterministic and auditable; narrative sections are drafted from the cited provisions and must be reviewed before issue."
+    },
+    "section_status": {
+      "1": "ok",
+      "2": "ok",
+      "3": "ok",
+      "4": "ok",
+      "5": "ok",
+      "6": "ok",
+      "7": "ok",
+      "8": "ok",
+      "9": "ok",
+      "10": "ok",
+      "11": "ok",
+      "12": "ok",
+      "13": "ok",
+      "14": "ok",
+      "15": "ok",
+      "16": "ok"
+    }
+  },
+  "verification": {
+    "status": "approved",
+    "reasons": [],
+    "checks": [
+      {
+        "id": "L5.sections.all_present",
+        "passed": true,
+        "detail": "all 16 sections are present"
+      },
+      {
+        "id": "L5.sections.annex_4_order",
+        "passed": true,
+        "detail": "every section holds the content GHS Annex 4 assigns to it"
+      },
+      {
+        "id": "L5.classification.matches_rule_engine",
+        "passed": true,
+        "detail": "3 hazard(s), 3 H-code(s), 16 P-code(s), 1 pictogram(s) and the signal word are exactly the rule engine's"
+      },
+      {
+        "id": "L5.section_3.h_codes_from_substance_data",
+        "passed": true,
+        "detail": "every H-code on 2 component(s) comes from its record"
+      },
+      {
+        "id": "L5.verification.no_unresolved_failures",
+        "passed": true,
+        "detail": "no L0-L3 failure is outstanding"
+      },
+      {
+        "id": "L5.sections.none_need_review",
+        "passed": true,
+        "detail": "no section is flagged needs_review"
+      },
+      {
+        "id": "L5.audit.findings_carried",
+        "passed": true,
+        "detail": "all 7 auditor finding(s) are carried into the output"
+      },
+      {
+        "id": "L5.numeric.values_sourced",
+        "passed": true,
+        "detail": "every value in sections [8, 9, 14] carries a SourceRef"
+      },
+      {
+        "id": "L5.numeric.absences_stated",
+        "passed": true,
+        "detail": "every field in sections [8, 9, 14] without a value opens 'Not determined —' and states no number"
+      },
+      {
+        "id": "L5.data_gaps.all_present",
+        "passed": true,
+        "detail": "0 data gap(s) carried into the output (0 from the rule engine, 0 from the resolver)"
+      }
+    ],
+    "failed_checks": [],
+    "needs_review_sections": {},
+    "issues_by_layer": {
+      "L0": [],
+      "L1": [],
+      "L2": [],
+      "L3": [],
+      "L4": [
+        {
+          "layer": "L4",
+          "section": 1,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 10,
+          "field": null,
+          "rule_id": "L4.auditor.6_of_this_section",
+          "message": "6 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, conditions_to_avoid, incompatible_materials, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 12,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 14,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 6,
+          "field": "personal_precautions",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (6.personal_precautions, 7.safe_handling): 'avoid breathing dust/fume/gas/mist/vapors/spray. wash hands thoroughly'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": "symptoms_and_effects",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: causes skin irritation.'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 5,
+          "field": "protective_equipment",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'wash hands thoroughly after handling. do not touch eyes. wear protecti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        }
+      ],
+      "L5": []
+    },
+    "issue_counts": {
+      "total": 7,
+      "errors": 0,
+      "warnings": 7
+    },
+    "audit_findings": [
+      {
+        "layer": "L4",
+        "section": 1,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 10,
+        "field": null,
+        "rule_id": "L4.auditor.6_of_this_section",
+        "message": "6 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, conditions_to_avoid, incompatible_materials, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 12,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 14,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 6,
+        "field": "personal_precautions",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (6.personal_precautions, 7.safe_handling): 'avoid breathing dust/fume/gas/mist/vapors/spray. wash hands thoroughly'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": "symptoms_and_effects",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: causes skin irritation.'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 5,
+        "field": "protective_equipment",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'wash hands thoroughly after handling. do not touch eyes. wear protecti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      }
+    ],
+    "llm_review": "llm_review: skipped (template mode)",
+    "llm_notes": []
+  },
+  "data_gaps": [],
+  "derivations": [
+    {
+      "h_code": "H315",
+      "hazard_class": "skin_corrosion_irritation",
+      "category": "2",
+      "confidence": "high",
+      "rule_id": "skin_irrit.cat2_additivity",
+      "inputs": [
+        {
+          "component": "hydrogen chloride",
+          "category": "1B",
+          "concentration_pct": 11.5,
+          "value": 10.0,
+          "note": "limit 10% from the substance SCL; Cat 1 ingredient counted toward Cat 2 (10x weighting)"
+        }
+      ],
+      "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+      "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+      "margin_pct": 14.999999999999991
+    },
+    {
+      "h_code": "H319",
+      "hazard_class": "serious_eye_damage_irritation",
+      "category": "2",
+      "confidence": "high",
+      "rule_id": "eye_irrit.cat2_additivity",
+      "inputs": [
+        {
+          "component": "hydrogen chloride",
+          "category": "1B",
+          "concentration_pct": 11.5,
+          "value": 10.0,
+          "note": "limit 10% from the substance eye SCL; skin Cat 1 counted as eye Cat 1; Cat 1 ingredient counted toward Cat 2 (10x weighting)"
+        }
+      ],
+      "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+      "citation": "UN GHS Rev.11 §3.3.3.3.4, Table 3.3.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+      "margin_pct": 14.999999999999991
+    },
+    {
+      "h_code": "H335",
+      "hazard_class": "stot_single_exposure",
+      "category": "3",
+      "confidence": "high",
+      "rule_id": "stot_se.cat3_additivity",
+      "inputs": [
+        {
+          "component": "hydrogen chloride",
+          "category": "3",
+          "concentration_pct": 11.5,
+          "value": 10.0,
+          "note": "limit 10% from the substance SCL; Cat 3 effect H335"
+        }
+      ],
+      "computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1",
+      "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
+      "margin_pct": 14.999999999999991
+    }
+  ]
+}

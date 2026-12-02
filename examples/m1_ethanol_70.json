@@ -1,0 +1,841 @@
+{
+  "schema": "sds-agent/sds-document/v1",
+  "name": "m1_ethanol_70",
+  "product_name": "Mixture of ethanol, water",
+  "status": "approved",
+  "manifest": {
+    "run_id": "b0728cd4-8a6c-4e30-a121-f187a06431f9",
+    "created_at": "2026-12-02T09:17:45.168675+00:00",
+    "mode": "template",
+    "models": {
+      "emergency_response": "template",
+      "handling_exposure": "template",
+      "identification_hazards": "template",
+      "tox_eco_reg": "template"
+    },
+    "prompt_versions": {
+      "emergency_response": "v1",
+      "handling_exposure": "v1",
+      "tox_eco_reg": "v1"
+    },
+    "rule_pack": "un-ghs-rev11-clp-aligned",
+    "input_sha256": "2bf9d4af211c93ca87e5174589823c866bad8b9f958f0b07064285b67cfca51e",
+    "substance_snapshot_id": "substances.json@8b01139c556c64e8",
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "git_commit": "4c7b43c13c1935f87e557c16f46a7d3b28867a6d",
+      "git_dirty": true
+    }
+  },
+  "document": {
+    "section_1": {
+      "product_identifier": {
+        "text": "Mixture of ethanol, water",
+        "citations": [],
+        "source_type": "user"
+      },
+      "other_identifiers": [],
+      "recommended_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "restrictions_on_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "supplier_details": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "emergency_phone": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      }
+    },
+    "section_2": {
+      "classification": {
+        "rule_pack": "un-ghs-rev11-clp-aligned",
+        "hazards": [
+          {
+            "hazard_class": "flammable_liquid",
+            "category": "2",
+            "h_code": "H225",
+            "derivation": {
+              "rule_id": "flam_liq.component_estimate",
+              "inputs": [
+                {
+                  "component": "ethanol",
+                  "category": "2",
+                  "concentration_pct": 70.0,
+                  "value": 1.0,
+                  "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+                }
+              ],
+              "computation": "most severe flammable component present at or above 1%: ethanol at 70% is Cat 2 -> mixture estimated Cat 2",
+              "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+              "margin_pct": null
+            },
+            "confidence": "low"
+          }
+        ],
+        "label": {
+          "pictograms": [
+            "GHS02"
+          ],
+          "signal_word": "Danger",
+          "hazard_statements": [
+            {
+              "code": "H225",
+              "text": "Highly Flammable liquid and vapor"
+            }
+          ],
+          "precautionary_statements": [
+            {
+              "code": "P210",
+              "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking."
+            },
+            {
+              "code": "P233",
+              "text": "Keep container tightly closed."
+            },
+            {
+              "code": "P240",
+              "text": "Ground/bond container and receiving equipment."
+            },
+            {
+              "code": "P241",
+              "text": "Use explosion-proof [electrical/ventilating/lighting/.../] equipment."
+            },
+            {
+              "code": "P242",
+              "text": "Use only non-sparking tools."
+            },
+            {
+              "code": "P243",
+              "text": "Take precautionary measures against static discharge."
+            },
+            {
+              "code": "P280",
+              "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/..."
+            },
+            {
+              "code": "P303+P361+P353",
+              "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower]."
+            },
+            {
+              "code": "P370+P378",
+              "text": "In case of fire: Use ... to extinguish."
+            },
+            {
+              "code": "P403+P235",
+              "text": "Store in a well-ventilated place. Keep cool."
+            },
+            {
+              "code": "P501",
+              "text": "Dispose of contents/container to ..."
+            }
+          ]
+        },
+        "data_gaps": [
+          {
+            "field": "flash_point_c",
+            "component": null,
+            "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+            "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C"
+          }
+        ]
+      },
+      "label_notes": [],
+      "other_hazards": []
+    },
+    "section_3": {
+      "components": [
+        {
+          "display_name": "ethanol",
+          "iupac_name": "ethanol",
+          "cas": "64-17-5",
+          "concentration_pct": 70.0,
+          "h_codes": [
+            "H225"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 603-002-00-5, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "water",
+          "iupac_name": "oxidane",
+          "cas": "7732-18-5",
+          "concentration_pct": 30.0,
+          "h_codes": [],
+          "source": null
+        }
+      ]
+    },
+    "section_4": {
+      "inhalation": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "skin_contact": {
+        "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P303+P361+P353"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_contact": {
+        "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P303+P361+P353"
+        ],
+        "source_type": "rule_engine"
+      },
+      "ingestion": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "symptoms_and_effects": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225"
+        ],
+        "source_type": "rule_engine"
+      },
+      "immediate_medical_attention": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_5": {
+      "suitable_media": {
+        "text": "In case of fire: Use to extinguish.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P370+P378"
+        ],
+        "source_type": "rule_engine"
+      },
+      "unsuitable_media": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "specific_hazards": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225"
+        ],
+        "source_type": "rule_engine"
+      },
+      "protective_equipment": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_6": {
+      "personal_precautions": {
+        "text": "Use only non-sparking tools. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "environmental_precautions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "containment_and_cleanup": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_7": {
+      "safe_handling": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Keep container tightly closed. Ground/bond container and receiving equipment. Use explosion-proof equipment. Use only non-sparking tools. Take precautionary measures against static discharge. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P233",
+          "UN GHS Rev.11 Annex 3, P240",
+          "UN GHS Rev.11 Annex 3, P241",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P243",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "storage_conditions": {
+        "text": "Store in a well-ventilated place. Keep cool.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P403+P235"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatibilities": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_8": {
+      "control_parameters": {
+        "reason": "Not determined — no occupational exposure limit data source is configured"
+      },
+      "engineering_controls": {
+        "text": "Use explosion-proof equipment.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P241"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_protection": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_protection": {
+        "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "respiratory_protection": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_9": {
+      "properties": [
+        {
+          "name": "Physical state",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Colour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Odour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "pH",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Melting point/freezing point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Initial boiling point and boiling range",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flash point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Evaporation rate",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flammability",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour pressure",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Relative density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Solubility",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Partition coefficient: n-octanol/water",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Auto-ignition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Decomposition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Kinematic viscosity",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        }
+      ]
+    },
+    "section_10": {
+      "reactivity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "chemical_stability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "hazardous_reactions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "conditions_to_avoid": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Use only non-sparking tools. Store in a well-ventilated place. Keep cool.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P403+P235"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatible_materials": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      },
+      "decomposition_products": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_11": {
+      "summaries": [
+        {
+          "text": "Highly Flammable liquid and vapor.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H225"
+          ],
+          "source_type": "rule_engine"
+        }
+      ],
+      "acute_toxicity_estimates": []
+    },
+    "section_12": {
+      "ecotoxicity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "persistence_degradability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "bioaccumulation": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "mobility": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "other_effects": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_13": {
+      "disposal_methods": {
+        "text": "Dispose of contents/container to.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P501"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_14": {
+      "un_number": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "proper_shipping_name": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "transport_hazard_class": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "packing_group": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "environmental_hazards": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      }
+    },
+    "section_15": {
+      "regulations": [
+        {
+          "text": "Classified under the un-ghs-rev11-clp-aligned rule pack, implementing the UN Globally Harmonized System of Classification and Labelling of Chemicals, Revision 11 (2025).",
+          "citations": [
+            "UN GHS Rev.11"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmonised classifications and specific concentration limits for components are taken from EU CLP Regulation (EC) No 1272/2008 Annex VI, as amended by ATP 23 (Commission Delegated Regulation (EU) 2025/1222).",
+          "citations": [
+            "EU CLP Annex VI, ATP 23"
+          ],
+          "source_type": "clp_annex_vi"
+        },
+        {
+          "text": "No national or regional regulatory inventory has been checked for this mixture. Supply, use and transport requirements in the jurisdiction of placing on the market must be confirmed separately.",
+          "citations": [],
+          "source_type": "rule_engine"
+        }
+      ]
+    },
+    "section_16": {
+      "revision_date": "2026-12-02",
+      "data_sources": [
+        "UN GHS Rev.11 (Purple Book)",
+        "EU CLP Annex VI, index 603-002-00-5, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02"
+      ],
+      "abbreviations": [
+        "ATE: acute toxicity estimate",
+        "CAS: Chemical Abstracts Service registry number",
+        "GHS: Globally Harmonized System of Classification and Labelling of Chemicals",
+        "H-code: hazard statement code",
+        "P-code: precautionary statement code",
+        "SCL: specific concentration limit"
+      ],
+      "disclaimer": "Generated from the components and concentrations supplied. The classification is deterministic and auditable; narrative sections are drafted from the cited provisions and must be reviewed before issue."
+    },
+    "section_status": {
+      "1": "ok",
+      "2": "ok",
+      "3": "ok",
+      "4": "ok",
+      "5": "ok",
+      "6": "ok",
+      "7": "ok",
+      "8": "ok",
+      "9": "ok",
+      "10": "ok",
+      "11": "ok",
+      "12": "ok",
+      "13": "ok",
+      "14": "ok",
+      "15": "ok",
+      "16": "ok"
+    }
+  },
+  "verification": {
+    "status": "approved",
+    "reasons": [],
+    "checks": [
+      {
+        "id": "L5.sections.all_present",
+        "passed": true,
+        "detail": "all 16 sections are present"
+      },
+      {
+        "id": "L5.sections.annex_4_order",
+        "passed": true,
+        "detail": "every section holds the content GHS Annex 4 assigns to it"
+      },
+      {
+        "id": "L5.classification.matches_rule_engine",
+        "passed": true,
+        "detail": "1 hazard(s), 1 H-code(s), 11 P-code(s), 1 pictogram(s) and the signal word are exactly the rule engine's"
+      },
+      {
+        "id": "L5.section_3.h_codes_from_substance_data",
+        "passed": true,
+        "detail": "every H-code on 2 component(s) comes from its record"
+      },
+      {
+        "id": "L5.verification.no_unresolved_failures",
+        "passed": true,
+        "detail": "no L0-L3 failure is outstanding"
+      },
+      {
+        "id": "L5.sections.none_need_review",
+        "passed": true,
+        "detail": "no section is flagged needs_review"
+      },
+      {
+        "id": "L5.audit.findings_carried",
+        "passed": true,
+        "detail": "all 9 auditor finding(s) are carried into the output"
+      },
+      {
+        "id": "L5.numeric.values_sourced",
+        "passed": true,
+        "detail": "every value in sections [8, 9, 14] carries a SourceRef"
+      },
+      {
+        "id": "L5.numeric.absences_stated",
+        "passed": true,
+        "detail": "every field in sections [8, 9, 14] without a value opens 'Not determined —' and states no number"
+      },
+      {
+        "id": "L5.data_gaps.all_present",
+        "passed": true,
+        "detail": "1 data gap(s) carried into the output (1 from the rule engine, 0 from the resolver)"
+      }
+    ],
+    "failed_checks": [],
+    "needs_review_sections": {},
+    "issues_by_layer": {
+      "L0": [],
+      "L1": [],
+      "L2": [],
+      "L3": [],
+      "L4": [
+        {
+          "layer": "L4",
+          "section": 1,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": null,
+          "rule_id": "L4.auditor.3_of_this_section",
+          "message": "3 of this section's fields are not determined: inhalation, ingestion, immediate_medical_attention. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 10,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 12,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 14,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": "symptoms_and_effects",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": "skin_contact",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (4.skin_contact, 4.eye_contact): 'if on skin (or hair): take off immediately all contaminated clothing. '. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 7,
+          "field": "incompatibilities",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 5,
+          "field": "protective_equipment",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        }
+      ],
+      "L5": []
+    },
+    "issue_counts": {
+      "total": 9,
+      "errors": 0,
+      "warnings": 9
+    },
+    "audit_findings": [
+      {
+        "layer": "L4",
+        "section": 1,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": null,
+        "rule_id": "L4.auditor.3_of_this_section",
+        "message": "3 of this section's fields are not determined: inhalation, ingestion, immediate_medical_attention. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 10,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 12,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 14,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": "symptoms_and_effects",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": "skin_contact",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (4.skin_contact, 4.eye_contact): 'if on skin (or hair): take off immediately all contaminated clothing. '. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 7,
+        "field": "incompatibilities",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 5,
+        "field": "protective_equipment",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      }
+    ],
+    "llm_review": "llm_review: skipped (template mode)",
+    "llm_notes": []
+  },
+  "data_gaps": [
+    {
+      "field": "flash_point_c",
+      "component": null,
+      "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+      "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C",
+      "raised_by": "rule_engine"
+    }
+  ],
+  "derivations": [
+    {
+      "h_code": "H225",
+      "hazard_class": "flammable_liquid",
+      "category": "2",
+      "confidence": "low",
+      "rule_id": "flam_liq.component_estimate",
+      "inputs": [
+        {
+          "component": "ethanol",
+          "category": "2",
+          "concentration_pct": 70.0,
+          "value": 1.0,
+          "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+        }
+      ],
+      "computation": "most severe flammable component present at or above 1%: ethanol at 70% is Cat 2 -> mixture estimated Cat 2",
+      "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+      "margin_pct": null
+    }
+  ]
+}
