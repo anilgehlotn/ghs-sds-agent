@@ -1,0 +1,1127 @@
+{
+  "schema": "sds-agent/sds-document/v1",
+  "name": "m2_xylenes",
+  "product_name": "Mixture of xylene (mixed isomers), ethylbenzene, toluene, benzene",
+  "status": "approved",
+  "manifest": {
+    "run_id": "bebf0dda-54cf-48b3-b181-0034f27b2cbf",
+    "created_at": "2026-12-02T09:17:45.304165+00:00",
+    "mode": "template",
+    "models": {
+      "emergency_response": "template",
+      "handling_exposure": "template",
+      "identification_hazards": "template",
+      "tox_eco_reg": "template"
+    },
+    "prompt_versions": {
+      "emergency_response": "v1",
+      "handling_exposure": "v1",
+      "tox_eco_reg": "v1"
+    },
+    "rule_pack": "un-ghs-rev11-clp-aligned",
+    "input_sha256": "585c934579b3e25960b99b048e56e9e137dec9248374de5ff1e715eacc2ca1bd",
+    "substance_snapshot_id": "substances.json@8b01139c556c64e8",
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "git_commit": "4c7b43c13c1935f87e557c16f46a7d3b28867a6d",
+      "git_dirty": true
+    }
+  },
+  "document": {
+    "section_1": {
+      "product_identifier": {
+        "text": "Mixture of xylene (mixed isomers), ethylbenzene, toluene, benzene",
+        "citations": [],
+        "source_type": "user"
+      },
+      "other_identifiers": [],
+      "recommended_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "restrictions_on_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "supplier_details": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "emergency_phone": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      }
+    },
+    "section_2": {
+      "classification": {
+        "rule_pack": "un-ghs-rev11-clp-aligned",
+        "hazards": [
+          {
+            "hazard_class": "acute_toxicity_dermal",
+            "category": "4",
+            "h_code": "H312",
+            "derivation": {
+              "rule_id": "acute_tox.ate_mix",
+              "inputs": [
+                {
+                  "component": "xylene (mixed isomers)",
+                  "category": "4",
+                  "concentration_pct": 93.79,
+                  "value": 1100.0,
+                  "note": "converted ATE 1100 mg/kg from Cat 4"
+                }
+              ],
+              "computation": "100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4)",
+              "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+              "margin_pct": 70.52727272727275
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "acute_toxicity_inhalation",
+            "category": "4",
+            "h_code": "H332",
+            "derivation": {
+              "rule_id": "acute_tox.ate_mix",
+              "inputs": [
+                {
+                  "component": "xylene (mixed isomers)",
+                  "category": "4",
+                  "concentration_pct": 93.79,
+                  "value": 11.0,
+                  "note": "converted ATE 11 mg/L from Cat 4; physical state is not gas, so the vapour conversion table is assumed"
+                },
+                {
+                  "component": "ethylbenzene",
+                  "category": "4",
+                  "concentration_pct": 6.0,
+                  "value": 11.0,
+                  "note": "converted ATE 11 mg/L from Cat 4; physical state is not gas, so the vapour conversion table is assumed"
+                }
+              ],
+              "computation": "100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4)",
+              "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+              "margin_pct": 81.43636363636364
+            },
+            "confidence": "medium"
+          },
+          {
+            "hazard_class": "skin_corrosion_irritation",
+            "category": "2",
+            "h_code": "H315",
+            "derivation": {
+              "rule_id": "skin_irrit.cat2_additivity",
+              "inputs": [
+                {
+                  "component": "xylene (mixed isomers)",
+                  "category": "2",
+                  "concentration_pct": 93.79,
+                  "value": 10.0,
+                  "note": "limit 10% generic"
+                }
+              ],
+              "computation": "sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1",
+              "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+              "margin_pct": 837.9000000000001
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "flammable_liquid",
+            "category": "2",
+            "h_code": "H225",
+            "derivation": {
+              "rule_id": "flam_liq.component_estimate",
+              "inputs": [
+                {
+                  "component": "ethylbenzene",
+                  "category": "2",
+                  "concentration_pct": 6.0,
+                  "value": 1.0,
+                  "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+                }
+              ],
+              "computation": "most severe flammable component present at or above 1%: ethylbenzene at 6% is Cat 2 -> mixture estimated Cat 2",
+              "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+              "margin_pct": null
+            },
+            "confidence": "low"
+          }
+        ],
+        "label": {
+          "pictograms": [
+            "GHS02",
+            "GHS07"
+          ],
+          "signal_word": "Danger",
+          "hazard_statements": [
+            {
+              "code": "H225",
+              "text": "Highly Flammable liquid and vapor"
+            },
+            {
+              "code": "H312",
+              "text": "Harmful in contact with skin"
+            },
+            {
+              "code": "H315",
+              "text": "Causes skin irritation"
+            },
+            {
+              "code": "H332",
+              "text": "Harmful if inhaled"
+            }
+          ],
+          "precautionary_statements": [
+            {
+              "code": "P210",
+              "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking."
+            },
+            {
+              "code": "P233",
+              "text": "Keep container tightly closed."
+            },
+            {
+              "code": "P240",
+              "text": "Ground/bond container and receiving equipment."
+            },
+            {
+              "code": "P241",
+              "text": "Use explosion-proof [electrical/ventilating/lighting/.../] equipment."
+            },
+            {
+              "code": "P242",
+              "text": "Use only non-sparking tools."
+            },
+            {
+              "code": "P243",
+              "text": "Take precautionary measures against static discharge."
+            },
+            {
+              "code": "P261",
+              "text": "Avoid breathing dust/fume/gas/mist/vapors/spray."
+            },
+            {
+              "code": "P264",
+              "text": "Wash hands [and ...] thoroughly after handling."
+            },
+            {
+              "code": "P271",
+              "text": "Use only outdoors or in a well-ventilated area."
+            },
+            {
+              "code": "P280",
+              "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/..."
+            },
+            {
+              "code": "P302+P352",
+              "text": "IF ON SKIN: Wash with plenty of water/..."
+            },
+            {
+              "code": "P303+P361+P353",
+              "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower]."
+            },
+            {
+              "code": "P304+P340",
+              "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing."
+            },
+            {
+              "code": "P317",
+              "text": "Get emergency medical help."
+            },
+            {
+              "code": "P321",
+              "text": "Specific treatment (see information on this label and safety datasheet))."
+            },
+            {
+              "code": "P332+P317",
+              "text": "IF SKIN irritation occurs: Get emergency medical help."
+            },
+            {
+              "code": "P362+P364",
+              "text": "Take off contaminated clothing. And wash it before reuse."
+            },
+            {
+              "code": "P370+P378",
+              "text": "In case of fire: Use ... to extinguish."
+            },
+            {
+              "code": "P403+P235",
+              "text": "Store in a well-ventilated place. Keep cool."
+            },
+            {
+              "code": "P501",
+              "text": "Dispose of contents/container to ..."
+            }
+          ]
+        },
+        "data_gaps": [
+          {
+            "field": "flash_point_c",
+            "component": null,
+            "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+            "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C"
+          }
+        ]
+      },
+      "label_notes": [],
+      "other_hazards": []
+    },
+    "section_3": {
+      "components": [
+        {
+          "display_name": "xylene (mixed isomers)",
+          "iupac_name": "dimethylbenzene",
+          "cas": "108-38-3",
+          "concentration_pct": 93.79,
+          "h_codes": [
+            "H226",
+            "H312",
+            "H315",
+            "H332"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "ethylbenzene",
+          "iupac_name": "ethylbenzene",
+          "cas": "100-41-4",
+          "concentration_pct": 6.0,
+          "h_codes": [
+            "H225",
+            "H304",
+            "H332",
+            "H373"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-023-00-4, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "toluene",
+          "iupac_name": "toluene",
+          "cas": "108-88-3",
+          "concentration_pct": 0.2,
+          "h_codes": [
+            "H225",
+            "H304",
+            "H315",
+            "H336",
+            "H361d",
+            "H373"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "benzene",
+          "iupac_name": "benzene",
+          "cas": "71-43-2",
+          "concentration_pct": 0.01,
+          "h_codes": [
+            "H225",
+            "H304",
+            "H315",
+            "H319",
+            "H340",
+            "H350",
+            "H372"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        }
+      ]
+    },
+    "section_4": {
+      "inhalation": {
+        "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P304+P340"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_contact": {
+        "text": "IF ON SKIN: Wash with plenty of water. IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water. IF SKIN irritation occurs: Get emergency medical help. Take off contaminated clothing. And wash it before reuse.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P302+P352",
+          "UN GHS Rev.11 Annex 3, P303+P361+P353",
+          "UN GHS Rev.11 Annex 3, P332+P317",
+          "UN GHS Rev.11 Annex 3, P362+P364"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_contact": {
+        "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P303+P361+P353"
+        ],
+        "source_type": "rule_engine"
+      },
+      "ingestion": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "symptoms_and_effects": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor. Harmful in contact with skin. Causes skin irritation. Harmful if inhaled.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225",
+          "UN GHS Rev.11 Annex 3, H312",
+          "UN GHS Rev.11 Annex 3, H315",
+          "UN GHS Rev.11 Annex 3, H332"
+        ],
+        "source_type": "rule_engine"
+      },
+      "immediate_medical_attention": {
+        "text": "Get emergency medical help. IF SKIN irritation occurs: Get emergency medical help.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P317",
+          "UN GHS Rev.11 Annex 3, P332+P317"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_5": {
+      "suitable_media": {
+        "text": "In case of fire: Use to extinguish.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P370+P378"
+        ],
+        "source_type": "rule_engine"
+      },
+      "unsuitable_media": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "specific_hazards": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor. Harmful in contact with skin. Causes skin irritation. Harmful if inhaled.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225",
+          "UN GHS Rev.11 Annex 3, H312",
+          "UN GHS Rev.11 Annex 3, H315",
+          "UN GHS Rev.11 Annex 3, H332"
+        ],
+        "source_type": "rule_engine"
+      },
+      "protective_equipment": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_6": {
+      "personal_precautions": {
+        "text": "Use only non-sparking tools. Avoid breathing dust/fume/gas/mist/vapors/spray. Use only outdoors or in a well-ventilated area. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "environmental_precautions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "containment_and_cleanup": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_7": {
+      "safe_handling": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Keep container tightly closed. Ground/bond container and receiving equipment. Use explosion-proof equipment. Use only non-sparking tools. Take precautionary measures against static discharge. Avoid breathing dust/fume/gas/mist/vapors/spray. Wash hands thoroughly after handling. Use only outdoors or in a well-ventilated area. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P233",
+          "UN GHS Rev.11 Annex 3, P240",
+          "UN GHS Rev.11 Annex 3, P241",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P243",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P264",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "storage_conditions": {
+        "text": "Store in a well-ventilated place. Keep cool.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P403+P235"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatibilities": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_8": {
+      "control_parameters": {
+        "reason": "Not determined — no occupational exposure limit data source is configured"
+      },
+      "engineering_controls": {
+        "text": "Use explosion-proof equipment. Avoid breathing dust/fume/gas/mist/vapors/spray. Use only outdoors or in a well-ventilated area.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P241",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P271"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_protection": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_protection": {
+        "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "respiratory_protection": {
+        "text": "Avoid breathing dust/fume/gas/mist/vapors/spray.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P261"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_9": {
+      "properties": [
+        {
+          "name": "Physical state",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Colour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Odour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "pH",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Melting point/freezing point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Initial boiling point and boiling range",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flash point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Evaporation rate",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flammability",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour pressure",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Relative density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Solubility",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Partition coefficient: n-octanol/water",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Auto-ignition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Decomposition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Kinematic viscosity",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        }
+      ]
+    },
+    "section_10": {
+      "reactivity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "chemical_stability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "hazardous_reactions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "conditions_to_avoid": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Use only non-sparking tools. Store in a well-ventilated place. Keep cool.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P403+P235"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatible_materials": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      },
+      "decomposition_products": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_11": {
+      "summaries": [
+        {
+          "text": "Highly Flammable liquid and vapor.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H225"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmful in contact with skin.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H312"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Causes skin irritation.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H315"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmful if inhaled.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H332"
+          ],
+          "source_type": "rule_engine"
+        }
+      ],
+      "acute_toxicity_estimates": [
+        "100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4) — acute_toxicity_dermal Category 4 (H312), route: dermal",
+        "100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4) — acute_toxicity_inhalation Category 4 (H332), route: inhalation"
+      ]
+    },
+    "section_12": {
+      "ecotoxicity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "persistence_degradability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "bioaccumulation": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "mobility": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "other_effects": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_13": {
+      "disposal_methods": {
+        "text": "Dispose of contents/container to.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P501"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_14": {
+      "un_number": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "proper_shipping_name": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "transport_hazard_class": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "packing_group": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "environmental_hazards": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      }
+    },
+    "section_15": {
+      "regulations": [
+        {
+          "text": "Classified under the un-ghs-rev11-clp-aligned rule pack, implementing the UN Globally Harmonized System of Classification and Labelling of Chemicals, Revision 11 (2025).",
+          "citations": [
+            "UN GHS Rev.11"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmonised classifications and specific concentration limits for components are taken from EU CLP Regulation (EC) No 1272/2008 Annex VI, as amended by ATP 23 (Commission Delegated Regulation (EU) 2025/1222).",
+          "citations": [
+            "EU CLP Annex VI, ATP 23"
+          ],
+          "source_type": "clp_annex_vi"
+        },
+        {
+          "text": "No national or regional regulatory inventory has been checked for this mixture. Supply, use and transport requirements in the jurisdiction of placing on the market must be confirmed separately.",
+          "citations": [],
+          "source_type": "rule_engine"
+        }
+      ]
+    },
+    "section_16": {
+      "revision_date": "2026-12-02",
+      "data_sources": [
+        "UN GHS Rev.11 (Purple Book)",
+        "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
+        "EU CLP Annex VI, index 601-023-00-4, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+        "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+        "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02"
+      ],
+      "abbreviations": [
+        "ATE: acute toxicity estimate",
+        "CAS: Chemical Abstracts Service registry number",
+        "GHS: Globally Harmonized System of Classification and Labelling of Chemicals",
+        "H-code: hazard statement code",
+        "P-code: precautionary statement code",
+        "SCL: specific concentration limit"
+      ],
+      "disclaimer": "Generated from the components and concentrations supplied. The classification is deterministic and auditable; narrative sections are drafted from the cited provisions and must be reviewed before issue."
+    },
+    "section_status": {
+      "1": "ok",
+      "2": "ok",
+      "3": "ok",
+      "4": "ok",
+      "5": "ok",
+      "6": "ok",
+      "7": "ok",
+      "8": "ok",
+      "9": "ok",
+      "10": "ok",
+      "11": "ok",
+      "12": "ok",
+      "13": "ok",
+      "14": "ok",
+      "15": "ok",
+      "16": "ok"
+    }
+  },
+  "verification": {
+    "status": "approved",
+    "reasons": [],
+    "checks": [
+      {
+        "id": "L5.sections.all_present",
+        "passed": true,
+        "detail": "all 16 sections are present"
+      },
+      {
+        "id": "L5.sections.annex_4_order",
+        "passed": true,
+        "detail": "every section holds the content GHS Annex 4 assigns to it"
+      },
+      {
+        "id": "L5.classification.matches_rule_engine",
+        "passed": true,
+        "detail": "4 hazard(s), 4 H-code(s), 20 P-code(s), 2 pictogram(s) and the signal word are exactly the rule engine's"
+      },
+      {
+        "id": "L5.section_3.h_codes_from_substance_data",
+        "passed": true,
+        "detail": "every H-code on 4 component(s) comes from its record"
+      },
+      {
+        "id": "L5.verification.no_unresolved_failures",
+        "passed": true,
+        "detail": "no L0-L3 failure is outstanding"
+      },
+      {
+        "id": "L5.sections.none_need_review",
+        "passed": true,
+        "detail": "no section is flagged needs_review"
+      },
+      {
+        "id": "L5.audit.findings_carried",
+        "passed": true,
+        "detail": "all 7 auditor finding(s) are carried into the output"
+      },
+      {
+        "id": "L5.numeric.values_sourced",
+        "passed": true,
+        "detail": "every value in sections [8, 9, 14] carries a SourceRef"
+      },
+      {
+        "id": "L5.numeric.absences_stated",
+        "passed": true,
+        "detail": "every field in sections [8, 9, 14] without a value opens 'Not determined —' and states no number"
+      },
+      {
+        "id": "L5.data_gaps.all_present",
+        "passed": true,
+        "detail": "5 data gap(s) carried into the output (1 from the rule engine, 5 from the resolver)"
+      }
+    ],
+    "failed_checks": [],
+    "needs_review_sections": {},
+    "issues_by_layer": {
+      "L0": [],
+      "L1": [],
+      "L2": [],
+      "L3": [],
+      "L4": [
+        {
+          "layer": "L4",
+          "section": 1,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 10,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 12,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 14,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": "symptoms_and_effects",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 7,
+          "field": "incompatibilities",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 5,
+          "field": "protective_equipment",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        }
+      ],
+      "L5": []
+    },
+    "issue_counts": {
+      "total": 7,
+      "errors": 0,
+      "warnings": 7
+    },
+    "audit_findings": [
+      {
+        "layer": "L4",
+        "section": 1,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 10,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 12,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 14,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": "symptoms_and_effects",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 7,
+        "field": "incompatibilities",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 5,
+        "field": "protective_equipment",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      }
+    ],
+    "llm_review": "llm_review: skipped (template mode)",
+    "llm_notes": []
+  },
+  "data_gaps": [
+    {
+      "field": "flash_point_c",
+      "component": null,
+      "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+      "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C",
+      "raised_by": "rule_engine"
+    },
+    {
+      "field": "cid",
+      "component": "dimethylbenzene",
+      "impact": "the name maps to 3 PubChem compounds (7929, 7237, 6850715); CID 7929 was used, and a different isomer would carry a different CAS number",
+      "recommendation": "supply the CAS number instead of the name, or name the specific isomer, if which one matters for this mixture",
+      "raised_by": "resolver"
+    },
+    {
+      "field": "classifications",
+      "component": "M-Xylene",
+      "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
+      "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one",
+      "raised_by": "resolver"
+    },
+    {
+      "field": "classifications",
+      "component": "Ethylbenzene",
+      "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
+      "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one",
+      "raised_by": "resolver"
+    },
+    {
+      "field": "classifications",
+      "component": "Toluene",
+      "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
+      "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one",
+      "raised_by": "resolver"
+    }
+  ],
+  "derivations": [
+    {
+      "h_code": "H312",
+      "hazard_class": "acute_toxicity_dermal",
+      "category": "4",
+      "confidence": "high",
+      "rule_id": "acute_tox.ate_mix",
+      "inputs": [
+        {
+          "component": "xylene (mixed isomers)",
+          "category": "4",
+          "concentration_pct": 93.79,
+          "value": 1100.0,
+          "note": "converted ATE 1100 mg/kg from Cat 4"
+        }
+      ],
+      "computation": "100/ATE_mix = 93.79/1100 [xylene (mixed isomers)] = 0.0852636 => ATE_mix = 1173 mg/kg <= 2000 mg/kg (Cat 4)",
+      "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+      "margin_pct": 70.52727272727275
+    },
+    {
+      "h_code": "H332",
+      "hazard_class": "acute_toxicity_inhalation",
+      "category": "4",
+      "confidence": "medium",
+      "rule_id": "acute_tox.ate_mix",
+      "inputs": [
+        {
+          "component": "xylene (mixed isomers)",
+          "category": "4",
+          "concentration_pct": 93.79,
+          "value": 11.0,
+          "note": "converted ATE 11 mg/L from Cat 4; physical state is not gas, so the vapour conversion table is assumed"
+        },
+        {
+          "component": "ethylbenzene",
+          "category": "4",
+          "concentration_pct": 6.0,
+          "value": 11.0,
+          "note": "converted ATE 11 mg/L from Cat 4; physical state is not gas, so the vapour conversion table is assumed"
+        }
+      ],
+      "computation": "100/ATE_mix = 93.79/11 [xylene (mixed isomers)] + 6/11 [ethylbenzene] = 9.07182 => ATE_mix = 11.02 mg/L <= 20 mg/L (Cat 4)",
+      "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+      "margin_pct": 81.43636363636364
+    },
+    {
+      "h_code": "H315",
+      "hazard_class": "skin_corrosion_irritation",
+      "category": "2",
+      "confidence": "high",
+      "rule_id": "skin_irrit.cat2_additivity",
+      "inputs": [
+        {
+          "component": "xylene (mixed isomers)",
+          "category": "2",
+          "concentration_pct": 93.79,
+          "value": 10.0,
+          "note": "limit 10% generic"
+        }
+      ],
+      "computation": "sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1",
+      "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (10x Cat 1 + Cat 2 ingredients >= 10%)",
+      "margin_pct": 837.9000000000001
+    },
+    {
+      "h_code": "H225",
+      "hazard_class": "flammable_liquid",
+      "category": "2",
+      "confidence": "low",
+      "rule_id": "flam_liq.component_estimate",
+      "inputs": [
+        {
+          "component": "ethylbenzene",
+          "category": "2",
+          "concentration_pct": 6.0,
+          "value": 1.0,
+          "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+        }
+      ],
+      "computation": "most severe flammable component present at or above 1%: ethylbenzene at 6% is Cat 2 -> mixture estimated Cat 2",
+      "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+      "margin_pct": null
+    }
+  ]
+}

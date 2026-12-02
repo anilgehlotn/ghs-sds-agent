@@ -1,0 +1,1498 @@
+{
+  "schema": "sds-agent/sds-document/v1",
+  "name": "m5_formalin_37",
+  "product_name": "Mixture of formaldehyde, methanol, water",
+  "status": "approved",
+  "manifest": {
+    "run_id": "84b93473-4ee6-412f-a238-4fec783c1ca9",
+    "created_at": "2026-12-02T09:17:45.423738+00:00",
+    "mode": "template",
+    "models": {
+      "emergency_response": "template",
+      "handling_exposure": "template",
+      "identification_hazards": "template",
+      "tox_eco_reg": "template"
+    },
+    "prompt_versions": {
+      "emergency_response": "v1",
+      "handling_exposure": "v1",
+      "tox_eco_reg": "v1"
+    },
+    "rule_pack": "un-ghs-rev11-clp-aligned",
+    "input_sha256": "4c17d5d721b4c455d972bb34244715caf75bbdc801ae664f50e42e90486e1f8c",
+    "substance_snapshot_id": "substances.json@8b01139c556c64e8",
+    "data_versions": {
+      "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
+      "ghs": "UN GHS Rev. 11 (2025)",
+      "git_commit": "4c7b43c13c1935f87e557c16f46a7d3b28867a6d",
+      "git_dirty": true
+    }
+  },
+  "document": {
+    "section_1": {
+      "product_identifier": {
+        "text": "Mixture of formaldehyde, methanol, water",
+        "citations": [],
+        "source_type": "user"
+      },
+      "other_identifiers": [],
+      "recommended_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "restrictions_on_use": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "supplier_details": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      },
+      "emergency_phone": {
+        "reason": "Not determined — supplied by the issuer of the safety data sheet"
+      }
+    },
+    "section_2": {
+      "classification": {
+        "rule_pack": "un-ghs-rev11-clp-aligned",
+        "hazards": [
+          {
+            "hazard_class": "acute_toxicity_oral",
+            "category": "4",
+            "h_code": "H302",
+            "derivation": {
+              "rule_id": "acute_tox.ate_mix",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": null,
+                  "concentration_pct": 40.0,
+                  "value": 500.0,
+                  "note": "measured ATE 500 mg/kg"
+                },
+                {
+                  "component": "methanol",
+                  "category": "3",
+                  "concentration_pct": 10.0,
+                  "value": 100.0,
+                  "note": "converted ATE 100 mg/kg from Cat 3"
+                }
+              ],
+              "computation": "100/ATE_mix = 40/500 [formaldehyde] + 10/100 [methanol] = 0.18 => ATE_mix = 555.6 mg/kg <= 2000 mg/kg (Cat 4)",
+              "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+              "margin_pct": 260.0
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "acute_toxicity_inhalation",
+            "category": "2",
+            "h_code": "H330",
+            "derivation": {
+              "rule_id": "acute_tox.ate_mix",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": null,
+                  "concentration_pct": 40.0,
+                  "value": 100.0,
+                  "note": "measured ATE 100 ppmV"
+                }
+              ],
+              "computation": "100/ATE_mix = 40/100 [formaldehyde] = 0.4 => ATE_mix = 250 ppmV <= 500 ppmV (Cat 2)",
+              "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+              "margin_pct": 100.0
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "skin_corrosion_irritation",
+            "category": "1B",
+            "h_code": "H314",
+            "derivation": {
+              "rule_id": "skin_corr.cat1_additivity",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": "1B",
+                  "concentration_pct": 40.0,
+                  "value": 25.0,
+                  "note": "limit 25% from the substance SCL"
+                },
+                {
+                  "component": "(mixture)",
+                  "category": "1",
+                  "concentration_pct": null,
+                  "value": null,
+                  "note": "serious eye damage Cat 1 is implied by skin corrosion Cat 1 and is classified as such; H318 is omitted from the label because H314 covers it"
+                }
+              ],
+              "computation": "sum(40%/25% [formaldehyde]) = 1.600 >= 1",
+              "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (sum of Cat 1 ingredients >= 5%)",
+              "margin_pct": 60.00000000000001
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "serious_eye_damage_irritation",
+            "category": "1",
+            "h_code": "H318",
+            "derivation": {
+              "rule_id": "eye_dam.cat1_implied_by_skin_cat1",
+              "inputs": [
+                {
+                  "component": "(mixture)",
+                  "category": "1B",
+                  "concentration_pct": null,
+                  "value": null,
+                  "note": "implied by Skin Corr. Cat 1"
+                }
+              ],
+              "computation": "mixture is Skin Corr. 1B (H314), so it is also Eye Dam. 1 (H318)",
+              "citation": "UN GHS Rev.11 §3.3.2.5, p. 148 (substances classified as corrosive to skin, skin Category 1, are also deemed as inducing serious eye damage, eye Category 1; restated for non-test data at §3.3.2.8.4, p. 149)",
+              "margin_pct": null
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "skin_sensitisation",
+            "category": "1A",
+            "h_code": "H317",
+            "derivation": {
+              "rule_id": "skin_sens.cut_off",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": "1A",
+                  "concentration_pct": 40.0,
+                  "value": 0.1,
+                  "note": "limit 0.1% generic"
+                }
+              ],
+              "computation": "40% [formaldehyde] (Cat 1A) >= 0.1%",
+              "citation": "UN GHS Rev.11 §3.4.4.1, Table 3.4.5 (Cat 1/1B >= 1.0%, Cat 1A >= 0.1%)",
+              "margin_pct": 39.9
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "germ_cell_mutagenicity",
+            "category": "2",
+            "h_code": "H341",
+            "derivation": {
+              "rule_id": "muta.cut_off",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": "2",
+                  "concentration_pct": 40.0,
+                  "value": 1.0,
+                  "note": "limit 1% generic"
+                }
+              ],
+              "computation": "40% [formaldehyde] (Cat 2) >= 1%",
+              "citation": "UN GHS Rev.11 §3.5.3.1, Table 3.5.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)",
+              "margin_pct": 39.0
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "carcinogenicity",
+            "category": "1B",
+            "h_code": "H350",
+            "derivation": {
+              "rule_id": "carc.cut_off",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": "1B",
+                  "concentration_pct": 40.0,
+                  "value": 0.1,
+                  "note": "limit 0.1% generic"
+                }
+              ],
+              "computation": "40% [formaldehyde] (Cat 1B) >= 0.1%",
+              "citation": "UN GHS Rev.11 §3.6.3.1, Table 3.6.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)",
+              "margin_pct": 39.9
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "stot_single_exposure",
+            "category": "1",
+            "h_code": "H370",
+            "derivation": {
+              "rule_id": "stot_se.cut_off",
+              "inputs": [
+                {
+                  "component": "methanol",
+                  "category": "1",
+                  "concentration_pct": 10.0,
+                  "value": 10.0,
+                  "note": "limit 10% from the substance SCL; Cat 1 ingredient gives mixture Cat 1"
+                }
+              ],
+              "computation": "10% [methanol] (Cat 1) >= 10%",
+              "citation": "UN GHS Rev.11 §3.8.3.4.5, Table 3.8.1 (Cat 1 >= 10%; 1% <= Cat 1 < 10% -> Cat 2; Cat 2 >= 10% -> Cat 2)",
+              "margin_pct": 0.0
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "stot_single_exposure",
+            "category": "3",
+            "h_code": "H335",
+            "derivation": {
+              "rule_id": "stot_se.cat3_additivity",
+              "inputs": [
+                {
+                  "component": "formaldehyde",
+                  "category": "3",
+                  "concentration_pct": 40.0,
+                  "value": 5.0,
+                  "note": "limit 5% from the substance SCL band; classified via Annex VI SCL band (substance not classified for this class); Cat 3 effect H335"
+                }
+              ],
+              "computation": "sum(40%/5% [formaldehyde]) = 8.000 >= 1",
+              "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
+              "margin_pct": 700.0
+            },
+            "confidence": "high"
+          },
+          {
+            "hazard_class": "flammable_liquid",
+            "category": "2",
+            "h_code": "H225",
+            "derivation": {
+              "rule_id": "flam_liq.component_estimate",
+              "inputs": [
+                {
+                  "component": "methanol",
+                  "category": "2",
+                  "concentration_pct": 10.0,
+                  "value": 1.0,
+                  "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+                }
+              ],
+              "computation": "most severe flammable component present at or above 1%: methanol at 10% is Cat 2 -> mixture estimated Cat 2",
+              "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+              "margin_pct": null
+            },
+            "confidence": "low"
+          }
+        ],
+        "label": {
+          "pictograms": [
+            "GHS02",
+            "GHS05",
+            "GHS06",
+            "GHS08"
+          ],
+          "signal_word": "Danger",
+          "hazard_statements": [
+            {
+              "code": "H225",
+              "text": "Highly Flammable liquid and vapor"
+            },
+            {
+              "code": "H302",
+              "text": "Harmful if swallowed"
+            },
+            {
+              "code": "H314",
+              "text": "Causes severe skin burns and eye damage"
+            },
+            {
+              "code": "H317",
+              "text": "May cause an allergic skin reaction"
+            },
+            {
+              "code": "H330",
+              "text": "Fatal if inhaled"
+            },
+            {
+              "code": "H335",
+              "text": "May cause respiratory irritation"
+            },
+            {
+              "code": "H341",
+              "text": "Suspected of causing genetic defects"
+            },
+            {
+              "code": "H350",
+              "text": "May cause cancer"
+            },
+            {
+              "code": "H370",
+              "text": "Causes damage to organs"
+            }
+          ],
+          "precautionary_statements": [
+            {
+              "code": "P203",
+              "text": "Obtain, read and follow all safety instructions before use."
+            },
+            {
+              "code": "P210",
+              "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking."
+            },
+            {
+              "code": "P233",
+              "text": "Keep container tightly closed."
+            },
+            {
+              "code": "P240",
+              "text": "Ground/bond container and receiving equipment."
+            },
+            {
+              "code": "P241",
+              "text": "Use explosion-proof [electrical/ventilating/lighting/.../] equipment."
+            },
+            {
+              "code": "P242",
+              "text": "Use only non-sparking tools."
+            },
+            {
+              "code": "P243",
+              "text": "Take precautionary measures against static discharge."
+            },
+            {
+              "code": "P260",
+              "text": "Do not breathe dust/fume/gas/mist/vapors/spray."
+            },
+            {
+              "code": "P261",
+              "text": "Avoid breathing dust/fume/gas/mist/vapors/spray."
+            },
+            {
+              "code": "P264",
+              "text": "Wash hands [and ...] thoroughly after handling."
+            },
+            {
+              "code": "P270",
+              "text": "Do not eat, drink or smoke when using this product."
+            },
+            {
+              "code": "P271",
+              "text": "Use only outdoors or in a well-ventilated area."
+            },
+            {
+              "code": "P272",
+              "text": "Contaminated work clothing should not be allowed out of the workplace."
+            },
+            {
+              "code": "P280",
+              "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/..."
+            },
+            {
+              "code": "P284",
+              "text": "[In case of inadequate ventilation] Wear respiratory protection."
+            },
+            {
+              "code": "P301+P317",
+              "text": "IF SWALLOWED: Get emergency medical help."
+            },
+            {
+              "code": "P301+P330+P331",
+              "text": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting."
+            },
+            {
+              "code": "P302+P352",
+              "text": "IF ON SKIN: Wash with plenty of water/..."
+            },
+            {
+              "code": "P302+P361+P354",
+              "text": "IF ON SKIN: Take off immediately all contaminated clothing. Immediately rinse with water for several minutes."
+            },
+            {
+              "code": "P303+P361+P353",
+              "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower]."
+            },
+            {
+              "code": "P304+P340",
+              "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing."
+            },
+            {
+              "code": "P305+P354+P338",
+              "text": "IF IN EYES: Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing."
+            },
+            {
+              "code": "P308+P316",
+              "text": "IF exposed or concerned: Get emergency medical help immediately."
+            },
+            {
+              "code": "P316",
+              "text": "Get emergency medical help immediately."
+            },
+            {
+              "code": "P318",
+              "text": "if exposed or concerned, get medical advice."
+            },
+            {
+              "code": "P319",
+              "text": "Get medical help if you feel unwell."
+            },
+            {
+              "code": "P320",
+              "text": "Specific treatment is urgent (see ... on this label)."
+            },
+            {
+              "code": "P321",
+              "text": "Specific treatment (see information on this label and safety datasheet))."
+            },
+            {
+              "code": "P330",
+              "text": "Rinse mouth."
+            },
+            {
+              "code": "P333+P317",
+              "text": "If skin irritation or rash occurs: Get emergency medical help."
+            },
+            {
+              "code": "P362+P364",
+              "text": "Take off contaminated clothing. And wash it before reuse."
+            },
+            {
+              "code": "P363",
+              "text": "Wash contaminated clothing before reuse."
+            },
+            {
+              "code": "P370+P378",
+              "text": "In case of fire: Use ... to extinguish."
+            },
+            {
+              "code": "P403+P233",
+              "text": "Store in a well-ventilated place. Keep container tightly closed."
+            },
+            {
+              "code": "P403+P235",
+              "text": "Store in a well-ventilated place. Keep cool."
+            },
+            {
+              "code": "P405",
+              "text": "Store locked up."
+            },
+            {
+              "code": "P501",
+              "text": "Dispose of contents/container to ..."
+            }
+          ]
+        },
+        "data_gaps": [
+          {
+            "field": "flash_point_c",
+            "component": null,
+            "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+            "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C"
+          }
+        ]
+      },
+      "label_notes": [
+        "H318 omitted: H314 is present and covers it (UN GHS Rev.11 Annex 3 §A3.1.2; EU CLP Art. 27 (redundant hazard statements))",
+        "GHS07 omitted: GHS06 present (UN GHS Rev.11 §1.4.10.5.3.1; EU CLP Art. 26 (pictogram precedence))"
+      ],
+      "other_hazards": []
+    },
+    "section_3": {
+      "components": [
+        {
+          "display_name": "formaldehyde",
+          "iupac_name": "formaldehyde",
+          "cas": "50-00-0",
+          "concentration_pct": 40.0,
+          "h_codes": [
+            "H302",
+            "H314",
+            "H317",
+            "H330",
+            "H341",
+            "H350"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 605-001-00-5, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "methanol",
+          "iupac_name": "methanol",
+          "cas": "67-56-1",
+          "concentration_pct": 10.0,
+          "h_codes": [
+            "H225",
+            "H301",
+            "H311",
+            "H331",
+            "H370"
+          ],
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 603-001-00-X, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "display_name": "water",
+          "iupac_name": "oxidane",
+          "cas": "7732-18-5",
+          "concentration_pct": 50.0,
+          "h_codes": [],
+          "source": null
+        }
+      ]
+    },
+    "section_4": {
+      "inhalation": {
+        "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P304+P340"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_contact": {
+        "text": "IF ON SKIN: Wash with plenty of water. IF ON SKIN: Take off immediately all contaminated clothing. Immediately rinse with water for several minutes. IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water. If skin irritation or rash occurs: Get emergency medical help. Take off contaminated clothing. And wash it before reuse. Wash contaminated clothing before reuse.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P302+P352",
+          "UN GHS Rev.11 Annex 3, P302+P361+P354",
+          "UN GHS Rev.11 Annex 3, P303+P361+P353",
+          "UN GHS Rev.11 Annex 3, P333+P317",
+          "UN GHS Rev.11 Annex 3, P362+P364",
+          "UN GHS Rev.11 Annex 3, P363"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_contact": {
+        "text": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting. IF ON SKIN: Take off immediately all contaminated clothing. Immediately rinse with water for several minutes. IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water. IF IN EYES: Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing. Rinse mouth.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P301+P330+P331",
+          "UN GHS Rev.11 Annex 3, P302+P361+P354",
+          "UN GHS Rev.11 Annex 3, P303+P361+P353",
+          "UN GHS Rev.11 Annex 3, P305+P354+P338",
+          "UN GHS Rev.11 Annex 3, P330"
+        ],
+        "source_type": "rule_engine"
+      },
+      "ingestion": {
+        "text": "IF SWALLOWED: Get emergency medical help. IF SWALLOWED: Rinse mouth. Do NOT induce vomiting. Rinse mouth.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P301+P317",
+          "UN GHS Rev.11 Annex 3, P301+P330+P331",
+          "UN GHS Rev.11 Annex 3, P330"
+        ],
+        "source_type": "rule_engine"
+      },
+      "symptoms_and_effects": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor. Harmful if swallowed. Causes severe skin burns and eye damage. May cause an allergic skin reaction. Fatal if inhaled. May cause respiratory irritation. Suspected of causing genetic defects. May cause cancer. Causes damage to organs.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225",
+          "UN GHS Rev.11 Annex 3, H302",
+          "UN GHS Rev.11 Annex 3, H314",
+          "UN GHS Rev.11 Annex 3, H317",
+          "UN GHS Rev.11 Annex 3, H330",
+          "UN GHS Rev.11 Annex 3, H335",
+          "UN GHS Rev.11 Annex 3, H341",
+          "UN GHS Rev.11 Annex 3, H350",
+          "UN GHS Rev.11 Annex 3, H370"
+        ],
+        "source_type": "rule_engine"
+      },
+      "immediate_medical_attention": {
+        "text": "IF SWALLOWED: Get emergency medical help. IF exposed or concerned: Get emergency medical help immediately. Get emergency medical help immediately. if exposed or concerned, get medical advice. Get medical help if you feel unwell. If skin irritation or rash occurs: Get emergency medical help.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P301+P317",
+          "UN GHS Rev.11 Annex 3, P308+P316",
+          "UN GHS Rev.11 Annex 3, P316",
+          "UN GHS Rev.11 Annex 3, P318",
+          "UN GHS Rev.11 Annex 3, P319",
+          "UN GHS Rev.11 Annex 3, P333+P317"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_5": {
+      "suitable_media": {
+        "text": "In case of fire: Use to extinguish.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P370+P378"
+        ],
+        "source_type": "rule_engine"
+      },
+      "unsuitable_media": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "specific_hazards": {
+        "text": "Effects to expect from the classified hazards: Highly Flammable liquid and vapor. Harmful if swallowed. Causes severe skin burns and eye damage. May cause an allergic skin reaction. Fatal if inhaled. May cause respiratory irritation. Suspected of causing genetic defects. May cause cancer. Causes damage to organs.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, H225",
+          "UN GHS Rev.11 Annex 3, H302",
+          "UN GHS Rev.11 Annex 3, H314",
+          "UN GHS Rev.11 Annex 3, H317",
+          "UN GHS Rev.11 Annex 3, H330",
+          "UN GHS Rev.11 Annex 3, H335",
+          "UN GHS Rev.11 Annex 3, H341",
+          "UN GHS Rev.11 Annex 3, H350",
+          "UN GHS Rev.11 Annex 3, H370"
+        ],
+        "source_type": "rule_engine"
+      },
+      "protective_equipment": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_6": {
+      "personal_precautions": {
+        "text": "Use only non-sparking tools. Do not breathe dust/fume/gas/mist/vapors/spray. Avoid breathing dust/fume/gas/mist/vapors/spray. Do not eat, drink or smoke when using this product. Use only outdoors or in a well-ventilated area. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection. Wear respiratory protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P260",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P270",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P280",
+          "UN GHS Rev.11 Annex 3, P284"
+        ],
+        "source_type": "rule_engine"
+      },
+      "environmental_precautions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "containment_and_cleanup": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_7": {
+      "safe_handling": {
+        "text": "Obtain, read and follow all safety instructions before use. Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Keep container tightly closed. Ground/bond container and receiving equipment. Use explosion-proof equipment. Use only non-sparking tools. Take precautionary measures against static discharge. Do not breathe dust/fume/gas/mist/vapors/spray. Avoid breathing dust/fume/gas/mist/vapors/spray. Wash hands thoroughly after handling. Do not eat, drink or smoke when using this product. Use only outdoors or in a well-ventilated area. Contaminated work clothing should not be allowed out of the workplace. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection. Wear respiratory protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P203",
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P233",
+          "UN GHS Rev.11 Annex 3, P240",
+          "UN GHS Rev.11 Annex 3, P241",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P243",
+          "UN GHS Rev.11 Annex 3, P260",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P264",
+          "UN GHS Rev.11 Annex 3, P270",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P272",
+          "UN GHS Rev.11 Annex 3, P280",
+          "UN GHS Rev.11 Annex 3, P284"
+        ],
+        "source_type": "rule_engine"
+      },
+      "storage_conditions": {
+        "text": "Store in a well-ventilated place. Keep container tightly closed. Keep cool. Store locked up.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P403+P233",
+          "UN GHS Rev.11 Annex 3, P403+P235",
+          "UN GHS Rev.11 Annex 3, P405"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatibilities": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_8": {
+      "control_parameters": {
+        "reason": "Not determined — no occupational exposure limit data source is configured"
+      },
+      "engineering_controls": {
+        "text": "Use explosion-proof equipment. Do not breathe dust/fume/gas/mist/vapors/spray. Avoid breathing dust/fume/gas/mist/vapors/spray. Use only outdoors or in a well-ventilated area. Wear respiratory protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P241",
+          "UN GHS Rev.11 Annex 3, P260",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P271",
+          "UN GHS Rev.11 Annex 3, P284"
+        ],
+        "source_type": "rule_engine"
+      },
+      "eye_protection": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "skin_protection": {
+        "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P280"
+        ],
+        "source_type": "rule_engine"
+      },
+      "respiratory_protection": {
+        "text": "Do not breathe dust/fume/gas/mist/vapors/spray. Avoid breathing dust/fume/gas/mist/vapors/spray. Wear respiratory protection.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P260",
+          "UN GHS Rev.11 Annex 3, P261",
+          "UN GHS Rev.11 Annex 3, P284"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_9": {
+      "properties": [
+        {
+          "name": "Physical state",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Colour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Odour",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "pH",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Melting point/freezing point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Initial boiling point and boiling range",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flash point",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Evaporation rate",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Flammability",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour pressure",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Vapour density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Relative density",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Solubility",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Partition coefficient: n-octanol/water",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Auto-ignition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Decomposition temperature",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        },
+        {
+          "name": "Kinematic viscosity",
+          "value": null,
+          "unit": null,
+          "text": null,
+          "source": null,
+          "not_determined_reason": "Not determined — no measured value for the mixture; a test on the mixture as supplied is required"
+        }
+      ]
+    },
+    "section_10": {
+      "reactivity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "chemical_stability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "hazardous_reactions": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "conditions_to_avoid": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking. Use only non-sparking tools. Store in a well-ventilated place. Keep cool.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210",
+          "UN GHS Rev.11 Annex 3, P242",
+          "UN GHS Rev.11 Annex 3, P403+P235"
+        ],
+        "source_type": "rule_engine"
+      },
+      "incompatible_materials": {
+        "text": "Keep away from heat, hot surface, sparks, open flames and other ignition sources. No smoking.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P210"
+        ],
+        "source_type": "rule_engine"
+      },
+      "decomposition_products": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_11": {
+      "summaries": [
+        {
+          "text": "Highly Flammable liquid and vapor.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H225"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmful if swallowed.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H302"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Causes severe skin burns and eye damage.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H314"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "May cause an allergic skin reaction.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H317"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Fatal if inhaled.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H330"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "May cause respiratory irritation.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H335"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Suspected of causing genetic defects.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H341"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "May cause cancer.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H350"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Causes damage to organs.",
+          "citations": [
+            "UN GHS Rev.11 Annex 3, H370"
+          ],
+          "source_type": "rule_engine"
+        }
+      ],
+      "acute_toxicity_estimates": [
+        "100/ATE_mix = 40/500 [formaldehyde] + 10/100 [methanol] = 0.18 => ATE_mix = 555.6 mg/kg <= 2000 mg/kg (Cat 4) — acute_toxicity_oral Category 4 (H302), route: oral",
+        "100/ATE_mix = 40/100 [formaldehyde] = 0.4 => ATE_mix = 250 ppmV <= 500 ppmV (Cat 2) — acute_toxicity_inhalation Category 2 (H330), route: inhalation"
+      ]
+    },
+    "section_12": {
+      "ecotoxicity": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "persistence_degradability": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "bioaccumulation": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "mobility": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      },
+      "other_effects": {
+        "reason": "No data available — no GHS statement or cited provision covers this field for this classification"
+      }
+    },
+    "section_13": {
+      "disposal_methods": {
+        "text": "Dispose of contents/container to.",
+        "citations": [
+          "UN GHS Rev.11 Annex 3, P501"
+        ],
+        "source_type": "rule_engine"
+      }
+    },
+    "section_14": {
+      "un_number": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "proper_shipping_name": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "transport_hazard_class": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "packing_group": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      },
+      "environmental_hazards": {
+        "reason": "Not determined — transport classification under the UN Model Regulations is outside this system's scope and must be assigned separately"
+      }
+    },
+    "section_15": {
+      "regulations": [
+        {
+          "text": "Classified under the un-ghs-rev11-clp-aligned rule pack, implementing the UN Globally Harmonized System of Classification and Labelling of Chemicals, Revision 11 (2025).",
+          "citations": [
+            "UN GHS Rev.11"
+          ],
+          "source_type": "rule_engine"
+        },
+        {
+          "text": "Harmonised classifications and specific concentration limits for components are taken from EU CLP Regulation (EC) No 1272/2008 Annex VI, as amended by ATP 23 (Commission Delegated Regulation (EU) 2025/1222).",
+          "citations": [
+            "EU CLP Annex VI, ATP 23"
+          ],
+          "source_type": "clp_annex_vi"
+        },
+        {
+          "text": "No national or regional regulatory inventory has been checked for this mixture. Supply, use and transport requirements in the jurisdiction of placing on the market must be confirmed separately.",
+          "citations": [],
+          "source_type": "rule_engine"
+        }
+      ]
+    },
+    "section_16": {
+      "revision_date": "2026-12-02",
+      "data_sources": [
+        "UN GHS Rev.11 (Purple Book)",
+        "EU CLP Annex VI, index 605-001-00-5, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+        "EU CLP Annex VI, index 603-001-00-X, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02"
+      ],
+      "abbreviations": [
+        "ATE: acute toxicity estimate",
+        "CAS: Chemical Abstracts Service registry number",
+        "GHS: Globally Harmonized System of Classification and Labelling of Chemicals",
+        "H-code: hazard statement code",
+        "P-code: precautionary statement code",
+        "SCL: specific concentration limit"
+      ],
+      "disclaimer": "Generated from the components and concentrations supplied. The classification is deterministic and auditable; narrative sections are drafted from the cited provisions and must be reviewed before issue."
+    },
+    "section_status": {
+      "1": "ok",
+      "2": "ok",
+      "3": "ok",
+      "4": "ok",
+      "5": "ok",
+      "6": "ok",
+      "7": "ok",
+      "8": "ok",
+      "9": "ok",
+      "10": "ok",
+      "11": "ok",
+      "12": "ok",
+      "13": "ok",
+      "14": "ok",
+      "15": "ok",
+      "16": "ok"
+    }
+  },
+  "verification": {
+    "status": "approved",
+    "reasons": [],
+    "checks": [
+      {
+        "id": "L5.sections.all_present",
+        "passed": true,
+        "detail": "all 16 sections are present"
+      },
+      {
+        "id": "L5.sections.annex_4_order",
+        "passed": true,
+        "detail": "every section holds the content GHS Annex 4 assigns to it"
+      },
+      {
+        "id": "L5.classification.matches_rule_engine",
+        "passed": true,
+        "detail": "10 hazard(s), 9 H-code(s), 37 P-code(s), 4 pictogram(s) and the signal word are exactly the rule engine's"
+      },
+      {
+        "id": "L5.section_3.h_codes_from_substance_data",
+        "passed": true,
+        "detail": "every H-code on 3 component(s) comes from its record"
+      },
+      {
+        "id": "L5.verification.no_unresolved_failures",
+        "passed": true,
+        "detail": "no L0-L3 failure is outstanding"
+      },
+      {
+        "id": "L5.sections.none_need_review",
+        "passed": true,
+        "detail": "no section is flagged needs_review"
+      },
+      {
+        "id": "L5.audit.findings_carried",
+        "passed": true,
+        "detail": "all 7 auditor finding(s) are carried into the output"
+      },
+      {
+        "id": "L5.numeric.values_sourced",
+        "passed": true,
+        "detail": "every value in sections [8, 9, 14] carries a SourceRef"
+      },
+      {
+        "id": "L5.numeric.absences_stated",
+        "passed": true,
+        "detail": "every field in sections [8, 9, 14] without a value opens 'Not determined —' and states no number"
+      },
+      {
+        "id": "L5.data_gaps.all_present",
+        "passed": true,
+        "detail": "2 data gap(s) carried into the output (1 from the rule engine, 3 from the resolver)"
+      }
+    ],
+    "failed_checks": [],
+    "needs_review_sections": {},
+    "issues_by_layer": {
+      "L0": [],
+      "L1": [],
+      "L2": [],
+      "L3": [],
+      "L4": [
+        {
+          "layer": "L4",
+          "section": 1,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 10,
+          "field": null,
+          "rule_id": "L4.auditor.4_of_this_section",
+          "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 12,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 14,
+          "field": null,
+          "rule_id": "L4.auditor.5_of_this_section",
+          "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 4,
+          "field": "symptoms_and_effects",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 7,
+          "field": "incompatibilities",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        },
+        {
+          "layer": "L4",
+          "section": 5,
+          "field": "protective_equipment",
+          "rule_id": "L4.auditor.the_same_text_appears",
+          "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+          "severity": "warning"
+        }
+      ],
+      "L5": []
+    },
+    "issue_counts": {
+      "total": 7,
+      "errors": 0,
+      "warnings": 7
+    },
+    "audit_findings": [
+      {
+        "layer": "L4",
+        "section": 1,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: recommended_use, restrictions_on_use, supplier_details, emergency_phone. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 10,
+        "field": null,
+        "rule_id": "L4.auditor.4_of_this_section",
+        "message": "4 of this section's fields are not determined: reactivity, chemical_stability, hazardous_reactions, decomposition_products. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 12,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: ecotoxicity, persistence_degradability, bioaccumulation, mobility, other_effects. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 14,
+        "field": null,
+        "rule_id": "L4.auditor.5_of_this_section",
+        "message": "5 of this section's fields are not determined: un_number, proper_shipping_name, transport_hazard_class, packing_group, environmental_hazards. Suggestion: Supply measured data for the mixture, or confirm that a stated absence is acceptable for this section before issue.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 4,
+        "field": "symptoms_and_effects",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (4.symptoms_and_effects, 5.specific_hazards): 'effects to expect from the classified hazards: highly flammable liquid'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 7,
+        "field": "incompatibilities",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (7.incompatibilities, 10.incompatible_materials): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      },
+      {
+        "layer": "L4",
+        "section": 5,
+        "field": "protective_equipment",
+        "rule_id": "L4.auditor.the_same_text_appears",
+        "message": "the same text appears in 2 fields (5.protective_equipment, 8.eye_protection): 'keep away from heat, hot surface, sparks, open flames and other igniti'. Suggestion: Each field answers a different question; write the one that answers this field's, or state that it has no answer.",
+        "severity": "warning"
+      }
+    ],
+    "llm_review": "llm_review: skipped (template mode)",
+    "llm_notes": []
+  },
+  "data_gaps": [
+    {
+      "field": "flash_point_c",
+      "component": null,
+      "impact": "the flammable liquid category is estimated from the components, not measured on the mixture, so it may be wrong in either direction",
+      "recommendation": "measure the flash point of the mixture, and the initial boiling point if the flash point is below 23 C",
+      "raised_by": "rule_engine"
+    },
+    {
+      "field": "classifications",
+      "component": "Methanol",
+      "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
+      "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one",
+      "raised_by": "resolver"
+    }
+  ],
+  "derivations": [
+    {
+      "h_code": "H302",
+      "hazard_class": "acute_toxicity_oral",
+      "category": "4",
+      "confidence": "high",
+      "rule_id": "acute_tox.ate_mix",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": null,
+          "concentration_pct": 40.0,
+          "value": 500.0,
+          "note": "measured ATE 500 mg/kg"
+        },
+        {
+          "component": "methanol",
+          "category": "3",
+          "concentration_pct": 10.0,
+          "value": 100.0,
+          "note": "converted ATE 100 mg/kg from Cat 3"
+        }
+      ],
+      "computation": "100/ATE_mix = 40/500 [formaldehyde] + 10/100 [methanol] = 0.18 => ATE_mix = 555.6 mg/kg <= 2000 mg/kg (Cat 4)",
+      "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+      "margin_pct": 260.0
+    },
+    {
+      "h_code": "H330",
+      "hazard_class": "acute_toxicity_inhalation",
+      "category": "2",
+      "confidence": "high",
+      "rule_id": "acute_tox.ate_mix",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": null,
+          "concentration_pct": 40.0,
+          "value": 100.0,
+          "note": "measured ATE 100 ppmV"
+        }
+      ],
+      "computation": "100/ATE_mix = 40/100 [formaldehyde] = 0.4 => ATE_mix = 250 ppmV <= 500 ppmV (Cat 2)",
+      "citation": "UN GHS Rev.11 §3.1.3.6.1 (additivity formula for ATE of a mixture)",
+      "margin_pct": 100.0
+    },
+    {
+      "h_code": "H314",
+      "hazard_class": "skin_corrosion_irritation",
+      "category": "1B",
+      "confidence": "high",
+      "rule_id": "skin_corr.cat1_additivity",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": "1B",
+          "concentration_pct": 40.0,
+          "value": 25.0,
+          "note": "limit 25% from the substance SCL"
+        },
+        {
+          "component": "(mixture)",
+          "category": "1",
+          "concentration_pct": null,
+          "value": null,
+          "note": "serious eye damage Cat 1 is implied by skin corrosion Cat 1 and is classified as such; H318 is omitted from the label because H314 covers it"
+        }
+      ],
+      "computation": "sum(40%/25% [formaldehyde]) = 1.600 >= 1",
+      "citation": "UN GHS Rev.11 §3.2.3.3.4, Table 3.2.3 (sum of Cat 1 ingredients >= 5%)",
+      "margin_pct": 60.00000000000001
+    },
+    {
+      "h_code": "H318",
+      "hazard_class": "serious_eye_damage_irritation",
+      "category": "1",
+      "confidence": "high",
+      "rule_id": "eye_dam.cat1_implied_by_skin_cat1",
+      "inputs": [
+        {
+          "component": "(mixture)",
+          "category": "1B",
+          "concentration_pct": null,
+          "value": null,
+          "note": "implied by Skin Corr. Cat 1"
+        }
+      ],
+      "computation": "mixture is Skin Corr. 1B (H314), so it is also Eye Dam. 1 (H318)",
+      "citation": "UN GHS Rev.11 §3.3.2.5, p. 148 (substances classified as corrosive to skin, skin Category 1, are also deemed as inducing serious eye damage, eye Category 1; restated for non-test data at §3.3.2.8.4, p. 149)",
+      "margin_pct": null
+    },
+    {
+      "h_code": "H317",
+      "hazard_class": "skin_sensitisation",
+      "category": "1A",
+      "confidence": "high",
+      "rule_id": "skin_sens.cut_off",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": "1A",
+          "concentration_pct": 40.0,
+          "value": 0.1,
+          "note": "limit 0.1% generic"
+        }
+      ],
+      "computation": "40% [formaldehyde] (Cat 1A) >= 0.1%",
+      "citation": "UN GHS Rev.11 §3.4.4.1, Table 3.4.5 (Cat 1/1B >= 1.0%, Cat 1A >= 0.1%)",
+      "margin_pct": 39.9
+    },
+    {
+      "h_code": "H341",
+      "hazard_class": "germ_cell_mutagenicity",
+      "category": "2",
+      "confidence": "high",
+      "rule_id": "muta.cut_off",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": "2",
+          "concentration_pct": 40.0,
+          "value": 1.0,
+          "note": "limit 1% generic"
+        }
+      ],
+      "computation": "40% [formaldehyde] (Cat 2) >= 1%",
+      "citation": "UN GHS Rev.11 §3.5.3.1, Table 3.5.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)",
+      "margin_pct": 39.0
+    },
+    {
+      "h_code": "H350",
+      "hazard_class": "carcinogenicity",
+      "category": "1B",
+      "confidence": "high",
+      "rule_id": "carc.cut_off",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": "1B",
+          "concentration_pct": 40.0,
+          "value": 0.1,
+          "note": "limit 0.1% generic"
+        }
+      ],
+      "computation": "40% [formaldehyde] (Cat 1B) >= 0.1%",
+      "citation": "UN GHS Rev.11 §3.6.3.1, Table 3.6.2 (Cat 1A/1B >= 0.1%, Cat 2 >= 1.0%)",
+      "margin_pct": 39.9
+    },
+    {
+      "h_code": "H370",
+      "hazard_class": "stot_single_exposure",
+      "category": "1",
+      "confidence": "high",
+      "rule_id": "stot_se.cut_off",
+      "inputs": [
+        {
+          "component": "methanol",
+          "category": "1",
+          "concentration_pct": 10.0,
+          "value": 10.0,
+          "note": "limit 10% from the substance SCL; Cat 1 ingredient gives mixture Cat 1"
+        }
+      ],
+      "computation": "10% [methanol] (Cat 1) >= 10%",
+      "citation": "UN GHS Rev.11 §3.8.3.4.5, Table 3.8.1 (Cat 1 >= 10%; 1% <= Cat 1 < 10% -> Cat 2; Cat 2 >= 10% -> Cat 2)",
+      "margin_pct": 0.0
+    },
+    {
+      "h_code": "H335",
+      "hazard_class": "stot_single_exposure",
+      "category": "3",
+      "confidence": "high",
+      "rule_id": "stot_se.cat3_additivity",
+      "inputs": [
+        {
+          "component": "formaldehyde",
+          "category": "3",
+          "concentration_pct": 40.0,
+          "value": 5.0,
+          "note": "limit 5% from the substance SCL band; classified via Annex VI SCL band (substance not classified for this class); Cat 3 effect H335"
+        }
+      ],
+      "computation": "sum(40%/5% [formaldehyde]) = 8.000 >= 1",
+      "citation": "UN GHS Rev.11 §3.8.3.4.5 (Cat 3 ingredients summed per effect >= 20%)",
+      "margin_pct": 700.0
+    },
+    {
+      "h_code": "H225",
+      "hazard_class": "flammable_liquid",
+      "category": "2",
+      "confidence": "low",
+      "rule_id": "flam_liq.component_estimate",
+      "inputs": [
+        {
+          "component": "methanol",
+          "category": "2",
+          "concentration_pct": 10.0,
+          "value": 1.0,
+          "note": "no measured mixture flash point; category estimated from the most severe flammable component present at or above 1%"
+        }
+      ],
+      "computation": "most severe flammable component present at or above 1%: methanol at 10% is Cat 2 -> mixture estimated Cat 2",
+      "citation": "UN GHS Rev.11 §2.6.4.2 (mixture flash point should be measured or calculated)",
+      "margin_pct": null
+    }
+  ]
+}

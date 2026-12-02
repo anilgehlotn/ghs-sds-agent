@@ -75,6 +75,17 @@ def configured_agents(
     return default_agents(client=client, grounding=grounding)
 
 
+def _reviewer(settings: Settings | None = None) -> Any:
+    """The optional L5 model review: one only when a provider key is configured.
+
+    Template mode is the default and needs no key, so the usual answer is None and the L5
+    report records that the review was skipped.
+    """
+    from sds_agent.verification.compliance import configured_reviewer
+
+    return configured_reviewer(settings)
+
+
 def configured_auditor(settings: Settings | None = None) -> Any:
     """The auditor the current settings call for.
 
@@ -101,6 +112,7 @@ def build_graph(
     settings: Settings | None = None,
     grounding: Any = None,
     reviewer: Any = None,
+    compliance_reviewer: Any = None,
     verification: Any = None,
 ) -> Any:
     """Compile the graph.
@@ -133,7 +145,12 @@ def build_graph(
         "verify", make_verify(verifier or standard_verifier(chosen, verification), chosen)
     )
     graph.add_node("auditor", make_auditor(reviewer or configured_auditor(settings)))
-    graph.add_node("supervisor_final", make_supervisor_final(chosen))
+    graph.add_node(
+        "supervisor_final",
+        make_supervisor_final(
+            chosen, compliance_reviewer if compliance_reviewer is not None else _reviewer(settings)
+        ),
+    )
     graph.add_node("assemble", make_assemble(chosen, snapshot_path))
 
     graph.add_edge(START, "validate_input")
@@ -173,6 +190,7 @@ def run_sds(
     settings: Settings | None = None,
     grounding: Any = None,
     reviewer: Any = None,
+    compliance_reviewer: Any = None,
     verification: Any = None,
 ) -> SafetyDataSheet:
     """Run one mixture through the graph and return the finished document."""
@@ -184,6 +202,7 @@ def run_sds(
         settings=settings,
         grounding=grounding,
         reviewer=reviewer,
+        compliance_reviewer=compliance_reviewer,
         verification=verification,
     )
     return _finished(compiled.invoke(SDSState(input=mixture_input)))
@@ -199,6 +218,7 @@ def final_state(
     settings: Settings | None = None,
     grounding: Any = None,
     reviewer: Any = None,
+    compliance_reviewer: Any = None,
     verification: Any = None,
 ) -> SDSState:
     """Run one mixture and return the whole final state, not only the document.
@@ -214,6 +234,7 @@ def final_state(
         settings=settings,
         grounding=grounding,
         reviewer=reviewer,
+        compliance_reviewer=compliance_reviewer,
         verification=verification,
     )
     return SDSState.model_validate(compiled.invoke(SDSState(input=mixture_input)))
@@ -229,6 +250,7 @@ async def stream_sds(
     settings: Settings | None = None,
     grounding: Any = None,
     reviewer: Any = None,
+    compliance_reviewer: Any = None,
     verification: Any = None,
 ) -> AsyncIterator[StreamEvent]:
     """Run one mixture, yielding progress events as they happen.
@@ -245,6 +267,7 @@ async def stream_sds(
         settings=settings,
         grounding=grounding,
         reviewer=reviewer,
+        compliance_reviewer=compliance_reviewer,
         verification=verification,
     )
     yield StreamEvent(

@@ -236,3 +236,6 @@ data/index/
 
 # Cached LLM responses (rebuilt by running; eval replays are exported deliberately)
 data/llm_cache/
+
+# Scratch output from the CLI (examples/ is committed deliberately)
+/out/

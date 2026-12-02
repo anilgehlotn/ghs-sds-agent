@@ -21,6 +21,7 @@ from sds_agent.models import (
     SubstanceRecord,
     VerificationIssue,
 )
+from sds_agent.verification.compliance import FinalComplianceReport
 
 
 def merge_sections(left: dict[int, Any] | None, right: dict[int, Any] | None) -> dict[int, Any]:
@@ -67,6 +68,15 @@ class SDSState(BaseModel):
     """
 
     compliance: ComplianceReport | None = None
+    final_compliance: FinalComplianceReport | None = None
+    """L5's own report: the deterministic checks, the verdict and every reason behind it.
+
+    ``compliance`` is the document's field and carries only pass/fail, the issues and a
+    summary, because the shared models are not this issue's to change. The full L5 report is
+    what the renderers write to Appendix C and to the JSON, so it is kept beside it rather
+    than squeezed into it.
+    """
+
     manifest: RunManifest | None = None
     sds: SafetyDataSheet | None = None
 
