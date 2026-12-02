@@ -1,6 +1,6 @@
 id: m6_hydrogen_peroxide_30
 name: Hydrogen peroxide 30%
-description: Aqueous hydrogen peroxide, 30% w/w.
+description: Aqueous hydrogen peroxide, stabilised.
 components:
   - iupac_name: "hydrogen peroxide"
     concentration_pct: 30
@@ -8,4 +8,4 @@ components:
     concentration_pct: 70
     display_name: "water"
 concentration_basis: "w/w"
-note: "Concentrations to be updated to match SDS Section 3 of the ground-truth source"
+note: "Concentrations follow the documented policy: midpoint of each SDS concentration range; the main component takes the remainder so the total is 100 % w/w; water added where the SDS omits it."

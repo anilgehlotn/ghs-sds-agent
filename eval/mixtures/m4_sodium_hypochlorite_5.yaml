@@ -1,13 +1,13 @@
 id: m4_sodium_hypochlorite_5
-name: Sodium hypochlorite solution 5%
-description: Alkaline bleach solution.
+name: Sodium hypochlorite solution
+description: Aqueous sodium hypochlorite with free sodium hydroxide.
 components:
   - iupac_name: "sodium hypochlorite"
-    concentration_pct: 5
+    concentration_pct: 10
   - iupac_name: "sodium hydroxide"
-    concentration_pct: 0.5
+    concentration_pct: 1.5
   - iupac_name: "oxidane"
-    concentration_pct: 94.5
+    concentration_pct: 88.5
     display_name: "water"
 concentration_basis: "w/w"
-note: "Concentrations to be updated to match SDS Section 3 of the ground-truth source"
+note: "Concentrations follow the documented policy: midpoint of each SDS concentration range; the main component takes the remainder so the total is 100 % w/w; water added where the SDS omits it."

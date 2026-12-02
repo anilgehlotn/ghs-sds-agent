@@ -31,11 +31,52 @@ def test_mixture_loads(path: Path) -> None:
 
 @pytest.mark.parametrize("path", GROUND_TRUTH_FILES, ids=lambda p: p.stem)
 def test_ground_truth_loads(path: Path) -> None:
-    """Every ground-truth template loads, unfrozen and empty."""
+    """Every ground-truth record loads, frozen, sourced and complete.
+
+    These were filled from real supplier SDSs and frozen. The model's own validator requires a
+    frozen record to carry a source, a timestamp and expected hazards; this asserts the rest of
+    what makes one usable as a reference: a product name, a dated source with a local PDF, the
+    composition the SDS declared, and a label.
+    """
     truth = load_ground_truth(path)
     assert isinstance(truth, GroundTruth)
-    assert truth.frozen is False
-    assert truth.expected.hazards == []
+    assert truth.frozen is True
+    assert truth.frozen_at is not None
+    assert truth.product_name, "a reference needs to name the product it describes"
+    assert truth.expected.hazards, "a frozen record states what the SDS classified"
+    assert truth.expected.signal_word in ("Danger", "Warning")
+    assert truth.expected.pictograms
+    assert truth.composition_from_sds, "Section 3 is what the mixture file is derived from"
+
+    source = truth.sources[0]
+    assert source.supplier
+    assert source.jurisdiction == "EU CLP"
+    assert source.sds_revision_date is not None
+    assert source.url
+    assert source.local_file and source.local_file.endswith(".pdf")
+
+
+@pytest.mark.parametrize("path", GROUND_TRUTH_FILES, ids=lambda p: p.stem)
+def test_the_source_pdf_is_on_disk(path: Path) -> None:
+    """The PDF a record was read from must be findable, or the record cannot be rechecked.
+
+    The PDFs are not committed, so this is skipped where they are absent rather than failing a
+    clean checkout.
+    """
+    truth = load_ground_truth(path)
+    pdf = path.parent / "sds" / str(truth.sources[0].local_file)
+    if not pdf.parent.exists() or not any(pdf.parent.glob("*.pdf")):
+        pytest.skip("supplier PDFs are not committed")
+    assert pdf.exists(), f"{pdf} is named by the ground truth but not present"
+
+
+@pytest.mark.parametrize("path", GROUND_TRUTH_FILES, ids=lambda p: p.stem)
+def test_expected_hazards_are_internally_consistent(path: Path) -> None:
+    """No duplicated H-code, and every hazard carries a category."""
+    truth = load_ground_truth(path)
+    codes = [hazard.h_code for hazard in truth.expected.hazards]
+    assert len(codes) == len(set(codes)), f"duplicated H-code in {path.stem}"
+    assert all(hazard.category for hazard in truth.expected.hazards)
 
 
 def test_ids_match_one_to_one() -> None:

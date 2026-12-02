@@ -1,6 +1,6 @@
 id: m1_ethanol_70
-name: Ethanol 70%
-description: Aqueous ethanol, disinfectant strength.
+name: Ethanol 70% (v/v) aqueous
+description: Denatured-free ethanol in water, as supplied for disinfection and laboratory use.
 components:
   - iupac_name: "ethanol"
     concentration_pct: 70
@@ -8,4 +8,4 @@ components:
     concentration_pct: 30
     display_name: "water"
 concentration_basis: "w/w"
-note: "Concentrations to be updated to match SDS Section 3 of the ground-truth source"
+note: "Concentrations follow the documented policy: midpoint of each SDS concentration range; the main component takes the remainder so the total is 100 % w/w; water added where the SDS omits it."

@@ -1,43 +1,25 @@
 id: m6_hydrogen_peroxide_30
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m6_hydrogen_peroxide_30-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m6_hydrogen_peroxide_30.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Hydrogen peroxide ROTIPURAN® 30 %, p.a., ISO, stabilized"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Carl Roth"
+    product_number: "8070"
+    sds_revision_date: "2025-03-10"
+    jurisdiction: "EU CLP"
+    url: "https://api.carlroth.com/medias/SDB-8070-DE-EN.pdf?context=bWFzdGVyfHNlY3VyaXR5RGF0YXNoZWV0c3wzNTAwNDF8YXBwbGljYXRpb24vcGRmfGFETTVMMmczTmk4NU1qQTJOemszTlRNek1qRTBMMU5FUWw4NE1EY3dYMFJGWDBWT0xuQmtaZ3w3YjhiNzU3MzFlZjhlZjk2OGJlYjY2Njc5YTZlMzFlZDMyZmZlOTRiYWQ5ZWRjZTgzYmUyODIxZjJmNDFiNDBl"
+    local_file: "m6_carl_roth_8070.pdf"
+composition_from_sds:
+  - name: "Hydrogen peroxide solution ...%"
+    cas: "7722-84-1"
+    concentration_pct_or_range: "> 25 – < 35"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
+  hazards:
+    - {hazard_class: acute_toxicity_oral, category: "4", h_code: H302}
+    - {hazard_class: acute_toxicity_inhalation, category: "4", h_code: H332}
+    - {hazard_class: serious_eye_damage_irritation, category: "1", h_code: H318}
+  pictograms: [GHS05, GHS07]
+  signal_word: Danger
+  p_statements: [P280, P302+P352, P305+P351+P338, P310]
 source_disagreements: []
-
-notes: ""
+notes: "The mixture has no oxidising-liquid classification. H302+H332 is printed combined on the label. The Section 3 component row carries the pure-substance classification (Ox. Liq. 1, Skin Corr. 1A, STOT SE 3, Aquatic Chronic 3), which differs from the mixture's. Only a date of compilation is given (10.03.2025)."

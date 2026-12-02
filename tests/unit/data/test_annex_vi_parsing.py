@@ -162,7 +162,8 @@ def test_without_ec_matching_the_solution_entry_is_missed(script: Any, tmp_path:
 def test_multi_cas_row_matches_every_listed_isomer(script: Any, tmp_path: Path) -> None:
     """One row can cover several substances, each CAS tagged ``[n]``.
 
-    This is the xylene entry: index 601-022-00-9 lists o-, p- and m-xylene plus mixed xylene.
+    This is the xylene entry: index 601-022-00-9 lists o-, p- and m-xylene plus mixed xylene,
+    and all four are evaluation substances, so all four match the one row.
     """
     path = build_sheet(
         [
@@ -182,7 +183,7 @@ def test_multi_cas_row_matches_every_listed_isomer(script: Any, tmp_path: Path) 
     )
     found = script.read_rows(path, {})
     assert len(found) == 1
-    assert found[0]["matched_cas"] == ["106-42-3", "108-38-3", "95-47-6"]
+    assert found[0]["matched_cas"] == ["106-42-3", "108-38-3", "1330-20-7", "95-47-6"]
 
 
 @pytest.mark.parametrize(

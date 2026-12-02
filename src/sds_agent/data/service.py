@@ -26,13 +26,43 @@ from sds_agent.data.curated import (
 )
 from sds_agent.data.http import CachedHttpClient
 from sds_agent.data.pubchem import fetch_classifications
-from sds_agent.data.resolver import Identity, resolve_name
-from sds_agent.models import DataGap, PhysicalProperties, SubstanceRecord
+from sds_agent.data.resolver import COMPOUND_NAME_PATH, Identity, resolve_name
+from sds_agent.models import (
+    DataGap,
+    HazardClassification,
+    PhysicalProperties,
+    SubstanceRecord,
+)
 
 LIMITS_UNAVAILABLE_NOTE = (
     "no curated EU CLP Annex VI entry for this substance, so any specific concentration "
     "limits, M-factors or ATEs it has are missing and the generic limits will be used"
 )
+
+
+def _note_resolution_path(
+    classifications: list[HazardClassification], identity: Identity
+) -> list[HazardClassification]:
+    """Record in each SourceRef how the substance this data belongs to was identified.
+
+    Only when the identification took an unusual route. A record whose subject was found
+    through PubChem's substance namespace, or from a CAS number given instead of a name, is
+    attached to a different kind of identity claim than one found by compound name, and a
+    reviewer checking the provenance of a classification needs to see which.
+    """
+    note = identity.provenance_note
+    if not note or identity.resolution_path == COMPOUND_NAME_PATH:
+        return classifications
+    return [
+        item.model_copy(
+            update={
+                "source": item.source.model_copy(
+                    update={"reference": f"{item.source.reference} ({note})"}
+                )
+            }
+        )
+        for item in classifications
+    ]
 
 
 def _identity_record(identity: Identity) -> SubstanceRecord:
@@ -71,7 +101,7 @@ def get_substance(
         )
         return record.model_copy(
             update={
-                "classifications": classifications,
+                "classifications": _note_resolution_path(classifications, identity),
                 "specific_concentration_limits": limits,
                 "m_factors": m_factors,
                 "acute_toxicity_estimates": estimates,
@@ -98,7 +128,7 @@ def get_substance(
 
     return record.model_copy(
         update={
-            "classifications": classifications,
+            "classifications": _note_resolution_path(classifications, identity),
             "data_gaps": [*record.data_gaps, *gaps],
         }
     )

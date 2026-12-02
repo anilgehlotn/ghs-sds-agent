@@ -1,43 +1,40 @@
 id: m2_xylenes
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m2_xylenes-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m2_xylenes.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Xylene (isomeric mixture) for analysis EMSURE® ACS,ISO,Reag. Ph Eur"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Merck/Sigma-Aldrich"
+    product_number: "1.08297"
+    sds_revision_date: "2026-10-30"
+    jurisdiction: "EU CLP"
+    url: "https://www.sigmaaldrich.com/IN/en/sds/mm/1.08297?userType=anonymous"
+    local_file: "m2_merck_1.08297.pdf"
+composition_from_sds:
+  - name: "Xylene"
+    cas: "1330-20-7"
+    concentration_pct_or_range: ">= 90 - <= 100"
+  - name: "ethylbenzene"
+    cas: "100-41-4"
+    concentration_pct_or_range: ">= 2,5 - < 10"
+  - name: "Toluene"
+    cas: "108-88-3"
+    concentration_pct_or_range: ">= 0,1 - < 0,25"
+  - name: "benzene"
+    cas: "71-43-2"
+    concentration_pct_or_range: ">= 0,0025 - < 0,025"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
+  hazards:
+    - {hazard_class: flammable_liquid, category: "3", h_code: H226}
+    - {hazard_class: acute_toxicity_inhalation, category: "4", h_code: H332}
+    - {hazard_class: acute_toxicity_dermal, category: "4", h_code: H312}
+    - {hazard_class: skin_corrosion_irritation, category: "2", h_code: H315}
+    - {hazard_class: serious_eye_damage_irritation, category: "2", h_code: H319}
+    - {hazard_class: stot_single_exposure, category: "3", h_code: H335}
+    - {hazard_class: stot_single_exposure, category: "3", h_code: H336}
+    - {hazard_class: aspiration_hazard, category: "1", h_code: H304}
+    - {hazard_class: aquatic_chronic, category: "3", h_code: H412}
+  pictograms: [GHS02, GHS08, GHS07]
+  signal_word: Danger
+  p_statements: [P210, P273, P280, P301+P310, P303+P361+P353, P331]
 source_disagreements: []
-
-notes: ""
+notes: "Version 8.19, Print Date 02.12.2026. Header: GENERIC EU MSDS - NO COUNTRY SPECIFIC DATA - NO OEL DATA. Section 2.1 spells out the classes in words instead of CLP abbreviations. Section 2.2 prints symbols only; mapped to GHS02, GHS08, GHS07. P-code spaces removed. H312+H332 printed combined on the label. Concentrations in % w/w. Issued by Sigma-Aldrich Chemical Pvt Limited, Bangalore (India region), generic EU CLP version. Merck used because Carl Roth xylene SDSs (9713, 2662) do not list ethylbenzene."

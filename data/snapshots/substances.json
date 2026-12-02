@@ -6,10 +6,13 @@
       "100-41-4",
       "106-42-3",
       "108-38-3",
+      "108-88-3",
       "1310-73-2",
+      "1330-20-7",
       "50-00-0",
       "64-17-5",
       "67-56-1",
+      "71-43-2",
       "7647-01-0",
       "7681-52-9",
       "7722-84-1",
@@ -73,82 +76,7 @@
       "data_gaps": []
     },
     {
-      "input_name": "1,2-dimethylbenzene",
-      "resolved": true,
-      "cid": 7237,
-      "cas": "95-47-6",
-      "inchikey": "CTQNGGLPUBDAKN-UHFFFAOYSA-N",
-      "smiles": "CC1=CC=CC=C1C",
-      "molecular_formula": "C8H10",
-      "preferred_name": "O-Xylene",
-      "classifications": [
-        {
-          "hazard_class": "flammable_liquid",
-          "category": "3",
-          "h_code": "H226",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "acute_toxicity_inhalation",
-          "category": "4",
-          "h_code": "H332",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "acute_toxicity_dermal",
-          "category": "4",
-          "h_code": "H312",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "skin_corrosion_irritation",
-          "category": "2",
-          "h_code": "H315",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        }
-      ],
-      "specific_concentration_limits": [],
-      "m_factors": [],
-      "acute_toxicity_estimates": [],
-      "properties": {
-        "physical_state": null,
-        "flash_point_c": null,
-        "initial_boiling_point_c": null,
-        "ph": null
-      },
-      "data_gaps": [
-        {
-          "field": "classifications",
-          "component": "O-Xylene",
-          "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
-          "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
-        },
-        {
-          "field": "classifications",
-          "component": "O-Xylene",
-          "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
-          "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
-        }
-      ]
-    },
-    {
-      "input_name": "1,3-dimethylbenzene",
+      "input_name": "dimethylbenzene",
       "resolved": true,
       "cid": 7929,
       "cas": "108-38-3",
@@ -163,7 +91,7 @@
           "h_code": "H226",
           "source": {
             "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
             "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
           }
         },
@@ -173,7 +101,7 @@
           "h_code": "H332",
           "source": {
             "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
             "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
           }
         },
@@ -183,7 +111,7 @@
           "h_code": "H312",
           "source": {
             "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
             "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
           }
         },
@@ -193,7 +121,7 @@
           "h_code": "H315",
           "source": {
             "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
             "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
           }
         }
@@ -209,89 +137,20 @@
       },
       "data_gaps": [
         {
-          "field": "classifications",
-          "component": "M-Xylene",
-          "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
-          "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
+          "field": "cid",
+          "component": "dimethylbenzene",
+          "impact": "the name maps to 3 PubChem compounds (7929, 7237, 6850715); CID 7929 was used, and a different isomer would carry a different CAS number",
+          "recommendation": "supply the CAS number instead of the name, or name the specific isomer, if which one matters for this mixture"
         },
         {
           "field": "classifications",
           "component": "M-Xylene",
           "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
           "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
-        }
-      ]
-    },
-    {
-      "input_name": "1,4-dimethylbenzene",
-      "resolved": true,
-      "cid": 7809,
-      "cas": "106-42-3",
-      "inchikey": "URLKBWYHVLBVBO-UHFFFAOYSA-N",
-      "smiles": "CC1=CC=C(C=C1)C",
-      "molecular_formula": "C8H10",
-      "preferred_name": "P-Xylene",
-      "classifications": [
-        {
-          "hazard_class": "flammable_liquid",
-          "category": "3",
-          "h_code": "H226",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "acute_toxicity_inhalation",
-          "category": "4",
-          "h_code": "H332",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "acute_toxicity_dermal",
-          "category": "4",
-          "h_code": "H312",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        },
-        {
-          "hazard_class": "skin_corrosion_irritation",
-          "category": "2",
-          "h_code": "H315",
-          "source": {
-            "source_type": "clp_annex_vi",
-            "reference": "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
-            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
-          }
-        }
-      ],
-      "specific_concentration_limits": [],
-      "m_factors": [],
-      "acute_toxicity_estimates": [],
-      "properties": {
-        "physical_state": null,
-        "flash_point_c": null,
-        "initial_boiling_point_c": null,
-        "ph": null
-      },
-      "data_gaps": [
-        {
-          "field": "classifications",
-          "component": "P-Xylene",
-          "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
-          "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
         },
         {
           "field": "classifications",
-          "component": "P-Xylene",
+          "component": "M-Xylene",
           "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
           "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
         }
@@ -365,6 +224,187 @@
           "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
         }
       ]
+    },
+    {
+      "input_name": "toluene",
+      "resolved": true,
+      "cid": 1140,
+      "cas": "108-88-3",
+      "inchikey": "YXFVVABEGXRONW-UHFFFAOYSA-N",
+      "smiles": "CC1=CC=CC=C1",
+      "molecular_formula": "C7H8",
+      "preferred_name": "Toluene",
+      "classifications": [
+        {
+          "hazard_class": "flammable_liquid",
+          "category": "2",
+          "h_code": "H225",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "reproductive_toxicity",
+          "category": "2",
+          "h_code": "H361d",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "aspiration_hazard",
+          "category": "1",
+          "h_code": "H304",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "stot_single_exposure",
+          "category": "3",
+          "h_code": "H336",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "stot_repeated_exposure",
+          "category": "2",
+          "h_code": "H373",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "skin_corrosion_irritation",
+          "category": "2",
+          "h_code": "H315",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-021-00-3, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        }
+      ],
+      "specific_concentration_limits": [],
+      "m_factors": [],
+      "acute_toxicity_estimates": [],
+      "properties": {
+        "physical_state": null,
+        "flash_point_c": null,
+        "initial_boiling_point_c": null,
+        "ph": null
+      },
+      "data_gaps": [
+        {
+          "field": "classifications",
+          "component": "Toluene",
+          "impact": "Annex VI marks this as a minimum classification (*): the real classification may be more severe, and testing may be required to confirm it",
+          "recommendation": "check the substance's registration dossier for a more severe classification before relying on this one"
+        }
+      ]
+    },
+    {
+      "input_name": "benzene",
+      "resolved": true,
+      "cid": 241,
+      "cas": "71-43-2",
+      "inchikey": "UHOVQNZJYSORNB-UHFFFAOYSA-N",
+      "smiles": "C1=CC=CC=C1",
+      "molecular_formula": "C6H6",
+      "preferred_name": "Benzene",
+      "classifications": [
+        {
+          "hazard_class": "flammable_liquid",
+          "category": "2",
+          "h_code": "H225",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "carcinogenicity",
+          "category": "1A",
+          "h_code": "H350",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "germ_cell_mutagenicity",
+          "category": "1B",
+          "h_code": "H340",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "aspiration_hazard",
+          "category": "1",
+          "h_code": "H304",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "stot_repeated_exposure",
+          "category": "1",
+          "h_code": "H372",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "skin_corrosion_irritation",
+          "category": "2",
+          "h_code": "H315",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        },
+        {
+          "hazard_class": "serious_eye_damage_irritation",
+          "category": "2",
+          "h_code": "H319",
+          "source": {
+            "source_type": "clp_annex_vi",
+            "reference": "EU CLP Annex VI, index 601-020-00-8, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02",
+            "url": "https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp"
+          }
+        }
+      ],
+      "specific_concentration_limits": [],
+      "m_factors": [],
+      "acute_toxicity_estimates": [],
+      "properties": {
+        "physical_state": null,
+        "flash_point_c": null,
+        "initial_boiling_point_c": null,
+        "ph": null
+      },
+      "data_gaps": []
     },
     {
       "input_name": "chlorane",

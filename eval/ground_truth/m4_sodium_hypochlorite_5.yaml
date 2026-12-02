@@ -1,43 +1,31 @@
 id: m4_sodium_hypochlorite_5
-product_name: ""
-
-# Set to true only once every expected value below is copied from the source SDS.
-frozen: false
-frozen_at: null
-
-# TODO: one entry per SDS used. At least one is required before freezing.
-# - supplier: ""
-#   product_number: ""
-#   sds_revision_date: "YYYY-MM-DD"
-#   jurisdiction: "EU CLP"
-#   url: ""
-#   local_file: "sds/m4_sodium_hypochlorite_5-<supplier>.pdf"
-sources: []
-
-# TODO: copy from SDS Section 3, then update eval/mixtures/m4_sodium_hypochlorite_5.yaml to match.
-# - name: ""
-#   cas: ""
-#   concentration_pct_or_range: ""
-composition_from_sds: []
-
+product_name: "Sodium hypochlorite solution 5-10 % Cl, technical"
+frozen: true
+frozen_at: "2026-12-02"
+sources:
+  - supplier: "Carl Roth"
+    product_number: "6846"
+    sds_revision_date: "2025-03-10"
+    jurisdiction: "EU CLP"
+    url: "https://api.carlroth.com/medias/SDB-6846-DE-EN.pdf?context=bWFzdGVyfHNlY3VyaXR5RGF0YXNoZWV0c3wzNDYxNzl8YXBwbGljYXRpb24vcGRmfGFEVTJMMmd6Tmk4NU1qQTJOell3TlRjd09URXdMMU5FUWw4Mk9EUTJYMFJGWDBWT0xuQmtaZ3w4MWE2MDE2ZjAxOTdkMjJlNmVlNDg5M2IxNWE4ZjNmMzlhNDFjNDYzMTY5N2FhNjA5NWYyMGUyNzk0MjM1YjUy"
+    local_file: "m4_carl_roth_6846.pdf"
+composition_from_sds:
+  - name: "Sodium hypochlorite, solution ...% Cl active"
+    cas: "7681-52-9"
+    concentration_pct_or_range: "5 – 15"
+  - name: "Sodium hydroxide"
+    cas: "1310-73-2"
+    concentration_pct_or_range: "1 – < 2"
 expected:
-  # TODO: copy from SDS Section 2.1. hazard_class must be a HazardClass value;
-  # see README.md for the abbreviation mapping.
-  # - hazard_class: ""
-  #   category: ""
-  #   h_code: ""
-  hazards: []
-
-  # TODO: copy from SDS Section 2.2 (GHS01-GHS09).
-  pictograms: []
-
-  # TODO: copy from SDS Section 2.2 ("Danger", "Warning", or null if none).
-  signal_word: null
-
-  # TODO (optional): P-statement codes from SDS Section 2.2.
-  p_statements: []
-
-# TODO: note any point where two source SDSs disagree.
-source_disagreements: []
-
-notes: ""
+  hazards:
+    - {hazard_class: corrosive_to_metals, category: "1", h_code: H290}
+    - {hazard_class: skin_corrosion_irritation, category: "1B", h_code: H314}
+    - {hazard_class: serious_eye_damage_irritation, category: "1", h_code: H318}
+    - {hazard_class: aquatic_acute, category: "1", h_code: H400}
+    - {hazard_class: aquatic_chronic, category: "2", h_code: H411}
+  pictograms: [GHS05, GHS09]
+  signal_word: Danger
+  p_statements: [P273, P280, P301+P330+P331, P303+P361+P353, P305+P351+P338, P310]
+source_disagreements:
+  - "This SDS contradicts itself. Section 2.1 says Aquatic Chronic 2 / H411, but the Section 2.2 label lists H410 (and no H411). The hazards above follow 2.1."
+notes: "EUH031 is present ('Contact with acids liberates toxic gas'). Target was ~5 % available chlorine; this product is labelled 5-10 % Cl, and Section 3 gives 5 – 15 wt% for the hypochlorite solution. Only a date of compilation is given (10.03.2025)."
