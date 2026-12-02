@@ -1,0 +1,58 @@
+# Substances a source states do not meet GHS hazard criteria.
+#
+# WHY THIS FILE EXISTS
+#
+# A resolved substance with an empty classification list is ambiguous. It means either "we
+# looked and this substance has no hazards" or "no source we can reach carries its data", and
+# the two are byte-identical in a SubstanceRecord. The second is a silent under-classification:
+# the component contributes nothing to any mixture rule, so the sheet comes out with fewer
+# hazards than the mixture has, and nothing in the output says so.
+#
+# L5's `L5.components.hazard_data_present` check therefore treats an empty classification list
+# as a failure, and this file is the only way to say "no, that one really is unclassified".
+#
+# RULES FOR AN ENTRY
+#
+# 1. Every entry carries a `source` whose cited text *states* that the substance does not meet
+#    GHS hazard criteria. Not "we found no hazards" — a positive statement of absence.
+# 2. `statement` quotes that text verbatim. Never paraphrase it and never write it from memory.
+# 3. `dissent` records any part of the source that disagrees, where the source is a notified
+#    aggregate rather than a harmonised entry. A reviewer has to see the disagreement.
+# 4. Keyed by CAS number, which is what a SubstanceRecord is matched on. `names` lists the
+#    input names this project resolves to that CAS, for a record that has no CAS.
+#
+# An entry here suppresses a compliance failure, so it is exactly the place where a value
+# written from memory would do the most damage. If no such source can be found, the substance
+# does not belong in this file and the check is meant to fail.
+
+version: "2026-12-02"
+
+substances:
+  7732-18-5:
+    names:
+      - oxidane
+      - water
+    cid: 962
+    statement: >-
+      This chemical does not meet GHS hazard criteria for 99.5% (1866 of 1876) of all reports.
+    also_stated:
+      - "Not Classified"
+      - >-
+        Reported as not meeting GHS hazard criteria by 1866 of 1876 companies (only 0.5%
+        companies provided GHS information).
+      - >-
+        Reported as not meeting GHS hazard criteria per 1866 of 1876 reports by companies.
+    dissent: >-
+      The same aggregate records 7 notifications from 10 of 1876 reports that do carry hazard
+      statement codes. The source is ECHA's notified C&L inventory, not a harmonised Annex VI
+      entry: water has no Annex VI row, so no harmonised statement of non-classification
+      exists to cite. 99.5% is far above the 50% notifier threshold this project already
+      applies when accepting a classification from the same aggregate
+      (see src/sds_agent/data/service.py).
+    source:
+      source_type: pubchem
+      reference: >-
+        PubChem PUG-View, CID 962 (Water), "GHS Classification" section, relaying the European
+        Chemicals Agency C&L Inventory notifications for Water (EC 231-791-2), reference 87,
+        ECHA SourceID 69840. Retrieved copy committed at tests/fixtures/pugview_ghs_962.json.
+      url: https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/962/JSON?heading=GHS+Classification

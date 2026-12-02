@@ -130,6 +130,43 @@ def commit_note(commit: str, dirty: bool | None) -> str:
     return f"{commit} ({DIRTY_NOTES[dirty]})"
 
 
+INCOMPLETE_TAIL = (
+    "so they contributed nothing to the classification in Section 2. Treat the hazards shown "
+    "as incomplete."
+)
+"""The consequence every component warning shares, written once."""
+
+
+def component_warnings(compliance: Any) -> list[str]:
+    """One banner line per way a component can have counted for nothing.
+
+    Three lines rather than one, because the remedies differ: a name the resolver knows, a
+    concentration, or a source for the claim that the substance has no hazards.
+    """
+    lines = []
+    if compliance.unidentified_components:
+        lines.append(
+            "- **Unidentified component(s): "
+            + ", ".join(compliance.unidentified_components)
+            + f".** No hazard data was resolved for these, {INCOMPLETE_TAIL}"
+        )
+    if compliance.components_without_concentration:
+        lines.append(
+            "- **Component(s) with no concentration: "
+            + ", ".join(compliance.components_without_concentration)
+            + ".** Every mixture rule works on concentrations, so these were excluded from "
+            + f"all of them and {INCOMPLETE_TAIL}"
+        )
+    if compliance.components_without_hazard_data:
+        lines.append(
+            "- **No hazard classification found for: "
+            + ", ".join(compliance.components_without_hazard_data)
+            + ".** These were identified but carry no classification from any source, "
+            + f"{INCOMPLETE_TAIL}"
+        )
+    return lines
+
+
 def passed_banner(not_determined: int) -> str:
     """The banner for a document that passed every check.
 
@@ -158,6 +195,10 @@ def _header(run: RenderedRun) -> str:
             "before it is issued, for the following reasons:"
         )
         banner.append("")
+        # These come first, and are named in the banner rather than left to a reason further
+        # down. A component that counted for nothing means the hazards below may be missing
+        # one, and that is the one thing a reader must not take on trust from this document.
+        banner.extend(component_warnings(run.compliance))
         banner.extend(f"- {reason}" for reason in run.compliance.reasons)
     banner.extend(
         [

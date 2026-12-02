@@ -20,7 +20,7 @@
 | M2 | #12 | Verification + retry loop + auditor | done |
 | M2 | #13 | Supervisor final check + assembly | done |
 | M2 | #43 | Startup crash from the example .env; shared-semaphore hang | done |
-| M2 | #44 | An unrecognised component passes L5 with no hazards | todo |
+| M2 | #44 | An unrecognised component passes L5 with no hazards | done |
 | M2 | #45 | Purple Book grounding not connected in a default run | todo |
 | M2 | #41 | Margin units and the additivity divisor | todo |
 | M3 | #14 | FastAPI + SSE streaming | todo |
@@ -56,6 +56,26 @@
   OpenAI), plus a template mode that needs no key at all.
 - **#12** — verification layers L0 to L3 as a standalone `verify_sds`, and the independent
   auditor at L4.
+- **#44** — an eleventh L5 check, `L5.components.all_identified`. A component the resolver
+  does not know contributes nothing to any rule, so `hydrogen chloride` (the name on the
+  supplier SDS; the resolver knows the systematic `chlorane`) at 11.5 % in water produced a
+  document with no hazards, no signal word and no pictogram — and L5 approved it. The rule
+  engine had always recorded a `substance_record` data gap; nothing read it. The check now
+  fails, the status is `needs_review`, and the component is named in the Markdown banner
+  above the hazard table, on the CLI line as `unidentified: <names>`, and in the JSON as a
+  top-level `unidentified_components`. Two more routes to the same failure were then fixed in
+  the same issue, taking L5 to thirteen checks: `L5.components.all_concentrations_given`, for
+  a component supplied with no concentration — every mixture rule works on concentrations, so
+  it is excluded from all of them, and `L0.input.no_concentrations` only blocks when *nothing*
+  has one — and `L5.components.hazard_data_present`, for a component that resolves but carries
+  no classification from any source. The last one needed an exception table, because water is
+  in that state legitimately: `data/curated/known_not_classified.yaml` holds one entry per
+  substance a source *states* does not meet GHS hazard criteria, each quoting that source
+  verbatim, and the loader rejects an entry with no statement or no source reference. Water's
+  entry cites PubChem's relay of ECHA's C&L inventory for CID 962, whose retrieved copy is
+  committed at `tests/fixtures/pugview_ghs_962.json`. The other four data-gap kinds the six
+  mixtures produce stay advisory, because each one qualifies a hazard that is already stated
+  rather than hiding one.
 - **#43** — two bugs a code review of `main` found. `cp .env.example .env`, which the README
   tells a reader to run, made `Settings` unconstructable: a dotenv file cannot say "absent"
   except by leaving a value blank, and `LLM_FALLBACK_PROVIDER=` was read as `""`. Blank now
@@ -198,6 +218,15 @@ could be misled.
   `concentration − limit`, in percentage points. Appendix A therefore prints the number
   unlabelled and explains both readings in its preamble. Tracked in #41; fix before
   #15, which cannot put a mixed-unit number on a slider.
+- **The known-not-classified list rests on notified data, not a harmonised entry.** Water has
+  no Annex VI row, so no harmonised statement of non-classification exists to cite. Its entry
+  in `data/curated/known_not_classified.yaml` quotes PubChem's relay of ECHA's notified C&L
+  inventory — "This chemical does not meet GHS hazard criteria for 99.5% (1866 of 1876) of all
+  reports" — and the same aggregate records 7 notifications from 10 of 1876 reports that do
+  carry hazard codes. The entry states that dissent. 99.5% is far above the 50% notifier
+  threshold this project already applies when *accepting* a classification from the same
+  aggregate, so the two policies agree, but an entry in this file suppresses a compliance
+  failure and a reviewer should read it as a judgement rather than a fact.
 - **The concurrency limit is per `LLMClient`, not per process.** `LLM_MAX_CONCURRENCY` caps
   the calls in flight through one client's `CallGate`, and the agents, the auditor, the claim
   judge and the compliance reviewer each hold their own client. In the fixed graph they never

@@ -60,6 +60,9 @@ def generate(
                 "failed_checks": report.failed_check_ids,
                 "needs_review_sections": sorted(report.needs_review_sections),
                 "not_determined": run.not_determined_count,
+                "unidentified_components": list(report.unidentified_components),
+                "components_without_concentration": list(report.components_without_concentration),
+                "components_without_hazard_data": list(report.components_without_hazard_data),
                 "data_gaps": len(report.data_gaps),
                 "audit_findings": len(report.audit_findings),
                 "blocking_findings": len(report.blocking_audit_findings),
@@ -73,10 +76,34 @@ def generate(
                 f"{len(report.failed_checks)} failed check(s), "
                 f"{len(report.blocking_audit_findings)} blocking and "
                 f"{len(report.advisory_audit_findings)} advisory auditor finding(s), "
-                f"{len(report.data_gaps)} data gap(s) -> "
-                f"{written['json']}, {written['markdown']}"
+                f"{len(report.data_gaps)} data gap(s)"
+                + _component_notes(report)
+                + f" -> {written['json']}, {written['markdown']}"
             )
     return results
+
+
+def _component_notes(report: Any) -> str:
+    """The components that counted for nothing, named on the line a user reads."""
+    parts = [
+        (f"unidentified: {', '.join(report.unidentified_components)}"),
+        (f"no concentration: {', '.join(report.components_without_concentration)}"),
+        (f"no hazard data: {', '.join(report.components_without_hazard_data)}"),
+    ]
+    present = [
+        part
+        for part, names in zip(
+            parts,
+            (
+                report.unidentified_components,
+                report.components_without_concentration,
+                report.components_without_hazard_data,
+            ),
+            strict=True,
+        )
+        if names
+    ]
+    return "".join(f", {part}" for part in present)
 
 
 def _headline(run: Any) -> str:
