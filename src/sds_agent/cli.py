@@ -17,6 +17,7 @@ blocking — and 1 when an input could not be read.
 """
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -24,6 +25,7 @@ from typing import Any
 
 import yaml
 
+from sds_agent.llm.cache import ReplayMiss
 from sds_agent.models import Component, MixtureInput
 
 EVAL_REPORT_DIR = Path("eval/reports")
@@ -222,11 +224,55 @@ def run_baseline(
     else:
         settings = Settings(LLM_MODE=mode) if mode else Settings()
         report, raw = evaluate_baseline(runs=runs, settings=settings)
+
+    errored, total, first_error = run_failures(report)
+    if total and errored == total:
+        print(baseline_all_failed_message(total, first_error), file=sys.stderr)
+        return EXIT_ERROR
+
     written = write_baseline(report, raw, out_dir)
     if not quiet:
         print(summarise_baseline(report))
+        if errored:
+            print(
+                f"warning: {errored} of {total} run(s) failed ({first_error}); "
+                "the totals above are scored from the rest"
+            )
         print(f"-> {written['json']}, {written['markdown']}, {written['raw']}")
     return EXIT_OK
+
+
+def run_failures(report: Any) -> tuple[int, int, str]:
+    """How many of a baseline report's calls failed, out of how many, and the first reason.
+
+    The reason is the exception's class name alone. A report with one ``ReplayMiss`` in it and
+    a report with eighteen are different kinds of thing, and the count is what says which.
+    """
+    records = [record for result in report.results for record in result.runs]
+    failed = [record for record in records if record.error]
+    first = failed[0].error.split(":", 1)[0].strip() if failed else ""
+    return len(failed), len(records), first
+
+
+def baseline_all_failed_message(total: int, first_error: str) -> str:
+    """What to say when not one baseline call returned an answer.
+
+    Writing the report anyway was the bug: every run failing scores as 0 of 32 matched, and
+    ``recall 0%`` beside the system's 69 % reads as a measurement of the model rather than of
+    a cache that holds nothing for it. Nothing is written, and the exit status is non-zero.
+    """
+    detail = f" ({first_error})" if first_error else ""
+    lines = [
+        f"every one of the {total} baseline run(s) failed{detail}; no report was written.",
+        "A report built from nothing would print recall 0%, which reads as a result.",
+    ]
+    if first_error == "ReplayMiss":
+        lines.append(
+            "The committed cache at eval/llm_cache holds the section agents' responses, not "
+            "the baseline's. Rescore the recorded answers instead:"
+        )
+        lines.append("  uv run sds-agent baseline --from-raw eval/reports/baseline_raw.json")
+    return "\n".join(lines)
 
 
 def launch_ui(host: str, port: int, *, api: str) -> int:
@@ -416,8 +462,44 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+SCHEMA_IN_MISS = re.compile(r"no cached response for (\w+)")
+"""The schema name inside a ``ReplayMiss`` message, which is the agent output that was asked
+for. The message is built in ``llm.client``; if its wording changes this falls back to the
+whole message, which is still readable."""
+
+
+def replay_miss_message(miss: ReplayMiss) -> str:
+    """One line a reader can act on, in place of a traceback.
+
+    A replay miss is not a crash: it is the cache saying it was asked a question it never
+    recorded, which almost always means the inputs differ from the recorded run. The usual
+    difference is the retrieval index, because the prompts carry the passages it returns.
+    """
+    found = SCHEMA_IN_MISS.search(str(miss))
+    what = found.group(1) if found else "a request"
+    return (
+        f"No cached response for {what}. Replay needs the same inputs as the recorded run, "
+        "including the Purple Book index (see README (d)).\n"
+        f"  {miss}"
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the CLI and return its exit status."""
+    """Run the CLI and return its exit status.
+
+    ``ReplayMiss`` is caught here and nowhere else: the cache raising it is correct — replay
+    must fail rather than call out — and what the command line owes the reader is a sentence
+    instead of a stack trace.
+    """
+    try:
+        return run_command(argv)
+    except ReplayMiss as miss:
+        print(replay_miss_message(miss), file=sys.stderr)
+        return EXIT_ERROR
+
+
+def run_command(argv: Sequence[str] | None = None) -> int:
+    """Parse the arguments and run the command they name."""
     args = build_parser().parse_args(argv)
     if args.command == "serve":
         return serve(args.host, args.port, reload=args.reload)

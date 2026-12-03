@@ -154,7 +154,8 @@ Run on `gemini-3.5-flash-lite` (free tier); manifest in
 ## Quickstart
 
 Tested as written, in a fresh clone. Everything in (a) and (b) needs no API key, no Purple
-Book index and none of the hand-fetched files.
+Book index and none of the hand-fetched files. Replaying the real-model run is the one thing
+that does need the index, so it is in (d) with the rest of the full setup.
 
 ### a. No key, no downloads
 
@@ -170,14 +171,15 @@ m4_sodium_hypochlorite_5: verification passed, 40 field(s) not determined — 0 
 -> out/m4_sodium_hypochlorite_5.json, out/m4_sodium_hypochlorite_5.md
 ```
 
-`grounding: none, index not built` is the honest header on a machine without the retrieval
-index; the sheet is still produced, the agents are simply offered no passages. Six finished
-sheets are committed in [`examples/`](examples/), generated in template mode with the index
-built — so they carry Annex 3 citations and no Purple Book provision (see Limitations).
+`grounding: none, index not built` is the honest header on a machine without the index; the
+sheet is still produced, the agents are simply offered no passages. Six finished sheets are
+committed in [`examples/`](examples/), generated in template mode with the index built — so
+they carry Annex 3 citations and no Purple Book provision (see Limitations).
 
 ```bash
-uv run pytest -q    # all pass with no key, no index and no network; the tests that need the
-                    # index are skipped, and CI runs in exactly this state
+uv run pytest -q    # all pass with no key, no index and no network. Some are skipped, for
+                    # two reasons: they need the retrieval index, or they need the supplier
+                    # PDFs, which are not committed. CI runs in exactly this state.
 ```
 
 ### b. Reproduce the reported numbers with no key
@@ -192,19 +194,14 @@ uv run sds-agent eval --out out/reports
 uv run sds-agent baseline --from-raw eval/reports/baseline_raw.json --out out/reports
 # -> baseline 20/32 matched (recall 62%) against the system's 22/32 (69%);
 #    consistent on 3/6; 2 invented code(s); 0 call(s)
-
-# the same evaluation on the real model, replayed from the committed responses
-LLM_PROVIDER=gemini LLM_MODEL=gemini-3.5-flash-lite \
-LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache uv run sds-agent eval
 ```
 
-The first command is the thesis made operational: with no key and no index, the classification
-table in *Results a* comes out identical — same per-mixture H-codes, same totals, same category
-counts — in about three seconds, because the rule engine is a pure function of the component
-data. The second needs nothing either. The third reproduces the real-model run in *Results d*;
-`LLM_MODE=replay` needs no API key, since it never calls a provider and raises `ReplayMiss` on
-a miss, but it does need the index built (d below), because the cached prompts contain
-retrieved passages that an un-indexed run cannot send.
+Both work in a clean clone with nothing beyond `uv sync`. The first is the thesis made
+operational: the classification table in *Results a* comes out identical — same per-mixture
+H-codes, same totals, same category counts — in about three seconds, because the rule engine
+is a pure function of the component data and needs neither a model nor the index. Replaying
+the **real-model** run of *Results d* also needs no key, but it does need the index, so it is
+in (d).
 
 ### c. API and UI
 
@@ -228,6 +225,20 @@ uv run python scripts/build_curated_substances.py \
 uv run python scripts/build_substance_snapshot.py
 uv run python scripts/build_rag_index.py       # the retrieval index
 ```
+
+With the index built, the real-model run of *Results d* replays from the committed responses,
+still with no API key:
+
+```bash
+LLM_PROVIDER=gemini LLM_MODEL=gemini-3.5-flash-lite \
+LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache uv run sds-agent eval
+# -> 6 mixtures: 22/32 H-codes matched (recall 69%), 10 missing, 2 extra —
+#    supplier_self_classification: 5, engine_error: 4, data_gap: 3
+```
+
+`LLM_MODE=replay` never calls a provider: it serves the recorded answer or stops with a
+`ReplayMiss`. It needs the index because the cache key covers the prompt, and the prompt
+carries the retrieved passages — without them every lookup misses.
 
 For a real model, put a free Gemini key in `.env` as `GEMINI_API_KEY` and set
 `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`.
@@ -317,10 +328,11 @@ milliseconds. The UI classifies nothing and decides no status.
 - **One full run at a time** on the server, and the server holds the index lock while it runs.
 - **L5 cannot fully re-check a stored document** without the run's resolved substance records;
   re-verification has to be given them.
-- **The committed LLM cache breaks if an agent prompt changes.** Cache keys include the prompt,
-  so an edit turns a keyless replay into `ReplayMiss`. `sds-agent baseline --mode replay`
-  against the committed cache reports an empty result rather than failing loudly — use
-  `--from-raw` instead.
+- **The committed LLM cache breaks if an agent prompt changes.** Cache keys include the
+  prompt, so an edit turns a keyless replay into `ReplayMiss`. The committed cache holds the
+  section agents' responses, not the baseline's, so `sds-agent baseline --mode replay` against
+  it finds nothing; it now says so and writes no report, and `--from-raw` is the offline route
+  for the baseline.
 - **EUH statements are out of scope** — parsed, reported as not applicable, never classified.
 - **The model is a free-tier one** and ignores `temperature`, so its prose varies between runs.
   The classification does not.
@@ -345,8 +357,13 @@ examples/       six finished sheets · docs/  ARCHITECTURE, PROGRESS, problem st
 uv run pytest -q ; uv run ruff check .    # tests and lint
 uv run sds-agent eval                     # -> eval/reports/eval_results.{json,md}
 uv run sds-agent faults                   # -> eval/reports/fault_injection.{json,md}
-uv run sds-agent baseline                 # -> eval/reports/baseline.{json,md}
+uv run sds-agent baseline --from-raw eval/reports/baseline_raw.json
+                                          # -> eval/reports/baseline.{json,md}
 ```
+
+`eval` and `faults` make no provider calls. `baseline` without `--from-raw` does: it defaults
+to `--mode live` and classifies all six mixtures three times, because a cached repeat would
+answer from the first call and make the consistency measurement meaningless.
 
 ## Deliverables
 

@@ -116,3 +116,45 @@ def test_the_summary_separates_blocking_from_advisory_findings(tmp_path: Path, c
     assert result["blocking_findings"] == 0
     assert result["advisory_findings"] == result["audit_findings"] > 0
     assert "0 blocking and 9 advisory auditor finding(s)" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------------------
+# A replay miss is a message, not a stack trace (#22)
+# ------------------------------------------------------------------------------------------
+
+
+def test_a_replay_miss_is_one_message_and_a_non_zero_exit(monkeypatch, capsys) -> None:
+    """The cache is right to raise; the command line owes the reader a sentence.
+
+    A miss almost always means the inputs differ from the recorded run — usually the
+    retrieval index, because the prompts carry the passages it returns — so the message says
+    that rather than printing a traceback the reader has to interpret.
+    """
+    from sds_agent import cli
+    from sds_agent.llm.cache import ReplayMiss
+
+    def miss(_: object) -> int:
+        raise ReplayMiss(
+            "no cached response for HandlingExposureOutput from gemini/test at prompt "
+            "version v1. LLM_MODE=replay never calls a provider; run once with "
+            "LLM_MODE=cached to record it."
+        )
+
+    monkeypatch.setattr(cli, "run_command", miss)
+
+    assert cli.main(["eval"]) == EXIT_ERROR
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "No cached response for HandlingExposureOutput." in captured.err
+    assert "including the Purple Book index (see README (d))" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_the_replay_miss_message_survives_an_unfamiliar_wording() -> None:
+    """If the cache's wording changes, the guidance still prints."""
+    from sds_agent.cli import replay_miss_message
+    from sds_agent.llm.cache import ReplayMiss
+
+    message = replay_miss_message(ReplayMiss("something else entirely"))
+    assert "No cached response for a request." in message
+    assert "something else entirely" in message
