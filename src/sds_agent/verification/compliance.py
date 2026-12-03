@@ -998,10 +998,14 @@ class ComplianceReviewer:
     def __init__(self, client: Any, prompt_version: str = REVIEWER_PROMPT_VERSION) -> None:
         self.client = client
         self.prompt_version = prompt_version
+        self.exhausted = False
+        """True once every credentialled link was spent and the notes were skipped."""
 
     @property
     def model_name(self) -> str:
         """What the report records for the review."""
+        if self.exhausted:
+            return "no provider could answer; notes skipped"
         records = getattr(self.client, "records", None)
         if not records:
             return "configured model, not yet called"
@@ -1014,9 +1018,16 @@ class ComplianceReviewer:
         classification: MixtureClassification,
         report: FinalComplianceReport,
     ) -> list[str]:
-        """Up to five advisory sentences."""
+        """Up to five advisory sentences, or none when no credential could answer.
+
+        These notes move no verdict — L5's status is decided by the deterministic checks
+        above them — so an exhausted chain costs the run nothing but the notes themselves.
+        Returning an empty list is the honest outcome: the sheet then says the model review
+        produced no notes, rather than the run failing over an advisory step.
+        """
         from sds_agent.agents.auditor import classification_summary
         from sds_agent.agents.sections import run_async
+        from sds_agent.llm.client import AllProvidersExhausted
 
         checks = "\n".join(
             f"- {check.id}: {'passed' if check.passed else 'FAILED'} — {check.detail}"
@@ -1026,24 +1037,29 @@ class ComplianceReviewer:
             f"## SECTION {number}\n{sections[number].model_dump_json(indent=None)}"
             for number in sorted(sections)
         )
-        answer = run_async(
-            self.client.structured(
-                [
-                    {"role": "system", "content": REVIEWER_SYSTEM},
-                    {
-                        "role": "user",
-                        "content": (
-                            f"## STATUS (already decided)\n{report.status}\n\n"
-                            f"## DETERMINISTIC CHECKS\n{checks}\n\n"
-                            f"## CLASSIFICATION\n{classification_summary(classification)}\n\n"
-                            f"## THE DOCUMENT\n{document}"
-                        ),
-                    },
-                ],
-                ComplianceNotes,
-                prompt_version=self.prompt_version,
+        try:
+            answer = run_async(
+                self.client.structured(
+                    [
+                        {"role": "system", "content": REVIEWER_SYSTEM},
+                        {
+                            "role": "user",
+                            "content": (
+                                f"## STATUS (already decided)\n{report.status}\n\n"
+                                f"## DETERMINISTIC CHECKS\n{checks}\n\n"
+                                "## CLASSIFICATION\n"
+                                f"{classification_summary(classification)}\n\n"
+                                f"## THE DOCUMENT\n{document}"
+                            ),
+                        },
+                    ],
+                    ComplianceNotes,
+                    prompt_version=self.prompt_version,
+                )
             )
-        )
+        except AllProvidersExhausted:
+            self.exhausted = True
+            return []
         return list(answer.notes)[:5]
 
 

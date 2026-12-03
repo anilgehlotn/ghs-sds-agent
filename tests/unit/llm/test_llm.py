@@ -93,13 +93,22 @@ def test_an_invalid_answer_is_retried_once_with_the_error(tmp_path) -> None:
     assert llm.records[0].repaired is True
 
 
-def test_a_second_invalid_answer_is_an_error(tmp_path) -> None:
-    """Backing off will not fix a model that cannot produce the shape, so it raises."""
+def test_a_second_invalid_answer_ends_this_providers_turn(tmp_path) -> None:
+    """Two failures is the model saying it cannot produce the shape.
+
+    It is asked twice — once, and once more with the validation error quoted back — and no
+    more: backing off will not teach it a schema. With no other link configured the call
+    then ends, as :class:`UnusableOutput` inside the exhausted-chain signal. That the next
+    link *is* tried when there is one is
+    ``test_provider_chain.py``'s business.
+    """
     fake = FakeChatModel(answers=[{"wrong": 1}, {"still_wrong": 2}])
     llm = client(tmp_path, fake)
-    with pytest.raises(LLMError, match="did not return a valid Answer"):
+
+    with pytest.raises(LLMError, match="returned unusable output"):
         ask(llm)
-    assert fake.call_count == 2
+
+    assert fake.call_count == 2, "the answer and one repair, never a third"
 
 
 # ------------------------------------------------------------------------------------------

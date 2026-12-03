@@ -35,14 +35,46 @@ class Settings(BaseSettings):
     )
 
     GEMINI_API_KEY: str | None = None
+    GEMINI_API_KEY_2: str | None = None
     GROQ_API_KEY: str | None = None
+    GROQ_API_KEY_2: str | None = None
     ANTHROPIC_API_KEY: str | None = None
+    ANTHROPIC_API_KEY_2: str | None = None
     OPENAI_API_KEY: str | None = None
+    OPENAI_API_KEY_2: str | None = None
+    """A second key per provider, so one spent free-tier quota does not end a run.
+
+    Slot 1 keeps the name it has always had, so nothing existing has to be renamed. An empty
+    or absent slot is skipped at start-up with a line naming the variable — never its value.
+    """
 
     LLM_PROVIDER: LLMProvider = "template"
     LLM_MODEL: str = ""
+    LLM_PROVIDER_CHAIN: str = ""
+    """Providers to try in order, comma separated, e.g. ``gemini,groq,template``.
+
+    Each provider is tried against each of its key slots before the next provider, and the
+    chain always ends in ``template``, which needs no key — so a run always finishes and the
+    document says who wrote it. Left empty, the chain is built from ``LLM_PROVIDER`` and
+    ``LLM_FALLBACK_PROVIDER``, which is exactly what those two meant before, so an existing
+    configuration behaves identically.
+    """
+
+    LLM_MODEL_GEMINI: str = ""
+    LLM_MODEL_GROQ: str = ""
+    LLM_MODEL_ANTHROPIC: str = ""
+    LLM_MODEL_OPENAI: str = ""
+    """Per-provider model ids, for a chain that crosses vendors.
+
+    Unset, a provider uses ``LLM_MODEL``. Needed because ``gemini-3.5-flash-lite`` means
+    nothing to Groq, and a chain is useless if every link has to share one model name.
+    """
+
     LLM_FALLBACK_PROVIDER: LLMProvider | None = None
     LLM_FALLBACK_MODEL: str = ""
+    SDS_PUBLIC_DEMO: bool = False
+    """True on the hosted demo, which shows a notice saying what does and does not run there."""
+
     LLM_MODE: LLMMode = "cached"
     LLM_MAX_CONCURRENCY: int = 2
     LLM_TEMPERATURE: float = 0.0
@@ -64,9 +96,13 @@ class Settings(BaseSettings):
 
     @field_validator(
         "GEMINI_API_KEY",
+        "GEMINI_API_KEY_2",
         "GROQ_API_KEY",
+        "GROQ_API_KEY_2",
         "ANTHROPIC_API_KEY",
+        "ANTHROPIC_API_KEY_2",
         "OPENAI_API_KEY",
+        "OPENAI_API_KEY_2",
         "LLM_FALLBACK_PROVIDER",
         mode="before",
     )

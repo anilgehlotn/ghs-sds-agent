@@ -55,6 +55,36 @@ def provider_mode(settings: Settings) -> str:
     return f"{settings.LLM_PROVIDER}/{settings.LLM_MODEL}"
 
 
+def provider_status(settings: Settings) -> list[dict[str, object]]:
+    """The provider chain as names and a yes/no, safe to serve to anyone.
+
+    Every field here is derived from the *shape* of the configuration — which provider, which
+    slot, the name of the variable — and never from its contents. ``configured`` is the only
+    thing said about a key, and it is a boolean, so no amount of reading this endpoint can
+    recover a character of one.
+    """
+    from sds_agent.llm.chain import KEY_SLOTS, key_var, requested_providers
+    from sds_agent.llm.providers import NO_KEY_PROVIDERS
+
+    rows: list[dict[str, object]] = []
+    for provider, _model in requested_providers(settings):
+        if provider in NO_KEY_PROVIDERS:
+            rows.append({"provider": provider, "slot": 0, "key_var": "", "configured": True})
+            continue
+        for slot in range(1, KEY_SLOTS + 1):
+            name = key_var(provider, slot)
+            rows.append(
+                {
+                    "provider": provider,
+                    "slot": slot,
+                    "key_var": name,
+                    "configured": bool((getattr(settings, name, None) or "").strip()),
+                }
+            )
+    rows.append({"provider": "template", "slot": 0, "key_var": "", "configured": True})
+    return rows
+
+
 @dataclass
 class GroundingProvider:
     """The server's Purple Book grounding, reloaded while it has none.

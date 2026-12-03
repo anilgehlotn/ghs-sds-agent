@@ -151,6 +151,22 @@ Run on `gemini-3.5-flash-lite` (free tier); manifest in
   well formed and correctly cited to P280, which does list hearing protection, and wrong about
   the hazard. The fault injection above predicted exactly this gap.
 
+## Live demo
+
+TODO(deploy): add the Space URL once the Space is created.
+
+The hosted demo runs the real system: the deterministic rule engine does the classification,
+and the section agents write the prose through a provider chain — Gemini's two key slots,
+then the template link, which needs no key so a run always finishes. **It is not the full
+system.** The Purple Book index is not built there, so the prose is not grounded in it and
+Purple Book provision citations are not verified — L3 records that as a warning, which
+moves no verdict, so a demo run can still come back `approved`. The model is a free tier, so
+a spent quota falls back to templated prose, which the page, the sheet and the JSON manifest
+all say outright.
+
+For the whole thing — grounding, the committed evaluation, the replayable real-model run —
+run it locally per [Quickstart](#quickstart).
+
 ## Quickstart
 
 Tested as written, in a fresh clone. Everything in (a) and (b) needs no API key, no Purple

@@ -1,0 +1,48 @@
+# The same image, built from the working tree instead of from GitHub.
+#
+# It exists only so the real Dockerfile can be tested before main has the commit it would
+# clone. Everything below the source step is copied from `Dockerfile` and must stay in step
+# with it; this file is never uploaded to the Space.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/usr/local
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.9.18 /uv /usr/local/bin/uv
+
+RUN useradd -m -u 1000 user
+
+WORKDIR /app
+# The only difference from the Space image: the tree comes from the build context, which
+# .dockerignore has already stripped of .env, the caches and the index.
+COPY . /app
+
+RUN uv sync --frozen --no-dev
+
+RUN mkdir -p /app/out /app/data/cache /app/data/llm_cache \
+ && chown -R user:user /app
+
+ENV LLM_PROVIDER_CHAIN=gemini,template \
+    LLM_PROVIDER=gemini \
+    LLM_MODEL=gemini-3.5-flash-lite \
+    LLM_MODE=cached \
+    LLM_MAX_CONCURRENCY=2 \
+    SDS_PUBLIC_DEMO=1 \
+    LLM_CACHE_DIR=/app/data/llm_cache \
+    SDS_API_HOST=127.0.0.1 \
+    SDS_API_PORT=8000 \
+    PORT=7860
+
+USER user
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:7860/_stcore/health || exit 1
+
+ENTRYPOINT ["bash", "/app/deploy/start.sh"]

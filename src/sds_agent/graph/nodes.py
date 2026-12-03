@@ -538,9 +538,17 @@ def _models_used(agents: Sequence[SectionAgent]) -> dict[str, str]:
             used[agent.name] = TEMPLATE_MODEL if client is None else UNCALLED_MODEL
             continue
         latest = records[-1]
-        used[agent.name] = f"{latest.provider}/{latest.model}" + (
-            " (cached)" if latest.cache_hit else ""
-        )
+        # ``label`` carries the key slot as well as the provider: two keys for one vendor are
+        # two quotas, and a reader asking why a run fell back needs to know which was spent.
+        written = f"{latest.label}/{latest.model}"
+        if latest.cache_hit:
+            written += " (cached)"
+        elif latest.fallback_reason:
+            # The reason travels with the provenance rather than beside it, so a manifest
+            # read on its own still says why this is not what was configured. It is built by
+            # the client from error *types*, never from provider text, so it holds no key.
+            written += f" (after {latest.fallback_reason})"
+        used[agent.name] = written
     return used
 
 

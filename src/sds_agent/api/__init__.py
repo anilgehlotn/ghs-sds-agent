@@ -10,6 +10,7 @@ from sds_agent.api.models import (
     ClassifyResponse,
     HealthResponse,
     MixtureSummary,
+    ProviderStatus,
     SdsResponse,
     StoredRun,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "ClassifyResponse",
     "GroundingProvider",
     "HealthResponse",
+    "ProviderStatus",
     "MixtureSummary",
     "RunGate",
     "RunStore",

@@ -26,8 +26,10 @@ from sds_agent.ui import style, whatif
 from sds_agent.ui.client import ApiClient, unreachable_message
 from sds_agent.ui.data import (
     NODE_TONES,
+    PUBLIC_DEMO_NOTICE,
     SIGNAL_WORD_TONES,
     STATUS_TONES,
+    TEMPLATE_ONLY_NOTICE,
     RunProgress,
     banner_for,
     check_rows,
@@ -37,12 +39,14 @@ from sds_agent.ui.data import (
     dominant_unit,
     gap_rows,
     h_codes_of,
+    has_live_provider,
     hazard_views,
     input_rows,
     issue_rows,
     margin_groups,
     margin_label,
     not_determined_count,
+    provider_rows,
     signal_word_of,
     tightest_margin,
 )
@@ -65,6 +69,7 @@ def main() -> None:
     )
 
     health = _sidebar(client)
+    _demo_notice(health)
     _summary(st.session_state.get("progress"), st.session_state.get("document"))
     components = _mixture_picker(client)
     _run_section(client, components, health)
@@ -103,6 +108,32 @@ def _sidebar(client: ApiClient) -> dict[str, Any]:
         if st.button("Refresh status"):
             st.rerun()
         return health
+
+
+def _demo_notice(health: dict[str, Any]) -> None:
+    """On the hosted demo, say what runs here and what does not — before anything else.
+
+    Driven by ``/health``, not by this process's own environment: the UI and the API are two
+    processes and only one of them has the settings, so asking the server is the only way the
+    notice can be true. The provider table under it carries variable names and a yes/no and
+    never a key, which is what makes it safe to show to the public at all.
+    """
+    if not health:
+        return
+    if health.get("public_demo"):
+        st.info(PUBLIC_DEMO_NOTICE, icon=":material/public:")
+        rows = provider_rows(health)
+        if rows:
+            with st.expander(
+                f"Providers configured on this server ({len(rows)} link(s) in the chain)"
+            ):
+                st.caption(
+                    "Names and whether a key is set. No key, and no part of one, is ever "
+                    "sent to this page."
+                )
+                st.dataframe(rows, width="stretch", hide_index=True)
+    if not has_live_provider(health):
+        st.warning(TEMPLATE_ONLY_NOTICE, icon=":material/edit_note:")
 
 
 # ------------------------------------------------------------------------------------------

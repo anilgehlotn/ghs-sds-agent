@@ -25,6 +25,7 @@ from sds_agent.api.models import (
     ClassifyResponse,
     HealthResponse,
     MixtureSummary,
+    ProviderStatus,
     SdsResponse,
     StoredRun,
 )
@@ -34,6 +35,7 @@ from sds_agent.api.service import (
     RunStore,
     app_version,
     provider_mode,
+    provider_status,
 )
 from sds_agent.api.sse import KEEPALIVE_LINE, event_line, with_keepalive
 from sds_agent.config import Settings
@@ -122,6 +124,10 @@ def _register(app: FastAPI) -> None:
             mode=provider_mode(app.state.current_settings()),
             grounding=current.describe(),
             busy=app.state.gate.busy,
+            providers=[
+                ProviderStatus(**row) for row in provider_status(app.state.current_settings())
+            ],
+            public_demo=app.state.current_settings().SDS_PUBLIC_DEMO,
         )
 
     @app.get("/mixtures", response_model=list[MixtureSummary], tags=["status"])

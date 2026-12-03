@@ -139,23 +139,36 @@ class Auditor:
     prompt_version: str = AUDITOR_PROMPT_VERSION
     name: str = AUDITOR_NAME
     last_report: AuditReport | None = field(default=None)
+    exhausted: bool = False
+    """True once every credentialled link was spent and the deterministic audit stood in."""
 
     def review(
         self, sds: SafetyDataSheet, classification: MixtureClassification
     ) -> list[VerificationIssue]:
-        """Audit one draft and return its findings as L4 issues."""
-        report = (
-            self._template_report(sds, classification)
-            if self.client is None
-            else self._llm_report(sds, classification)
-        )
+        """Audit one draft and return its findings as L4 issues.
+
+        The deterministic audit is the last link here too. L4 is advisory — its findings go
+        to the supervisor and move no verdict — so a spent quota must not be the thing that
+        ends a run; the checks this class can make without a model still get made, and the
+        manifest records that is what happened.
+        """
+        from sds_agent.llm.client import AllProvidersExhausted
+
+        if self.client is None:
+            report = self._template_report(sds, classification)
+        else:
+            try:
+                report = self._llm_report(sds, classification)
+            except AllProvidersExhausted:
+                self.exhausted = True
+                report = self._template_report(sds, classification)
         self.last_report = report
         return [as_issue(finding) for finding in report.findings]
 
     @property
     def model_name(self) -> str:
         """What the manifest records for the audit."""
-        if self.client is None:
+        if self.client is None or self.exhausted:
             return TEMPLATE_MODEL
         records = getattr(self.client, "records", None)
         if not records:

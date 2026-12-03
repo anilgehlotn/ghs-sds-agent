@@ -688,3 +688,73 @@ def tightest_margin(derivations: Sequence[dict[str, Any]], *, unit: str) -> dict
     if not rows:
         return None
     return min(rows, key=lambda row: abs(float(row["margin_pct"])))
+
+
+# ------------------------------------------------------------------------------------------
+# The public demo notice
+# ------------------------------------------------------------------------------------------
+
+PUBLIC_DEMO_NOTICE = (
+    "Public demo \u2014 classification, H-codes and every number come from the deterministic "
+    "rule engine; section prose is written by an LLM on a free tier, with a fallback chain "
+    "that ends in templated prose (the chain configured here is listed below). The Purple "
+    "Book index is not loaded here, so prose is not grounded in it and Purple Book provision "
+    "citations are not verified \u2014 L3 reports that as a warning, not a failure. "
+    "Full system: see the GitHub README."
+)
+"""What the hosted demo says about itself, above everything else on the page.
+
+Shown only when the server reports ``public_demo``. A demo that looked like the full system
+would be a claim this project does not make: the rule engine is the same one, the prose is
+written on a free tier with no Purple Book behind it, and a reader comparing this sheet with
+the committed examples deserves to know which of those differences is which.
+
+Two things it is careful **not** to say.
+
+It does not claim the missing index makes runs end in ``needs_review``. Without a retriever
+L3 does not check provision citations at all: it records one ``L3.index.unavailable``
+finding at severity ``warning``, and a warning moves no verdict. A measured live demo run
+came back ``approved`` with no finding at any layer, so "the index is missing, therefore the
+sheet needs review" would be a false explanation offered for a real outcome \u2014 the worst
+kind of sentence to put on a page whose subject is traceability.
+
+It does not name the providers in the chain either. Which are configured is a property of
+the deployment, not of this sentence, and a notice naming Groq on a Space whose chain is
+``gemini,template`` would be wrong in the one place a reader looks to find out. The table
+under it reads the chain from ``/health``, so it is right by construction.
+"""
+
+TEMPLATE_ONLY_NOTICE = (
+    "No LLM key is configured on this server, so every section's prose comes from the "
+    "statements the rule engine selected, not from a model. The classification is unaffected."
+)
+"""Shown when the chain has no credentialled link at all. Says so rather than looking normal."""
+
+
+def provider_rows(health: dict[str, Any]) -> list[dict[str, Any]]:
+    """The provider chain from ``/health``, as a table: names and configured yes/no.
+
+    Nothing here is a key or part of one — the server sends a variable *name* and a boolean,
+    and this only reshapes them.
+    """
+    return [
+        {
+            "provider": str(row.get("provider", "")),
+            "key": f"key {row.get('slot')}" if row.get("slot") else "no key needed",
+            "variable": str(row.get("key_var") or "\u2014"),
+            "configured": "yes" if row.get("configured") else "no",
+        }
+        for row in health.get("providers") or []
+    ]
+
+
+def has_live_provider(health: dict[str, Any]) -> bool:
+    """Whether any credentialled link of the chain has its key set.
+
+    ``template`` needs no key and is always configured, so it is excluded: counting it would
+    turn "nothing is configured" into "something is", which is the exact confusion the
+    template-only notice exists to prevent.
+    """
+    return any(
+        row.get("configured") and row.get("key_var") for row in health.get("providers") or []
+    )
