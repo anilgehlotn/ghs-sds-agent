@@ -198,10 +198,9 @@ uv run sds-agent baseline --from-raw eval/reports/baseline_raw.json --out out/re
 
 Both work in a clean clone with nothing beyond `uv sync`. The first is the thesis made
 operational: the classification table in *Results a* comes out identical — same per-mixture
-H-codes, same totals, same category counts — in about three seconds, because the rule engine
-is a pure function of the component data and needs neither a model nor the index. Replaying
-the **real-model** run of *Results d* also needs no key, but it does need the index, so it is
-in (d).
+H-codes, same totals, same category counts — because the rule engine is a pure function of the
+component data and needs neither a model nor the index. Replaying the **real-model** run of
+*Results d* also needs no key, but it does need the index, so it is in (d).
 
 ### c. API and UI
 
@@ -243,9 +242,14 @@ carries the retrieved passages — without them every lookup misses.
 For a real model, put a free Gemini key in `.env` as `GEMINI_API_KEY` and set
 `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`.
 
-### e. If `import sds_agent` or `uv run sds-agent` fails after a change
+### e. Troubleshooting: `ModuleNotFoundError: No module named 'sds_agent'`
 
-The editable install is stale: `uv sync --reinstall-package sds-agent`.
+Prefix the command with `PYTHONPATH=src` — `PYTHONPATH=src uv run sds-agent generate …` —
+verified working here on macOS with Python 3.13, where plain `uv run sds-agent` fails. The
+editable install's `.pth` file inside `.venv` carries the macOS hidden flag, and Python 3.13
+skips hidden `.pth` files (`python -v` prints `Skipping hidden .pth file`), so `src/` never
+reaches `sys.path`. `uv sync --reinstall-package sds-agent` does not fix that case; it remains
+the remedy when the install is genuinely stale after a dependency change.
 
 ## How it works
 
