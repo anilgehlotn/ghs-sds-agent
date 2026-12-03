@@ -6,9 +6,10 @@
 
 - **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
 - **Grounding:** Purple Book index (1899 chunks)
+- **Retries:** none — every section was accepted on the first attempt
 - **Rule pack:** un-ghs-rev11-clp-aligned
-- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code 0dec6830125574124fb98c6e073e7671dd8c3cad (uncommitted changes)
-- **Run:** a5397db9-7198-4473-a4e4-615532a01bb0 at 2026-12-02T13:15:21.910565+00:00
+- **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); code c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00 (clean)
+- **Run:** ae603df6-59e5-4e74-ad6b-c1a48bfbbb2f at 2026-12-03T05:58:13.892443+00:00
 - **Input digest:** `585c934579b3e25960b99b048e56e9e137dec9248374de5ff1e715eacc2ca1bd`
 - **Substance data:** substances.json@8b01139c556c64e8
 
@@ -192,7 +193,7 @@ Component H-codes are each substance's own harmonised classification, which is n
 
 ## Section 16 — Other information
 
-- **Revision date:** 2026-12-02
+- **Revision date:** 2026-12-03
 
 **Data sources**
 

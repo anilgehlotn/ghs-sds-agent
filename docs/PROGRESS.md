@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ## Issues
 
@@ -28,10 +28,10 @@
 | M4 | #16 | Eval runner | done |
 | M4 | #17 | Baseline comparison | done |
 | M4 | #18 | Verifier fault injection | done |
-| M5 | #19 | Final README | todo |
-| M5 | #20 | Architecture note | todo |
+| M5 | #19 | Final README | done |
+| M5 | #20 | Architecture note | done |
 | M5 | #21 | Demo video | todo |
-| M5 | #22 | Final check + submission | todo |
+| M5 | #22 | Final check + submission | done |
 
 ### What each finished issue actually delivered
 
@@ -479,6 +479,36 @@
   reader sees first and template mode is what the system does with no credentials at all. Both
   are regenerated on a clean commit at #22.
 
+- **#22** — the committed outputs regenerated on a clean commit, every number re-checked
+  against the version it replaced. `examples/` — all six, `LLM_PROVIDER=template` with every
+  key unset: identical sheets apart from the provenance header, the Section 16 revision date
+  and the new `Retries:` line. `eval/reports/eval_results.{md,json}` — the keyless Gemini
+  replay (`LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache`, `.env` moved aside): totals,
+  per-mixture H-codes, L5 statuses and mismatch categories all unchanged, the only diffs
+  being the timestamps, the elapsed times and `llm_mode` now reading `replay` rather than
+  `cached` — which is what the README's documented command actually runs. 0 provider calls
+  and nothing written to the cache. `eval/reports/baseline.{md,json}` — rescored with
+  `--from-raw`: every figure identical, timestamp aside, and `baseline_raw.json` byte-identical
+  and so left untouched. `eval/reports/fault_injection.{md,json}` — `sds-agent faults`: 19 of
+  26 caught, 19/21 designed-for, 0/5 not, unchanged. `rag_retrieval.md` needed no regeneration
+  and was left alone.
+
+  **Eight of the nine manifests now record `git_dirty: false` at the HEAD commit**; every
+  committed output previously carried a dirty tree and a stale commit. The ninth is
+  `baseline.json`, and deliberately: `rescore_from_raw` carries the *original* run's manifest
+  forward, because the commit and dirty flag belong to the run that made the model's answers,
+  not to the rescoring. Making it read HEAD would mean claiming this commit produced answers
+  it never called for. `rescored_from` records the rebuild instead.
+
+  **An environment fault worth recording.** `uv run sds-agent` failed with
+  `ModuleNotFoundError: No module named 'sds_agent'` on a working install. uv marks `.venv`
+  hidden on macOS, the flag lands on the editable install's `.pth` file, and Python 3.13 skips
+  hidden `.pth` files outright — so the install never reaches `sys.path` and every `uv run`
+  re-applies the flag. `PYTHONPATH=src .venv/bin/python -m sds_agent` is the way round it. The
+  README's stale-install remedy (`uv sync --reinstall-package sds-agent`) does not fix this
+  one.
+
+
 ## Current focus
 
 #17 — the baseline comparison, which is now unblocked: a Gemini key was configured during #15,
@@ -598,14 +628,22 @@ could be misled.
 
 - If `import sds_agent` fails after a dependency change, the editable install is stale:
   `uv sync --reinstall-package sds-agent`.
-- **`sds-agent baseline --mode replay` against a cache with no baseline entries writes a 0 %
-  report instead of failing.** The committed `eval/llm_cache` holds the section agents'
-  responses, not the baseline's, so every run records a `ReplayMiss` in
-  `results[].runs[].error` and the runner then reports `baseline 0/32 matched (recall 0%) …
-  0 call(s)` as though that were a measurement. A reviewer following that path reads a 0 %
-  baseline for a run that never happened. `--from-raw eval/reports/baseline_raw.json`
-  reproduces the real figures and is what #19's README documents. The fix is for the runner to
-  refuse to write a report when every run errored. **To be fixed in #22.**
+- ~~**`sds-agent baseline --mode replay` against a cache with no baseline entries writes a
+  0 % report instead of failing.**~~ **Fixed in #22.** The committed `eval/llm_cache` holds the
+  section agents' responses, not the baseline's, so every run recorded a `ReplayMiss` in
+  `results[].runs[].error` and the runner reported `baseline 0/32 matched (recall 0%) …
+  0 call(s)` as though that were a measurement. `run_baseline` now counts the failed runs
+  before writing: all of them failed means no report is written, the count and the first error
+  type are printed to stderr, and the exit status is 1. A partial failure still scores, with
+  the failed count printed beside the totals. `--from-raw eval/reports/baseline_raw.json`
+  remains the offline route to the real figures.
+- **mypy: 16 errors, and it is not in CI** (CI runs ruff, ruff format and pytest). The current
+  baseline, measured on #22's branch under Python 3.11: 6 in `graph/builder.py` (LangGraph's
+  `add_node` signature), 3 in `llm/providers.py` (`SecretStr` versus `str`), and one each in
+  `rule_engine/physical.py:97`, `data/service.py:114`, `evaluation/faults.py:445`,
+  `evaluation/fault_runner.py:369`, `rag/retriever.py:103` (`rank_bm25` has no stubs),
+  `agents/base.py:176` and `cli.py:223`. None is a runtime fault; most are third-party
+  signatures the annotations cannot satisfy without casts that would hide real errors.
 - The resolver cannot return CAS 1330-20-7 from the name `dimethylbenzene`. PubChem has no
   compound record for a mixture of isomers and standardises the substance to one constituent,
   so m2's xylene resolves to CAS 108-38-3. The Annex VI row (601-022-00-9) covers both CAS

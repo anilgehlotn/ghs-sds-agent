@@ -7,8 +7,8 @@
   "components_without_concentration": [],
   "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "2421fe0a-d16f-4b6d-aadd-b5295d8b0769",
-    "created_at": "2026-12-02T13:15:24.021558+00:00",
+    "run_id": "ec3d7813-ea73-4820-9bcc-286318cba530",
+    "created_at": "2026-12-03T05:58:15.625499+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -17,6 +17,7 @@
       "tox_eco_reg": "template"
     },
     "grounding": "Purple Book index (1899 chunks)",
+    "retries": {},
     "prompt_versions": {
       "emergency_response": "v1",
       "handling_exposure": "v1",
@@ -28,8 +29,8 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "0dec6830125574124fb98c6e073e7671dd8c3cad",
-      "git_dirty": true
+      "git_commit": "c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00",
+      "git_dirty": false
     }
   },
   "document": {
@@ -571,7 +572,7 @@
       ]
     },
     "section_16": {
-      "revision_date": "2026-12-02",
+      "revision_date": "2026-12-03",
       "data_sources": [
         "UN GHS Rev.11 (Purple Book)",
         "EU CLP Annex VI, index 008-003-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02"
@@ -754,6 +755,77 @@
       "total": 8,
       "errors": 0,
       "warnings": 8
+    },
+    "not_determined_count": 48,
+    "not_determined_by_section": {
+      "1": [
+        "recommended_use",
+        "restrictions_on_use",
+        "supplier_details",
+        "emergency_phone"
+      ],
+      "4": [
+        "inhalation",
+        "skin_contact"
+      ],
+      "5": [
+        "suitable_media",
+        "unsuitable_media"
+      ],
+      "6": [
+        "environmental_precautions",
+        "containment_and_cleanup"
+      ],
+      "7": [
+        "storage_conditions",
+        "incompatibilities"
+      ],
+      "8": [
+        "control_parameters",
+        "engineering_controls",
+        "respiratory_protection"
+      ],
+      "9": [
+        "properties[0]:Physical state",
+        "properties[1]:Colour",
+        "properties[2]:Odour",
+        "properties[3]:pH",
+        "properties[4]:Melting point/freezing point",
+        "properties[5]:Initial boiling point and boiling range",
+        "properties[6]:Flash point",
+        "properties[7]:Evaporation rate",
+        "properties[8]:Flammability",
+        "properties[9]:Vapour pressure",
+        "properties[10]:Vapour density",
+        "properties[11]:Relative density",
+        "properties[12]:Solubility",
+        "properties[13]:Partition coefficient: n-octanol/water",
+        "properties[14]:Auto-ignition temperature",
+        "properties[15]:Decomposition temperature",
+        "properties[16]:Kinematic viscosity"
+      ],
+      "10": [
+        "reactivity",
+        "chemical_stability",
+        "hazardous_reactions",
+        "conditions_to_avoid",
+        "incompatible_materials",
+        "decomposition_products"
+      ],
+      "12": [
+        "ecotoxicity",
+        "persistence_degradability",
+        "bioaccumulation",
+        "mobility",
+        "other_effects"
+      ],
+      "14": [
+        "un_number",
+        "proper_shipping_name",
+        "transport_hazard_class",
+        "packing_group",
+        "environmental_hazards"
+      ]
     },
     "audit_findings": [
       {

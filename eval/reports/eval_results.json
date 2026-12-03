@@ -1,24 +1,24 @@
 {
-  "created_at": "2026-12-02T20:15:05.225469Z",
+  "created_at": "2026-12-03T05:59:13.608010Z",
   "manifest": {
     "mode": "llm",
     "models": {
       "identification_hazards": "template",
-      "emergency_response": "gemini/gemini-3.5-flash-lite",
-      "handling_exposure": "gemini/gemini-3.5-flash-lite",
-      "tox_eco_reg": "gemini/gemini-3.5-flash-lite"
+      "emergency_response": "gemini/gemini-3.5-flash-lite (cached)",
+      "handling_exposure": "gemini/gemini-3.5-flash-lite (cached)",
+      "tox_eco_reg": "gemini/gemini-3.5-flash-lite (cached)"
     },
     "grounding": "Purple Book index (1899 chunks)",
     "llm_provider": "gemini",
     "llm_model": "gemini-3.5-flash-lite",
-    "llm_mode": "cached",
+    "llm_mode": "replay",
     "rule_pack": "un-ghs-rev11-clp-aligned",
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
       "substance_snapshot_id": "substances.json@8b01139c556c64e8",
-      "git_commit": "bddf93961bd61ae20565464f80921f9328d271cd",
-      "git_dirty": true
+      "git_commit": "c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00",
+      "git_dirty": false
     }
   },
   "results": [
@@ -208,7 +208,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 9.401,
+      "elapsed_seconds": 2.018,
       "fields_filled": 26,
       "fields_total": 76
     },
@@ -442,7 +442,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 6.869,
+      "elapsed_seconds": 0.47,
       "fields_filled": 40,
       "fields_total": 86
     },
@@ -650,7 +650,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 9.324,
+      "elapsed_seconds": 0.52,
       "fields_filled": 32,
       "fields_total": 79
     },
@@ -860,7 +860,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.867,
+      "elapsed_seconds": 0.709,
       "fields_filled": 37,
       "fields_total": 80
     },
@@ -1133,7 +1133,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 45.123,
+      "elapsed_seconds": 0.832,
       "fields_filled": 44,
       "fields_total": 90
     },
@@ -1325,7 +1325,7 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 7.326,
+      "elapsed_seconds": 0.217,
       "fields_filled": 29,
       "fields_total": 79
     }
@@ -1564,10 +1564,10 @@
         "hydrogen chloride"
       ],
       "h_codes": [],
-      "elapsed_seconds": 39.265
+      "elapsed_seconds": 0.029
     }
   ],
   "categories_path": "eval/mismatch_categories.yaml",
-  "elapsed_seconds": 118.38,
+  "elapsed_seconds": 5.0,
   "schema": "sds-agent/eval-results/v1"
 }

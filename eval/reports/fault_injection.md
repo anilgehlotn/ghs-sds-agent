@@ -1,6 +1,6 @@
 # Fault injection — what the verification layers catch
 
-Generated 2026-12-02T18:57:48.956856+00:00 in 2.32 s. 26 faults from `eval/faults.yaml`, each applied to a copy of a finished document from the evaluation mixtures.
+Generated 2026-12-03T06:00:37.087827+00:00 in 2.06 s. 26 faults from `eval/faults.yaml`, each applied to a copy of a finished document from the evaluation mixtures.
 
 **This run**
 
@@ -9,7 +9,7 @@ Generated 2026-12-02T18:57:48.956856+00:00 in 2.32 s. 26 faults from `eval/fault
 - **Layers run:** L0, L1, L2, L3, L4 (deterministic), L5
 - **Layers off (no provider key):** L3 claim support (needs a provider key), L4 model review (needs a provider key)
 - **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025)
-- **Code:** fb4ac3f4121520f594c6a46ee3c1205bbda4e6fe (uncommitted changes)
+- **Code:** c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00 (clean)
 
 A fault counts as **caught** only if it produced an error-level finding, or an L5 verdict of `needs_review`, that the clean document did not already have. Advisory auditor notes and stated absences are on the clean document too, so attributing them to a fault would inflate the result. The expected layer in `eval/faults.yaml` was written before the run and is not edited afterwards.
 

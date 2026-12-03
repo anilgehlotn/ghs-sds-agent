@@ -12,9 +12,16 @@ Three modes, because a cache is three different tools here:
   honest: it cannot quietly reach the network and bill a different answer than the one that
   was reviewed.
 
-TODO (#16, the evaluation runner): add an export command that copies the entries one eval run
-touched into a committed fixture directory, so a reviewer can replay the exact responses a
-reported score came from. Until then the cache is local and git-ignored.
+Two cache directories, for two purposes. ``data/llm_cache/`` is the working cache: local,
+git-ignored, rebuilt by running. ``eval/llm_cache/`` is committed, and holds the responses the
+reported evaluation was scored from, so a reviewer with no API key can replay that exact run
+with ``LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache``. It holds the section agents' responses
+only; the baseline's recorded answers are in ``eval/reports/baseline_raw.json`` instead, which
+``sds-agent baseline --from-raw`` rescores.
+
+Because the key covers the messages, and the messages carry the passages the retriever
+returned, a replay needs the same retrieval index as the recorded run. Without it the prompts
+differ and every lookup misses.
 """
 
 import hashlib

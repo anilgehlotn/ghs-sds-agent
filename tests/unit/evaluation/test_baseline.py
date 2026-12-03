@@ -7,8 +7,10 @@ from a case-mangled real one, and that the published numbers can be rebuilt from
 answers — which is how a reviewer with no key checks them.
 """
 
+import datetime as dt
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -207,3 +209,102 @@ def test_the_system_scores_better_than_the_baseline_on_the_same_inputs() -> None
     report, _raw = rescore_from_raw(raw_path)
     assert report.system_totals.matched >= report.baseline_totals.matched
     assert report.system_totals.extra <= report.baseline_totals.extra
+
+
+# ------------------------------------------------------------------------------------------
+# A run where the calls failed is not a measurement (#22)
+# ------------------------------------------------------------------------------------------
+
+
+def _report_with_errors(errored: int, total: int) -> Any:
+    """A baseline report whose first ``errored`` of ``total`` runs carry a ReplayMiss."""
+    from sds_agent.evaluation.baseline import (
+        BaselineReport,
+        BaselineResult,
+        RunRecord,
+    )
+    from sds_agent.evaluation.runner import CodeComparison, Totals
+
+    runs = [
+        RunRecord(run=index + 1, error="ReplayMiss: no cached response for BaselineAnswer")
+        if index < errored
+        else RunRecord(run=index + 1, h_codes=["H225"])
+        for index in range(total)
+    ]
+    return BaselineReport(
+        created_at=dt.datetime.now(dt.UTC),
+        manifest={
+            "provider": "gemini",
+            "model": "test-model",
+            "llm_mode": "replay",
+            "prompt_version": "baseline-v1",
+            "runs_per_mixture": total,
+            "grounding": "none, index not built",
+            "git_commit": "0" * 40,
+            "git_dirty": False,
+        },
+        results=[
+            BaselineResult(
+                id="m1_ethanol_70",
+                expected=["H225"],
+                runs=runs,
+                comparison=CodeComparison(expected=["H225"], ours=[]),
+            )
+        ],
+        baseline_totals=Totals(mixtures=1, expected=1, ours=1, matched=1),
+        system_totals=Totals(mixtures=1, expected=1, ours=1, matched=1),
+    )
+
+
+def test_run_failures_counts_the_calls_that_errored() -> None:
+    """The count is over every run of every mixture, with the first reason named."""
+    from sds_agent.cli import run_failures
+
+    assert run_failures(_report_with_errors(2, 3)) == (2, 3, "ReplayMiss")
+    assert run_failures(_report_with_errors(0, 3)) == (0, 3, "")
+
+
+def test_a_baseline_where_every_run_failed_writes_nothing_and_exits_non_zero(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    """Reporting recall 0% for a run that never happened is the bug this prevents.
+
+    Every call failing is not a baseline scoring zero; it is no baseline at all, and the
+    report would read as a measurement of the model rather than of an empty cache.
+    """
+    from sds_agent import cli
+
+    report = _report_with_errors(3, 3)
+    monkeypatch.setattr(
+        "sds_agent.evaluation.baseline.evaluate_baseline",
+        lambda **_: (report, {"schema": "test", "results": []}),
+    )
+
+    status = cli.run_baseline(tmp_path, runs=3, mode="replay")
+
+    assert status == cli.EXIT_ERROR
+    assert not list(tmp_path.iterdir()), "no report may be written when nothing succeeded"
+    error = capsys.readouterr().err
+    assert "every one of the 3 baseline run(s) failed (ReplayMiss)" in error
+    assert "no report was written" in error
+    assert "--from-raw" in error
+
+
+def test_a_baseline_where_some_runs_failed_reports_the_count(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    """A partial failure still scores, and says how much of it is missing."""
+    from sds_agent import cli
+
+    report = _report_with_errors(1, 3)
+    monkeypatch.setattr(
+        "sds_agent.evaluation.baseline.evaluate_baseline",
+        lambda **_: (report, {"schema": "test", "results": []}),
+    )
+
+    status = cli.run_baseline(tmp_path, runs=3, mode="replay")
+
+    assert status == cli.EXIT_OK
+    assert (tmp_path / "baseline.json").exists()
+    out = capsys.readouterr().out
+    assert "1 of 3 run(s) failed (ReplayMiss)" in out
