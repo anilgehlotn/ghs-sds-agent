@@ -7,8 +7,8 @@
   "components_without_concentration": [],
   "components_without_hazard_data": [],
   "manifest": {
-    "run_id": "a5397db9-7198-4473-a4e4-615532a01bb0",
-    "created_at": "2026-12-02T13:15:21.910565+00:00",
+    "run_id": "ae603df6-59e5-4e74-ad6b-c1a48bfbbb2f",
+    "created_at": "2026-12-03T05:58:13.892443+00:00",
     "mode": "template",
     "models": {
       "emergency_response": "template",
@@ -17,6 +17,7 @@
       "tox_eco_reg": "template"
     },
     "grounding": "Purple Book index (1899 chunks)",
+    "retries": {},
     "prompt_versions": {
       "emergency_response": "v1",
       "handling_exposure": "v1",
@@ -28,8 +29,8 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "0dec6830125574124fb98c6e073e7671dd8c3cad",
-      "git_dirty": true
+      "git_commit": "c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00",
+      "git_dirty": false
     }
   },
   "document": {
@@ -785,7 +786,7 @@
       ]
     },
     "section_16": {
-      "revision_date": "2026-12-02",
+      "revision_date": "2026-12-03",
       "data_sources": [
         "UN GHS Rev.11 (Purple Book)",
         "EU CLP Annex VI, index 601-022-00-9, ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025), retrieved 2026-12-02 (no PubChem compound record for this name; identified through PubChem's substance namespace, which carries mixtures of isomers)",
@@ -963,6 +964,67 @@
       "total": 7,
       "errors": 0,
       "warnings": 7
+    },
+    "not_determined_count": 40,
+    "not_determined_by_section": {
+      "1": [
+        "recommended_use",
+        "restrictions_on_use",
+        "supplier_details",
+        "emergency_phone"
+      ],
+      "4": [
+        "ingestion"
+      ],
+      "5": [
+        "unsuitable_media"
+      ],
+      "6": [
+        "environmental_precautions",
+        "containment_and_cleanup"
+      ],
+      "8": [
+        "control_parameters"
+      ],
+      "9": [
+        "properties[0]:Physical state",
+        "properties[1]:Colour",
+        "properties[2]:Odour",
+        "properties[3]:pH",
+        "properties[4]:Melting point/freezing point",
+        "properties[5]:Initial boiling point and boiling range",
+        "properties[6]:Flash point",
+        "properties[7]:Evaporation rate",
+        "properties[8]:Flammability",
+        "properties[9]:Vapour pressure",
+        "properties[10]:Vapour density",
+        "properties[11]:Relative density",
+        "properties[12]:Solubility",
+        "properties[13]:Partition coefficient: n-octanol/water",
+        "properties[14]:Auto-ignition temperature",
+        "properties[15]:Decomposition temperature",
+        "properties[16]:Kinematic viscosity"
+      ],
+      "10": [
+        "reactivity",
+        "chemical_stability",
+        "hazardous_reactions",
+        "decomposition_products"
+      ],
+      "12": [
+        "ecotoxicity",
+        "persistence_degradability",
+        "bioaccumulation",
+        "mobility",
+        "other_effects"
+      ],
+      "14": [
+        "un_number",
+        "proper_shipping_name",
+        "transport_hazard_class",
+        "packing_group",
+        "environmental_hazards"
+      ]
     },
     "audit_findings": [
       {

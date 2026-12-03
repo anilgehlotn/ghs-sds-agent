@@ -1,6 +1,6 @@
 # Baseline — the same model, the same inputs, no rule engine
 
-Generated 2026-12-02T20:12:56.660450+00:00 in 0 s. 0 provider call(s), 0 served from cache.
+Generated 2026-12-03T05:59:49.910256+00:00 in 0 s. 0 provider call(s), 0 served from cache.
 
 **This run**
 

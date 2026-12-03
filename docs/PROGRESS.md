@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ## Issues
 
@@ -31,7 +31,7 @@
 | M5 | #19 | Final README | done |
 | M5 | #20 | Architecture note | done |
 | M5 | #21 | Demo video | todo |
-| M5 | #22 | Final check + submission | todo |
+| M5 | #22 | Final check + submission | done |
 
 ### What each finished issue actually delivered
 
@@ -478,6 +478,36 @@
   `eval/llm_cache` with no key; `examples/` stay **template mode**, because they are what a
   reader sees first and template mode is what the system does with no credentials at all. Both
   are regenerated on a clean commit at #22.
+
+- **#22** — the committed outputs regenerated on a clean commit, every number re-checked
+  against the version it replaced. `examples/` — all six, `LLM_PROVIDER=template` with every
+  key unset: identical sheets apart from the provenance header, the Section 16 revision date
+  and the new `Retries:` line. `eval/reports/eval_results.{md,json}` — the keyless Gemini
+  replay (`LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache`, `.env` moved aside): totals,
+  per-mixture H-codes, L5 statuses and mismatch categories all unchanged, the only diffs
+  being the timestamps, the elapsed times and `llm_mode` now reading `replay` rather than
+  `cached` — which is what the README's documented command actually runs. 0 provider calls
+  and nothing written to the cache. `eval/reports/baseline.{md,json}` — rescored with
+  `--from-raw`: every figure identical, timestamp aside, and `baseline_raw.json` byte-identical
+  and so left untouched. `eval/reports/fault_injection.{md,json}` — `sds-agent faults`: 19 of
+  26 caught, 19/21 designed-for, 0/5 not, unchanged. `rag_retrieval.md` needed no regeneration
+  and was left alone.
+
+  **Eight of the nine manifests now record `git_dirty: false` at the HEAD commit**; every
+  committed output previously carried a dirty tree and a stale commit. The ninth is
+  `baseline.json`, and deliberately: `rescore_from_raw` carries the *original* run's manifest
+  forward, because the commit and dirty flag belong to the run that made the model's answers,
+  not to the rescoring. Making it read HEAD would mean claiming this commit produced answers
+  it never called for. `rescored_from` records the rebuild instead.
+
+  **An environment fault worth recording.** `uv run sds-agent` failed with
+  `ModuleNotFoundError: No module named 'sds_agent'` on a working install. uv marks `.venv`
+  hidden on macOS, the flag lands on the editable install's `.pth` file, and Python 3.13 skips
+  hidden `.pth` files outright — so the install never reaches `sys.path` and every `uv run`
+  re-applies the flag. `PYTHONPATH=src .venv/bin/python -m sds_agent` is the way round it. The
+  README's stale-install remedy (`uv sync --reinstall-package sds-agent`) does not fix this
+  one.
+
 
 ## Current focus
 

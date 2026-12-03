@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-02T18:57:48.956856Z",
+  "created_at": "2026-12-03T06:00:37.087827Z",
   "manifest": {
     "mode": "template",
     "grounding": "Purple Book index (1899 chunks)",
@@ -19,8 +19,8 @@
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
-      "git_commit": "fb4ac3f4121520f594c6a46ee3c1205bbda4e6fe",
-      "git_dirty": true
+      "git_commit": "c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00",
+      "git_dirty": false
     }
   },
   "results": [
@@ -581,7 +581,7 @@
     }
   },
   "faults_path": "eval/faults.yaml",
-  "elapsed_seconds": 2.32,
+  "elapsed_seconds": 2.06,
   "schema": "sds-agent/fault-injection/v1",
   "headline": {
     "faults": 26,

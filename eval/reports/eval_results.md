@@ -1,15 +1,15 @@
 # Evaluation — six mixtures against frozen ground truth
 
-Generated 2026-12-02T20:15:05.225469+00:00 in 118.38 s.
+Generated 2026-12-03T05:59:13.608010+00:00 in 5 s.
 
 **This run**
 
-- **Mode:** llm (emergency_response: gemini/gemini-3.5-flash-lite, handling_exposure: gemini/gemini-3.5-flash-lite, identification_hazards: template, tox_eco_reg: gemini/gemini-3.5-flash-lite)
+- **Mode:** llm (emergency_response: gemini/gemini-3.5-flash-lite (cached), handling_exposure: gemini/gemini-3.5-flash-lite (cached), identification_hazards: template, tox_eco_reg: gemini/gemini-3.5-flash-lite (cached))
 - **Grounding:** Purple Book index (1899 chunks)
-- **LLM settings:** provider `gemini`, model `gemini-3.5-flash-lite`, cache mode `cached`
+- **LLM settings:** provider `gemini`, model `gemini-3.5-flash-lite`, cache mode `replay`
 - **Rule pack:** un-ghs-rev11-clp-aligned
 - **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); substances substances.json@8b01139c556c64e8
-- **Code:** bddf93961bd61ae20565464f80921f9328d271cd (uncommitted changes)
+- **Code:** c5a69f46d33eb2e1ffc0361b48e7cdf17b34ed00 (clean)
 - **Mismatch categories:** `eval/mismatch_categories.yaml`
 
 Ground truth comes from real supplier safety data sheets, frozen before the rule engine was built; `eval/ground_truth/` holds one record per mixture with its source. Nothing in this report is tuned: the engine, the curated data and the ground truth are all unchanged by it.
