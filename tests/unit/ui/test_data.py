@@ -114,7 +114,12 @@ def test_a_node_moves_from_running_to_done() -> None:
 
 
 def test_a_retry_and_a_validation_failure_are_both_visible() -> None:
-    """A run that retried is not the same as one that did not, and the table should say so."""
+    """A run that retried is not the same as one that did not, and the table should say so.
+
+    The finding is recorded the moment it is reported, and the step that reported it is
+    still running — it is in the middle of the checks. What the row says about it is settled
+    when it finishes, which is the next test.
+    """
     progress = RunProgress()
     progress.apply("node_started", node_event("node_started", "emergency_response"))
     progress.apply(
@@ -123,8 +128,8 @@ def test_a_retry_and_a_validation_failure_are_both_visible() -> None:
     )
     progress.apply("retry", node_event("retry", "emergency_response", attempt=2))
 
-    assert progress.nodes["verify"].state == "failed"
-    assert progress.nodes["verify"].problems
+    assert progress.nodes["verify"].problems == ["cited 'x' which was not supplied"]
+    assert progress.nodes["verify"].state == "running", "it is mid-check, not broken"
     assert progress.nodes["emergency_response"].state == "retrying"
     assert progress.nodes["emergency_response"].attempts == 2
 
@@ -328,3 +333,138 @@ def test_the_gap_checks_and_issue_tables_are_built_from_the_api_payload() -> Non
     )
     assert rows[0]["layer"] == "L3"
     assert rows[0]["section"] == "—"
+
+
+# ------------------------------------------------------------------------------------------
+# What a step's row says, and what a failed run says
+# ------------------------------------------------------------------------------------------
+#
+# Two words were wrong on the live demo and both are here. A verification step that raised a
+# finding was drawn as "failed", which says the auditor broke when the auditor worked; and a
+# run that produced nothing was drawn as "Run finished — unknown" over a row still reading
+# "running", which says nothing a reader can act on.
+
+
+def finish(status: str = "approved", **extra: Any) -> dict[str, Any]:
+    """A ``run_finished`` event with the given verdict."""
+    return {"type": "run_finished", "data": {"status": status, "passed": False, **extra}}
+
+
+def test_a_verification_step_with_findings_is_blocked_and_not_failed() -> None:
+    """The auditor found something, which is the auditor working.
+
+    ``validation_failed`` is how a reporting layer announces what it found — L0 to L3 in
+    ``verify``, the auditor at L4, the thirteen checks at L5. Reading it as "this step broke"
+    sends a reader looking for a crash, and the count they actually want is right here.
+    """
+    progress = RunProgress()
+    progress.apply("node_started", node_event("node_started", "auditor"))
+    for message in ("Section 8 assigns hearing protection", "Section 1 has no supplier"):
+        progress.apply(
+            "validation_failed", node_event("validation_failed", "auditor", message=message)
+        )
+    progress.apply("node_finished", node_event("node_finished", "auditor"))
+
+    row = progress.nodes["auditor"]
+    assert row.state == "blocked"
+    assert row.label == "blocked — 2 finding(s)"
+    assert "failed" not in row.label
+    assert progress.rows()[0]["state"] == "blocked — 2 finding(s)"
+
+
+def test_a_verification_step_with_nothing_to_report_passed() -> None:
+    """The other half of the pair. "done" would be true and would not be the news."""
+    progress = RunProgress()
+    progress.apply("node_started", node_event("node_started", "supervisor_final"))
+    progress.apply("node_finished", node_event("node_finished", "supervisor_final"))
+
+    assert progress.nodes["supervisor_final"].state == "passed"
+    assert progress.nodes["supervisor_final"].label == "passed"
+
+
+def test_an_ordinary_step_is_still_just_done() -> None:
+    """``classify`` passes no judgement, so it has nothing to pass or be blocked by."""
+    progress = RunProgress()
+    progress.apply("node_started", node_event("node_started", "classify"))
+    progress.apply("node_finished", node_event("node_finished", "classify"))
+
+    assert progress.nodes["classify"].state == "done"
+
+
+def test_needs_review_is_a_result_and_reads_as_one() -> None:
+    """The verdict that must not be swept into the failure path.
+
+    ``needs_review`` is the whole point of the verification stack: a sheet exists, it says
+    why a human has to read it, and it is reported exactly as ``approved`` is.
+    """
+    progress = RunProgress()
+    progress.apply("run_finished", finish("needs_review"))
+
+    assert progress.status == "needs_review"
+    assert progress.failed is False
+    assert progress.reason == ""
+
+
+def test_a_run_that_said_nothing_about_its_verdict_is_failed_and_not_unknown() -> None:
+    """There are three outcomes and "unknown" is not one of them."""
+    progress = RunProgress()
+
+    assert progress.status == "failed"
+    assert progress.failed is True
+
+
+def test_a_failed_run_leaves_no_row_reading_running() -> None:
+    """A row still saying "running" after the run is over is a display telling a lie."""
+    progress = RunProgress()
+    progress.apply("node_started", node_event("node_started", "emergency_response"))
+    progress.apply("run_finished", finish("failed", reason="the run failed (RuntimeError)"))
+
+    assert progress.nodes["emergency_response"].state == "failed"
+    assert progress.status == "failed"
+    assert progress.reason == "the run failed (RuntimeError)"
+
+
+def test_an_error_event_settles_the_rows_too() -> None:
+    """The stream can stop at an error without reaching a verdict; the rows still settle."""
+    progress = RunProgress()
+    progress.apply("node_started", node_event("node_started", "tox_eco_reg"))
+    progress.apply("error", {"type": "error", "message": "RuntimeError: boom"})
+
+    assert progress.nodes["tox_eco_reg"].state == "failed"
+
+
+def test_the_demo_shows_one_calm_line_and_the_local_page_shows_the_reason() -> None:
+    """The same failure, two readers, two different right answers.
+
+    A visitor can do nothing with an exception type and should not be shown the deployment's
+    internals; whoever is running this locally is the person who can fix the fault and is
+    the last person who should be soothed. So the flag decides, and it comes from
+    ``/health`` rather than from this process.
+    """
+    from sds_agent.ui.data import DEMO_FAILURE_NOTICE, failure_notice
+
+    progress = RunProgress()
+    progress.apply("error", {"type": "error", "message": "RuntimeError: the agent fell over"})
+    progress.apply("run_finished", finish("failed", reason="the run failed (RuntimeError)"))
+
+    assert failure_notice(progress, public_demo=True) == DEMO_FAILURE_NOTICE
+    assert "try again shortly" in DEMO_FAILURE_NOTICE
+    assert "RuntimeError" not in failure_notice(progress, public_demo=True)
+    assert failure_notice(progress, public_demo=False) == "the run failed (RuntimeError)"
+
+
+def test_a_run_that_produced_a_sheet_gets_no_failure_line_at_all() -> None:
+    """Including one rescued by the templated re-run, which reported an error on the way.
+
+    The first attempt's ``error`` event is still in the progress — it is true, and locally it
+    is worth seeing — but the run finished and produced a sheet, so there is nothing to
+    apologise for and no line to show.
+    """
+    from sds_agent.ui.data import failure_notice
+
+    progress = RunProgress()
+    progress.apply("error", {"type": "error", "message": "RuntimeError: the agent fell over"})
+    progress.apply("run_finished", finish("approved"))
+
+    assert failure_notice(progress, public_demo=True) == ""
+    assert failure_notice(progress, public_demo=False) == ""

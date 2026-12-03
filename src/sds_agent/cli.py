@@ -26,6 +26,7 @@ from typing import Any
 import yaml
 
 from sds_agent.llm.cache import ReplayMiss
+from sds_agent.llm.client import LLMError
 from sds_agent.models import Component, MixtureInput
 
 EVAL_REPORT_DIR = Path("eval/reports")
@@ -490,11 +491,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     ``ReplayMiss`` is caught here and nowhere else: the cache raising it is correct — replay
     must fail rather than call out — and what the command line owes the reader is a sentence
     instead of a stack trace.
+
+    An ``LLMError`` is caught for the same reason and shown **in full**. The hosted demo
+    answers a failed LLM path with a templated re-run, and the command line deliberately does
+    not: whoever is running this locally is the person who can fix it, and a provider refusal
+    turned into a sheet that looks fine is a refusal nobody discovers. So the real message is
+    printed and the exit status is non-zero. Nothing broader is caught — a ``TypeError`` from
+    our own code still reaches the reader as a traceback, which is where a bug belongs.
     """
     try:
         return run_command(argv)
     except ReplayMiss as miss:
         print(replay_miss_message(miss), file=sys.stderr)
+        return EXIT_ERROR
+    except LLMError as error:
+        print(f"the LLM call failed: {error}", file=sys.stderr)
         return EXIT_ERROR
 
 

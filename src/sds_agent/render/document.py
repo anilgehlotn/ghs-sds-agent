@@ -152,6 +152,15 @@ class RenderedRun:
     before it was accepted. Empty means every agent was accepted on its first attempt.
     """
 
+    prose_fallback: str = ""
+    """Why this run's prose is not what the deployment was configured to produce.
+
+    Set only when a run was produced by the automatic templated re-run after the LLM path
+    failed. The models map cannot say this on its own: a re-run has no LLM client at all, so
+    every entry in it reads ``template`` — exactly as it would on a server that was never
+    given a key. The two are different facts about a sheet and this is what tells them apart.
+    """
+
     run_id: str = ""
     created_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     commit: str = ""
@@ -193,6 +202,10 @@ class RenderedRun:
             "created_at": self.created_at.isoformat(),
             "mode": self.mode,
             "models": dict(sorted(self.models.items())),
+            # Present only when there is something to say. An ordinary run's manifest is
+            # unchanged by this feature, which is what keeps every recorded output — the
+            # committed examples and the replay evaluation's own JSON — byte-identical.
+            **({"prose": self.prose_fallback} if self.prose_fallback else {}),
             "grounding": self.grounding,
             "retries": dict(sorted(self.retries.items())),
             "prompt_versions": dict(sorted(sheet_manifest.prompt_versions.items())),

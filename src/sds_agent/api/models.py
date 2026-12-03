@@ -133,3 +133,13 @@ class StoredRun(BaseModel):
     run_id: str
     document: dict[str, Any]
     markdown: str
+    status: Literal["complete", "failed"] = "complete"
+    """Whether this run produced a sheet at all.
+
+    Not the L5 verdict — that lives in the document, where it belongs, and ``needs_review``
+    is a *complete* run. This says only whether there is anything to read: ``failed`` means
+    the run produced nothing, ``document`` is empty and ``reason`` says what is known.
+    """
+
+    reason: str = ""
+    """Why a failed run produced nothing. Empty for every run that produced a sheet."""

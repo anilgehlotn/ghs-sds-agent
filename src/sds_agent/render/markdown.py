@@ -255,7 +255,12 @@ def _header(run: RenderedRun) -> str:
                 if run.models
                 else ""
             ),
-            f"- **Prose written by:** {provenance_summary(run.models)}",
+            # A run rescued by the templated re-run says so here instead of listing writers.
+            # "3 templated" would be true and would not be the point: a reader needs to know
+            # that this sheet was meant to have model-written prose and has not got it.
+            f"- **Prose:** {run.prose_fallback}"
+            if run.prose_fallback
+            else f"- **Prose written by:** {provenance_summary(run.models)}",
             f"- **Grounding:** {manifest['grounding']}",
             f"- **Retries:** {retry_note(manifest['retries'])}",
             f"- **Rule pack:** {manifest['rule_pack']}",

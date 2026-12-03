@@ -6,6 +6,7 @@ say what it is doing.
 """
 
 import asyncio
+import json
 import time
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
@@ -25,6 +26,15 @@ DOCUMENT_NAME = "document.json"
 SHEET_NAME = "sheet.md"
 """Fixed names rather than the mixture's, so ``GET /runs/{id}`` needs no directory listing."""
 
+FAILURE_NAME = "failure.json"
+"""What a run that produced nothing leaves behind instead of a document.
+
+A separate file, and deliberately not a document with ``status: failed`` in it. The rule is
+that no half-finished sheet is ever written: a file named ``document.json`` is a safety data
+sheet and may be read as one by anything that finds it, so a failed run must not write one
+even with a flag set inside saying not to trust it.
+"""
+
 GROUNDING_RETRY_SECONDS = 30.0
 """How long to wait before trying the index again after finding it absent.
 
@@ -41,6 +51,68 @@ def app_version() -> str:
         return version("sds-agent")
     except PackageNotFoundError:  # pragma: no cover - only outside an installed environment
         return "0.0.0+unknown"
+
+
+TEMPLATE_RERUN_NOTICE = "templated — the LLM was unavailable for this run"
+"""What the sheet, the manifest and the UI say about prose from the automatic re-run.
+
+One string, used in all three, because a reader comparing them must not find three
+descriptions of one event. Rendered with its own label — ``Prose: templated — the LLM was
+unavailable for this run`` — so it reads the same wherever it appears.
+
+The wording claims only what is known. "The LLM was unavailable" is true of every reason the
+re-run can be reached by, and the reason itself is deliberately not here: it is an exception
+type, it goes to the server log, and a visitor cannot act on it.
+"""
+
+
+class RunFailed(RuntimeError):
+    """A run produced nothing at all: the LLM path failed and so did the templated re-run.
+
+    Carries a run id even though there is no document, because the id is what
+    ``GET /runs/{id}`` needs in order to say "that run failed, and this is why" rather than
+    404 at a client that watched the run happen.
+    """
+
+    def __init__(self, run_id: str, reason: str) -> None:
+        super().__init__(reason)
+        self.run_id = run_id
+        self.reason = reason
+        """Short, and safe to show: exception *types*, never their messages."""
+
+
+def template_settings(settings: Settings) -> Settings:
+    """The same settings with the LLM taken out of the picture entirely.
+
+    Used for one run and nothing else — the automatic re-run after the LLM path has failed.
+    All three of the chain settings are cleared, not just the provider: a chain naming
+    ``gemini`` would still be walked, and ``LLM_FALLBACK_PROVIDER`` would still be reached,
+    so clearing ``LLM_PROVIDER`` alone would send the re-run back to the thing that just
+    failed. With all three cleared, every agent is built with no client, the auditor runs its
+    deterministic review and L5 adds no model notes — the state a keyless clone runs in, which
+    is the one state known to need nothing of anybody.
+    """
+    return settings.model_copy(
+        update={
+            "LLM_PROVIDER": "template",
+            "LLM_PROVIDER_CHAIN": "",
+            "LLM_FALLBACK_PROVIDER": None,
+        }
+    )
+
+
+def failure_reason(first: BaseException, second: BaseException) -> str:
+    """Why a run produced nothing, in words safe to put in an API response.
+
+    Exception *class names* and nothing else. A message may carry a prompt, a request body, a
+    URL with a key in the query string or a provider's own text, and this string is served to
+    whoever called the API and shown on a public page; a class name identifies the fault for
+    an operator reading it beside the log, and can hold none of those things.
+    """
+    return (
+        f"the run failed ({type(first).__name__}) and the templated re-run failed too "
+        f"({type(second).__name__})"
+    )
 
 
 def provider_mode(settings: Settings) -> str:
@@ -199,16 +271,49 @@ class RunStore:
         paths["markdown"].write_text(sds_markdown(run), encoding="utf-8")
         return paths
 
+    def save_failure(self, run_id: str, reason: str) -> Path:
+        """Record that one run produced nothing, and why.
+
+        So that a client which watched a run happen can still ask about it afterwards and be
+        told what became of it. No document and no sheet are written — see
+        :data:`FAILURE_NAME`.
+        """
+        directory = self.root / run_id
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / FAILURE_NAME
+        path.write_text(
+            json.dumps({"run_id": run_id, "status": "failed", "reason": reason}, indent=2),
+            encoding="utf-8",
+        )
+        return path
+
     def load(self, run_id: str) -> tuple[str, str] | None:
-        """One stored run as (document JSON text, Markdown), or None when it is unknown.
+        """One stored run as (document JSON text, Markdown), or None when it is unknown."""
+        directory = self._directory(run_id)
+        if directory is None:
+            return None
+        document, sheet = directory / DOCUMENT_NAME, directory / SHEET_NAME
+        if not (document.is_file() and sheet.is_file()):
+            return None
+        return document.read_text(encoding="utf-8"), sheet.read_text(encoding="utf-8")
+
+    def load_failure(self, run_id: str) -> dict[str, Any] | None:
+        """The failure record for one run, or None when there is none."""
+        directory = self._directory(run_id)
+        if directory is None:
+            return None
+        failure = directory / FAILURE_NAME
+        if not failure.is_file():
+            return None
+        found = json.loads(failure.read_text(encoding="utf-8"))
+        return dict(found) if isinstance(found, dict) else None
+
+    def _directory(self, run_id: str) -> Path | None:
+        """Where one run's files are, or None when the id is not a plain name.
 
         The id is used as a path segment, so anything that is not a plain name is rejected
         rather than resolved: a request for ``../../etc/passwd`` must not read a file.
         """
         if not run_id or "/" in run_id or "\\" in run_id or run_id in {".", ".."}:
             return None
-        directory = self.root / run_id
-        document, sheet = directory / DOCUMENT_NAME, directory / SHEET_NAME
-        if not (document.is_file() and sheet.is_file()):
-            return None
-        return document.read_text(encoding="utf-8"), sheet.read_text(encoding="utf-8")
+        return self.root / run_id

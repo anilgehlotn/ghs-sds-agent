@@ -158,6 +158,9 @@ async def test_the_finish_event_reports_the_verdict(mixture: MixtureInput) -> No
     assert clean[-1].data == {
         "passed": True,
         "status": "approved",
+        # Empty on every run that finished. It carries a short, safe sentence only when a
+        # run produced nothing at all, where the status is ``failed`` and never ``unknown``.
+        "reason": "",
         "sections": 16,
         "unidentified_components": [],
         "components_without_concentration": [],
