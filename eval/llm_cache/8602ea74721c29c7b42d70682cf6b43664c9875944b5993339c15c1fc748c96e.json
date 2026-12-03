@@ -1,0 +1,35 @@
+{
+  "key": "8602ea74721c29c7b42d70682cf6b43664c9875944b5993339c15c1fc748c96e",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [
+      {
+        "section": 8,
+        "field": "eye_protection",
+        "issue": "The exact same P-code statement for general PPE is repeated verbatim across eye, skin, and respiratory protection fields.",
+        "severity": "warning",
+        "suggestion": "Specify eye-specific protection details appropriate for a skin corrosive mixture instead of copying the general P280 text to all three fields."
+      },
+      {
+        "section": 8,
+        "field": "skin_protection",
+        "issue": "The exact same P-code statement for general PPE is repeated verbatim across eye, skin, and respiratory protection fields.",
+        "severity": "warning",
+        "suggestion": "Specify skin and body protection details appropriate for a skin corrosive mixture instead of copying the general P280 text."
+      },
+      {
+        "section": 8,
+        "field": "respiratory_protection",
+        "issue": "The exact same P-code statement for general PPE is repeated verbatim across eye, skin, and respiratory protection fields.",
+        "severity": "warning",
+        "suggestion": "Specify appropriate respiratory protection or state that none is required under normal use conditions instead of copying the general P280 text."
+      }
+    ],
+    "summary": "The draft safety data sheet correctly captures the hazards of a sodium hypochlorite and sodium hydroxide mixture, but contains repetitive placeholder text across personal protection fields in Section 8."
+  }
+}

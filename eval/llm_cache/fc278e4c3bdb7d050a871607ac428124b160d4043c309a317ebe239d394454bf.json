@@ -1,0 +1,15 @@
+{
+  "key": "fc278e4c3bdb7d050a871607ac428124b160d4043c309a317ebe239d394454bf",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ComplianceNotes"
+  },
+  "response": {
+    "notes": [
+      "Section 9 lists every single physical property as not determined due to a missing mixture test, which is unusually exhaustive for a standard draft.",
+      "Section 14 entirely defers transport classification to an external determination, requiring manual completion before shipping."
+    ]
+  }
+}

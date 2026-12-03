@@ -1,0 +1,38 @@
+{
+  "key": "c0910ae732b0c2eb53911030f075706d148ac5f5e01bd5bce3b0b683c26a886f",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Provide information for proper disposal, recycling or reclamation of the substance or mixture and/or its container to assist in the determination of safe and environmentally preferred waste management options.",
+      "citation_ids": [
+        "A4.3.13.1.1"
+      ]
+    }
+  }
+}

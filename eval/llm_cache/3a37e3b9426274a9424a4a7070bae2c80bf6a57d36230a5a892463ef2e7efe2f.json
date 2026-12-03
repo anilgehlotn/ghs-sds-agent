@@ -1,0 +1,38 @@
+{
+  "key": "3a37e3b9426274a9424a4a7070bae2c80bf6a57d36230a5a892463ef2e7efe2f",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container in accordance with local regulations.",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}

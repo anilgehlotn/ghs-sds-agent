@@ -1,0 +1,13 @@
+{
+  "key": "162af4c1b4512724e90a9c5098fcd5c9f8bc8f6360a5ffa1f7d5ad352ebe5bbb",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [],
+    "summary": "The safety data sheet is well-structured, properly reflects the classified hazards and composition, and provides acceptable reasoning for undetermined optional fields."
+  }
+}

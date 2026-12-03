@@ -26,7 +26,7 @@
 | M3 | #14 | FastAPI + SSE streaming | done |
 | M3 | #15 | Streamlit UI | done |
 | M4 | #16 | Eval runner | done |
-| M4 | #17 | Baseline comparison | todo |
+| M4 | #17 | Baseline comparison | done |
 | M4 | #18 | Verifier fault injection | done |
 | M5 | #19 | Final README | todo |
 | M5 | #20 | Architecture note | todo |
@@ -376,6 +376,102 @@
   when the Gemini key first appeared — 29 failures in 6 min 41 s, none of them about the code,
   all of them tests calling a real model. A test that wants a provider still builds its own
   `Settings(LLM_PROVIDER="fake", …)`.
+- **#17** — the baseline, and the first full run of the real system on a real model.
+  `uv run sds-agent baseline` and `uv run sds-agent eval` with
+  `gemini/gemini-3.5-flash-lite`. **50 provider calls for the whole issue**: 1 to prove the
+  network path, 18 for the baseline (6 mixtures × 3 runs, live so the repeats are real), 31 for
+  the system's own run. Reports at `eval/reports/baseline.{md,json}` and `baseline_raw.json`.
+
+  **The result the project rests on.** Same model, same inputs — the components with
+  concentrations, every component's Annex VI record with categories, H-codes, SCL bands,
+  M-factors, ATEs and data gaps, and the same Purple Book passages the system retrieves — and
+  no rule engine:
+
+  | | Result |
+  | --- | --- |
+  | Full system (deterministic engine) | 22/32 matched, 10 missing, 2 extra — recall 69 %, precision 92 % |
+  | Baseline (model alone) | 20/32 matched, 12 missing, 10 extra — recall 62 %, **precision 67 %** |
+
+  Recall is close; **precision is not**. The baseline produced ten H-codes the ground truth
+  does not have, against the system's two — and the system's two are one known engine error,
+  the flammability estimate. Over-classification is the error that matters most on a label:
+  H272 on a 30 % peroxide, H314 on a mixture whose own SCL band for that category starts at
+  35 %.
+
+  **It also does not hold still.** Three of six mixtures gave a different H-code set across the
+  three runs; m2 gave three different answers. The system's classification is identical on
+  every run by construction, because the rule engine is a pure function of the component data
+  and no model touches it. And **2 codes were invented**: H226 for m5, which carries no
+  flammability classification anywhere, and H272 for m6 — justified by "30 % w/w, which falls
+  into the specific concentration limit range of 50 % to < 70 %", a band it had been shown and
+  misread. A third, `H361D` on m2, is toluene's real `H361d` with the suffix shouted: wrong,
+  but not fabricated, and counted separately so the figure is not inflated.
+
+  The passages given to the baseline are chapter-scoped from the engine's *own* classification,
+  which tells it where to look. That advantage is left in place deliberately: a handicapped
+  baseline would prove nothing.
+
+  **Part B — the system on the real model.** The classification numbers are **identical** to
+  template mode, as they must be: 22/32, the same per-mixture H-codes, the same mismatch
+  categories. The LLM writes prose and never classifies, and this is the run that demonstrates
+  it rather than asserting it. What changed is the prose and the review: three of six mixtures
+  came back `needs_review` on **blocking auditor findings** where template mode had all six
+  approved with advisory ones only — the auditor objected to hearing protection standing in for
+  respiratory protection (m2 §8), to Section 1's supplier and emergency fields being
+  undetermined (m3 §1), and to a 30 % oxidiser with an empty Section 10 and no storage
+  conditions (m6 §3, §7, §10). The retry loop fired twice, on m3 and m4's `tox_eco_reg`, and
+  both retries fixed the problem: no L0–L3 error is outstanding in any of the six. Purple Book
+  provisions actually cited in the prose: 1, 4, 5, 2, 7 and 2 per mixture — grounding reaching
+  the output, which template mode cannot show at all, because its prose cites Annex 3 only.
+
+  **What the baseline knows that it was not told.** Three of m2's four "missing" codes are ones
+  it got *right* without the data supporting them — H226, H304 and H319 are in the ground truth
+  and in no Annex VI row this system holds, so the model is drawing on knowledge of xylene
+  beyond its briefing, and drawing on it correctly. Two of its four extras come from the same
+  faculty misfiring: H340 and H350 are justified by *"benzene … above the generic concentration
+  limit of 0.1 %"* when benzene is at **0.01 %**, ten times below it, a number that was in the
+  prompt. **Nothing in the output distinguishes the two cases.** Both arrive as a hazard class,
+  a category, an H-code and a confident line of reasoning; the correct recall and the invented
+  precision loss are indistinguishable without the ground truth, which is the argument for the
+  rule engine stated as a measurement rather than a preference.
+
+  **And the real model earned the auditor its place.** On m2 the LLM auditor raised a blocking
+  finding no deterministic rule caught: Section 8 assigned *hearing* protection as respiratory
+  protection — a sentence that is well formed, correctly cited to P280 (which does list hearing
+  protection) and wrong about the hazard. #18's fault injection predicted this gap exactly: the
+  L2 rules check that a field is **determined**, never what it says, and four of its six
+  plausible-prose faults went uncaught for the same reason.
+
+  **Reproducibility without a key — now actually without a key.** `LLM_MODE=replay` no longer
+  requires one: `check_configuration` skips the key in replay mode, because replay never calls
+  a provider and raises `ReplayMiss` instead. The model id is still required in every mode,
+  since it is part of the cache key. A new `LLM_CACHE_DIR` setting (default `data/llm_cache`,
+  behaviour unchanged) points the cache anywhere, so the whole reviewer path is one command and
+  no copy step:
+
+  ```bash
+  LLM_PROVIDER=gemini LLM_MODEL=gemini-3.5-flash-lite \
+  LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache uv run sds-agent eval
+  ```
+
+  Verified with `GEMINI_API_KEY` and `GROQ_API_KEY` unset **and `.env` moved aside**: identical
+  totals, per-mixture H-codes, L5 statuses and mismatch categories, 0 provider calls, nothing
+  written to either cache. The baseline's path is `uv run sds-agent baseline --from-raw
+  eval/reports/baseline_raw.json`, also with no key and 0 calls, rebuilding every figure from
+  the committed answers. The committed cache is 37 entries, 176 KiB; re-checked for key
+  material (each key's first 8 characters, `AIza`, `gsk_`, `sk-`, `Authorization`) — 0 files
+  each.
+
+  **Retries are now in the output.** They lived in the graph state and reached neither the JSON
+  nor the sheet, so a reader could not tell a document accepted first time from one accepted on
+  an agent's third attempt. The manifest carries `retries` per agent and the Markdown header
+  says it in words — `tox_eco_reg retried 1×` for m3 and m4, `none — every section was accepted
+  on the first attempt` for the rest.
+
+  **Decision recorded.** `eval/reports/` shows the **Gemini** run, replayable from
+  `eval/llm_cache` with no key; `examples/` stay **template mode**, because they are what a
+  reader sees first and template mode is what the system does with no credentials at all. Both
+  are regenerated on a clean commit at #22.
 
 ## Current focus
 
@@ -481,9 +577,14 @@ could be misled.
 
 ## Open questions
 
-- Which model to use once a key exists. #17's baseline has to run on the same model as the full
-  system, so this is settled before #17 rather than before #11 as originally planned — template
-  mode removed the dependency.
+- ~~Which model to use once a key exists.~~ **Settled in #17: `gemini-3.5-flash-lite`.** It is
+  on Google's free tier (15 requests a minute, 500 a day), which is what makes a 50-call
+  evaluation and a reviewer's replay possible without a bill; it supports structured output
+  through `langchain-google-genai`, which every agent depends on; and the baseline and the full
+  system run on the same model, which is the only way the comparison means anything. One
+  wrinkle: it ignores `temperature` ("Model 'gemini-3.5-flash-lite' uses fixed sampling
+  defaults"), so `LLM_TEMPERATURE=0.0` buys nothing and the prose varies between runs — which
+  is visible in the baseline's inconsistency, and is the reason the response cache exists.
 - Whether to report an EU CLP difference view alongside UN GHS. Optional, and only if M5 leaves
   room.
 
@@ -506,6 +607,20 @@ could be misled.
   (2.300 / +130 % of threshold now, 2.750 / +175 with the alternative, same classification
   either way) and the text that still has to settle it, CLP Annex I 3.2.3.3, which is not in
   this repository.
+- **The LLM auditor blocks on Section 1's supplier fields, which the design leaves to the
+  issuer.** On m3 the auditor raised an error-severity finding — *"Critical commercial and
+  emergency contact fields in Section 1 are completely undetermined … Provide actual supplier
+  name, address, and emergency telephone number before releasing the sheet"* — and L5 therefore
+  returned `needs_review`. The design's position is the opposite: `SUPPLIED_BY_ISSUER` says the
+  product's intended use, its restrictions, the supplier and the emergency number belong to
+  whoever places the mixture on the market, and that inventing them would put a fictitious
+  company on a compliance document. Both positions are defensible — the auditor is right that
+  the sheet cannot be *issued* as it stands, and the design is right that this system must not
+  fill those fields in — so the question is whether "cannot be issued yet" should block, or be
+  reported as an advisory finding and a stated absence. **Not changed in #17**: the finding
+  appeared only after the real model ran, and tuning the auditor or the severity rule to get a
+  greener result after seeing the result is exactly the move an evaluation must not make.
+
 - **An uncited claim is only caught when a model wrote it.**
   `L0.structure.uncited_llm_claim` requires `source_type == "llm"`, so a `CitedText` with no
   citations passes whenever its provenance is `rule_engine` — which is every field in template

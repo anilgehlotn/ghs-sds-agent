@@ -1,0 +1,48 @@
+{
+  "key": "937d7ed598c8d64a052f6d362425412c856963a4fad1c0c1c28aead36d50d14d",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [
+      {
+        "text": "Causes severe skin burns and eye damage.",
+        "citation_ids": [
+          "H314"
+        ]
+      }
+    ],
+    "ecotoxicity": {
+      "text": "Very toxic to aquatic life with long lasting effects.",
+      "citation_ids": [
+        "H400",
+        "H411"
+      ]
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container to ...",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}

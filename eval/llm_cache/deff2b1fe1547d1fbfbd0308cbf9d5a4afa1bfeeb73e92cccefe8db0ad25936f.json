@@ -1,0 +1,51 @@
+{
+  "key": "deff2b1fe1547d1fbfbd0308cbf9d5a4afa1bfeeb73e92cccefe8db0ad25936f",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [
+      {
+        "text": "Causes skin irritation.",
+        "citation_ids": []
+      },
+      {
+        "text": "Causes serious eye irritation.",
+        "citation_ids": []
+      },
+      {
+        "text": "May cause respiratory irritation.",
+        "citation_ids": []
+      }
+    ],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container to ...",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}

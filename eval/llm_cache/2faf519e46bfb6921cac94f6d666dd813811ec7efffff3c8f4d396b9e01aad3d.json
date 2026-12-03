@@ -1,0 +1,35 @@
+{
+  "key": "2faf519e46bfb6921cac94f6d666dd813811ec7efffff3c8f4d396b9e01aad3d",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [
+      {
+        "section": 3,
+        "field": "components",
+        "issue": "Hydrogen peroxide at 30% concentration typically exhibits oxidising properties (H271 or H272), which are present in its component H-codes but omitted from the mixture classification and Section 10 stability data.",
+        "severity": "error",
+        "suggestion": "Review the mixture classification rules for oxidising properties given the 30% hydrogen peroxide content."
+      },
+      {
+        "section": 7,
+        "field": "storage_conditions",
+        "issue": "Storage conditions and incompatibilities are left undetermined despite the presence of 30% hydrogen peroxide, a strong oxidizer prone to dangerous decomposition.",
+        "severity": "error",
+        "suggestion": "Provide appropriate storage conditions and incompatible materials for hydrogen peroxide solutions."
+      },
+      {
+        "section": 10,
+        "field": "conditions_to_avoid",
+        "issue": "All stability and reactivity fields are marked as not determined, leaving critical safety information blank for a reactive mixture containing hydrogen peroxide.",
+        "severity": "error",
+        "suggestion": "Populate stability and reactivity data to reflect the known hazards of hydrogen peroxide."
+      }
+    ],
+    "summary": "The safety data sheet correctly identifies acute oral toxicity and serious eye damage based on its composition, but completely omits critical stability, reactivity, and storage precautions associated with a 30% hydrogen peroxide solution."
+  }
+}

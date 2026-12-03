@@ -1,0 +1,89 @@
+{
+  "key": "3207248ba845d623e11bebaed2c964208f9e069ee00543d06c916a14d9b8fb5a",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "HandlingExposureOutput"
+  },
+  "response": {
+    "safe_handling": {
+      "text": "Obtain, read and follow all safety instructions before use. Keep away from heat, hot surfaces, sparks, open flames and other ignition sources. No smoking. Ground/bond container and receiving equipment. Use explosion-proof electrical/ventilating/lighting equipment. Use only non-sparking tools. Take precautionary measures against static discharge. Do not breathe dust/fume/gas/mist/vapors/spray. Avoid breathing dust/fume/gas/mist/vapors/spray. Wash hands thoroughly after handling. Do not eat, drink or smoke when using this product. Use only outdoors or in a well-ventilated area. Contaminated work clothing should not be allowed out of the workplace. Wear protective gloves/protective clothing/eye protection/face protection/hearing protection.",
+      "citation_ids": [
+        "P203",
+        "P210",
+        "P240",
+        "P241",
+        "P242",
+        "P243",
+        "P260",
+        "P261",
+        "P264",
+        "P270",
+        "P271",
+        "P272",
+        "P280"
+      ]
+    },
+    "storage_conditions": {
+      "text": "Store in a well-ventilated place. Keep container tightly closed. Store in a well-ventilated place. Keep cool. Store locked up.",
+      "citation_ids": [
+        "P403+P233",
+        "P403+P235",
+        "P405"
+      ]
+    },
+    "incompatibilities": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "engineering_controls": {
+      "text": "Engineering control measures that are needed to minimize exposure to, and risks associated with the hazards of, the substance or mixture should be included in this section.",
+      "citation_ids": [
+        "A4.3.8"
+      ]
+    },
+    "eye_protection": {
+      "text": "Wear protective eye protection/face protection.",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "skin_protection": {
+      "text": "Wear protective gloves/protective clothing.",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "respiratory_protection": {
+      "text": "In case of inadequate ventilation, wear respiratory protection.",
+      "citation_ids": [
+        "P284"
+      ]
+    },
+    "reactivity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "chemical_stability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "hazardous_reactions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "conditions_to_avoid": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatible_materials": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "decomposition_products": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

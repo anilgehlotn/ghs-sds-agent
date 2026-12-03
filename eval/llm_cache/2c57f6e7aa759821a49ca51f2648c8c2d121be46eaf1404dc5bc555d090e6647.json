@@ -1,0 +1,16 @@
+{
+  "key": "2c57f6e7aa759821a49ca51f2648c8c2d121be46eaf1404dc5bc555d090e6647",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ComplianceNotes"
+  },
+  "response": {
+    "notes": [
+      "Section 8 assigns respiratory protection identical text to skin and eye protection, which is inappropriate for a liquid sodium hypochlorite mixture.",
+      "Section 9 leaves every physical property unmeasured and marked as requiring a test on the mixture as supplied.",
+      "Section 10 lacks any data on reactivity or chemical stability despite containing a strong oxidizing agent and a strong base."
+    ]
+  }
+}

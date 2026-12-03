@@ -143,6 +143,15 @@ class RenderedRun:
     grounding: str = NO_GROUNDING
     """What grounded the prose: the Purple Book index, or why there was none."""
 
+    retries: dict[str, int] = field(default_factory=dict)
+    """How many times each agent was sent back, by agent name.
+
+    A sheet produced first time and one produced on an agent's third attempt are different
+    objects, and only the first was ever visible: the retry counts lived in the graph state and
+    reached neither output, so a reader could not tell that a section had been rejected twice
+    before it was accepted. Empty means every agent was accepted on its first attempt.
+    """
+
     run_id: str = ""
     created_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     commit: str = ""
@@ -185,6 +194,7 @@ class RenderedRun:
             "mode": self.mode,
             "models": dict(sorted(self.models.items())),
             "grounding": self.grounding,
+            "retries": dict(sorted(self.retries.items())),
             "prompt_versions": dict(sorted(sheet_manifest.prompt_versions.items())),
             "rule_pack": sheet_manifest.rule_pack,
             "input_sha256": sheet_manifest.input_sha256,
@@ -269,6 +279,9 @@ def from_state(state: Any, name: str, *, mode: str | None = None, **extra: Any) 
         mode=mode or inferred,
         models=models,
         grounding=getattr(state, "grounding", "") or NO_GROUNDING,
+        retries={
+            name: count for name, count in getattr(state, "retry_counts", {}).items() if count
+        },
         **extra,
     )
 

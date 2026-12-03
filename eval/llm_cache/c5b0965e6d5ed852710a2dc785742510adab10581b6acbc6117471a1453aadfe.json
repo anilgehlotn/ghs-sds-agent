@@ -1,0 +1,12 @@
+{
+  "key": "c5b0965e6d5ed852710a2dc785742510adab10581b6acbc6117471a1453aadfe",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ComplianceNotes"
+  },
+  "response": {
+    "notes": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "key": "4cf8a458ef09e5024a3b2a42ec58cc6fe62b8ed8c08abba6bf98199007d2de77",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [
+      {
+        "section": 8,
+        "field": "respiratory_protection",
+        "issue": "Section 8 assigns hearing protection as respiratory protection, which is a categorization mismatch.",
+        "severity": "error",
+        "suggestion": "Assign appropriate respiratory protection equipment instead of hearing protection to this field."
+      }
+    ],
+    "summary": "The safety data sheet is generally well-structured and aligns with the provided classification, except for a categorization error regarding respiratory protection in Section 8."
+  }
+}

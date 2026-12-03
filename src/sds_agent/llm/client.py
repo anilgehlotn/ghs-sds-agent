@@ -27,7 +27,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from sds_agent.config import Settings
-from sds_agent.llm.cache import CACHE_DIR, ReplayMiss, ResponseCache, cache_key
+from sds_agent.llm.cache import ReplayMiss, ResponseCache, cache_key
 from sds_agent.llm.providers import build_chat_model
 
 MAX_ATTEMPTS = 4
@@ -146,7 +146,13 @@ class LLMClient:
     """Asks a provider for structured output, with caching, backoff and a fallback."""
 
     settings: Settings = field(default_factory=Settings)
-    cache_dir: Path | str = CACHE_DIR
+    cache_dir: Path | str | None = None
+    """Where to cache. None means ``LLM_CACHE_DIR``, which is the ordinary case.
+
+    Passed explicitly by the tests, and by anything that needs a cache of its own; left unset,
+    the setting decides, so ``LLM_CACHE_DIR=eval/llm_cache`` works without a copy step.
+    """
+
     chat_model: Any = None
     """An already-built chat model. Tests pass a fake; otherwise one is built on demand."""
 
@@ -155,7 +161,9 @@ class LLMClient:
 
     def __post_init__(self) -> None:
         """Prepare the cache and the concurrency limit."""
-        self.cache = ResponseCache(self.cache_dir)
+        self.cache = ResponseCache(
+            self.cache_dir if self.cache_dir is not None else self.settings.LLM_CACHE_DIR
+        )
         self._gate = CallGate(self.settings.LLM_MAX_CONCURRENCY)
 
     # ----------------------------------------------------------------------------------

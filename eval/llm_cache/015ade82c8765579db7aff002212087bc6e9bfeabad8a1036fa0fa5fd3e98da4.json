@@ -1,0 +1,71 @@
+{
+  "key": "015ade82c8765579db7aff002212087bc6e9bfeabad8a1036fa0fa5fd3e98da4",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "HandlingExposureOutput"
+  },
+  "response": {
+    "safe_handling": {
+      "text": "Wash hands [and ...] thoroughly after handling. Do not touch eyes. Do not eat, drink or smoke when using this product.",
+      "citation_ids": [
+        "P264",
+        "P264+P265",
+        "P270"
+      ]
+    },
+    "storage_conditions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatibilities": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "engineering_controls": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "eye_protection": {
+      "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/...",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "skin_protection": {
+      "text": "Wear protective gloves/protective clothing/eye protection/face protection/hearing protection/...",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "respiratory_protection": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "reactivity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "chemical_stability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "hazardous_reactions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "conditions_to_avoid": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatible_materials": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "decomposition_products": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

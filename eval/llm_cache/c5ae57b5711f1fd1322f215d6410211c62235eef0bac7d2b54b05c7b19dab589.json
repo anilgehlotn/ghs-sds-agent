@@ -1,0 +1,77 @@
+{
+  "key": "c5ae57b5711f1fd1322f215d6410211c62235eef0bac7d2b54b05c7b19dab589",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "Remove person to fresh air and keep comfortable for breathing.",
+      "citation_ids": [
+        "P304+P340"
+      ]
+    },
+    "skin_contact": {
+      "text": "Wash with plenty of water. Take off contaminated clothing. And wash it before reuse.",
+      "citation_ids": [
+        "P302+P352",
+        "P362+P364"
+      ]
+    },
+    "eye_contact": {
+      "text": "Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "citation_ids": [
+        "P305+P351+P338"
+      ]
+    },
+    "ingestion": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "symptoms_and_effects": {
+      "text": "Causes skin irritation. Causes serious eye irritation. May cause respiratory irritation.",
+      "citation_ids": [
+        "Table 3.2.5",
+        "3.3.1.1",
+        "3.8.1.5"
+      ]
+    },
+    "immediate_medical_attention": {
+      "text": "Get medical help if you feel unwell. Specific treatment (see information on this label and safety datasheet).",
+      "citation_ids": [
+        "P319",
+        "P321"
+      ]
+    },
+    "suitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "containment_and_cleanup": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

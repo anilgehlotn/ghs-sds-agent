@@ -1,0 +1,76 @@
+{
+  "key": "86b8113a92ada644ab9744adc3f6eb9f32173778f4ecc9b310b3284568aaecd9",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+      "citation_ids": [
+        "P304+P340"
+      ]
+    },
+    "skin_contact": {
+      "text": "Take off immediately all contaminated clothing. Rinse skin with water or shower.",
+      "citation_ids": [
+        "P303+P361+P353"
+      ]
+    },
+    "eye_contact": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "ingestion": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "symptoms_and_effects": {
+      "text": "Causes skin irritation. Harmful in contact with skin. Harmful if inhaled.",
+      "citation_ids": [
+        "Table 3.1.3",
+        "Table 3.2.5"
+      ]
+    },
+    "immediate_medical_attention": {
+      "text": "Get emergency medical help.",
+      "citation_ids": [
+        "P317"
+      ]
+    },
+    "suitable_media": {
+      "text": "In case of fire: Use ... to extinguish.",
+      "citation_ids": [
+        "P370+P378"
+      ]
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "Highly flammable liquid and vapor.",
+      "citation_ids": [
+        "H225"
+      ]
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "containment_and_cleanup": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

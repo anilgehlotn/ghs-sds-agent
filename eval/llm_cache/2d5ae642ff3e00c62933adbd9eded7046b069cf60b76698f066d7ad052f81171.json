@@ -1,0 +1,87 @@
+{
+  "key": "2d5ae642ff3e00c62933adbd9eded7046b069cf60b76698f066d7ad052f81171",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [
+      {
+        "text": "Harmful if swallowed.",
+        "citation_ids": [
+          "3.1.3.2"
+        ]
+      },
+      {
+        "text": "Fatal if inhaled.",
+        "citation_ids": [
+          "3.1.3.2"
+        ]
+      },
+      {
+        "text": "Causes severe skin burns and eye damage.",
+        "citation_ids": [
+          "3.2.5.3.5.2"
+        ]
+      },
+      {
+        "text": "May cause an allergic skin reaction.",
+        "citation_ids": [
+          "Table 3.4.6"
+        ]
+      },
+      {
+        "text": "Suspected of causing genetic defects.",
+        "citation_ids": [
+          "Table 3.5.2"
+        ]
+      },
+      {
+        "text": "May cause cancer.",
+        "citation_ids": [
+          "Table 3.6.2"
+        ]
+      },
+      {
+        "text": "Causes damage to organs.",
+        "citation_ids": [
+          "Table 3.8.3"
+        ]
+      },
+      {
+        "text": "May cause respiratory irritation.",
+        "citation_ids": [
+          "Table 3.8.3"
+        ]
+      }
+    ],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container to ...",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}

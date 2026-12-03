@@ -1,0 +1,57 @@
+{
+  "key": "6eac948ef97eea7b42da2965ba2e7e2715778981eda2f46f675e079877f07edd",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [
+      {
+        "text": "Harmful in contact with skin.",
+        "citation_ids": [
+          "A4.3.11.1"
+        ]
+      },
+      {
+        "text": "Harmful if inhaled.",
+        "citation_ids": [
+          "A4.3.11.1"
+        ]
+      },
+      {
+        "text": "Causes skin irritation.",
+        "citation_ids": [
+          "A4.3.11.1"
+        ]
+      }
+    ],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container to ...",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}
