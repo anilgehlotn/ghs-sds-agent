@@ -300,9 +300,9 @@ concentrations must still sum to 100 %, so another component absorbs the differe
 says which. Every classification shown comes from `POST /classify` — the rule engine alone, in
 milliseconds. The UI classifies nothing and decides no status.
 
-![The UI after a finished run, with the verification banner](docs/img/ui-run-finished.png)
+![The UI after a finished run: the status tiles — verdict, signal word, H-codes, fields not determined, data gaps — above the live agent steps](docs/img/ui-run-finished.png)
 
-![The Why? view: H314's rule, computation, margin and citation](docs/img/ui-why-h314.png)
+![The hazard margins, grouped by the unit each is measured in, above the Why? view: H314's rule, computation, margin and citation](docs/img/ui-why-h314.png)
 
 ![The concentration what-if with sodium hypochlorite moved to 2 %](docs/img/ui-whatif.png)
 

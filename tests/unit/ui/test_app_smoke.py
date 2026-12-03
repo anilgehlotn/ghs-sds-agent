@@ -57,3 +57,39 @@ def test_the_page_says_it_only_displays(app: AppTest) -> None:
     app.run()
     captions = " ".join(block.value for block in app.caption)
     assert "classifies nothing itself" in captions
+
+
+def test_the_progress_rows_survive_the_rerun_that_follows_a_finished_run(
+    app: AppTest,
+) -> None:
+    """The rows are drawn from the session, so the rerun at the end of a run keeps them.
+
+    ``_stream_run`` calls ``st.rerun()`` once the document is in, so that the tiles above the
+    Generate section — drawn before the first event arrived — are redrawn with the run's own
+    figures. That rerun tears down the live ``st.status`` widget, and the question this
+    answers is whether it takes the per-agent progress rows with it. It does not: they come
+    from ``RunProgress`` in ``st.session_state``, which is exactly the state the page is in
+    after the rerun, so seeding it here reproduces that moment with no server involved.
+    """
+    from sds_agent.ui.data import NodeProgress, RunProgress  # noqa: PLC0415
+
+    progress = RunProgress()
+    progress.nodes["classify"] = NodeProgress(node="classify", state="done", message="finished")
+    progress.nodes["verify"] = NodeProgress(
+        node="verify", state="retrying", message="L1 mismatch", attempts=2
+    )
+    progress.sections_ready = {1, 2, 3}
+    progress.finished = {"status": "approved"}
+    app.session_state["progress"] = progress
+    app.session_state["document"] = None
+
+    app.run()
+
+    assert not app.exception, app.exception
+    body = " ".join(block.value for block in app.markdown)
+    assert "classify" in body and "verify" in body, "every step the stream reported is drawn"
+    assert "L1 mismatch" in body, "the latest message rides along with the row"
+    assert "attempt 2" in body
+    assert "sds-step" in body, "drawn as the slim rows, not as a table"
+    captions = " ".join(block.value for block in app.caption)
+    assert "3 of 16 sections written" in captions

@@ -1,0 +1,11 @@
+# The dark dashboard theme. Streamlit's own widgets read these; everything beyond what a
+# theme can reach is in src/sds_agent/ui/style.py, which is injected once by the app.
+[theme]
+base = "dark"
+primaryColor = "#F0441C"
+backgroundColor = "#0b0b0c"
+secondaryBackgroundColor = "#1a1a1c"
+textColor = "#f4f4f6"
+
+[browser]
+gatherUsageStats = false
