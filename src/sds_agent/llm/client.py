@@ -32,6 +32,7 @@ from sds_agent.llm.cache import ReplayMiss, ResponseCache, cache_key
 from sds_agent.llm.chain import (
     Cooldowns,
     Link,
+    config_error_reason,
     configured_chain,
     is_quota,
     is_switchable,
@@ -76,6 +77,9 @@ def _why(error: BaseException) -> str:
     request body, and a reason printed in a manifest, a sheet and a public UI must be safe to
     print. "quota reached" is what the reader needs.
     """
+    configuration = config_error_reason(error)
+    if configuration:
+        return configuration
     if is_quota(error):
         return "quota reached"
     if is_unusable_output(error):
@@ -414,10 +418,18 @@ class LLMClient:
                     if is_switchable(error):
                         # Unusable output is never retried on the same link: the model has
                         # already had its answer and a repair attempt, and asking a third
-                        # time spends quota on the same failure.
-                        spent = is_unusable_output(error) or not is_retryable(error)
+                        # time spends quota on the same failure. Nor is a refused
+                        # credential, which will be refused again for the same reason.
+                        configuration = config_error_reason(error)
+                        spent = (
+                            bool(configuration)
+                            or is_unusable_output(error)
+                            or not is_retryable(error)
+                        )
                         if spent or attempt == MAX_ATTEMPTS:
-                            if is_quota(error):
+                            if configuration:
+                                self._set_aside(link, configuration)
+                            elif is_quota(error):
                                 # Spent, not unlucky: the rest of this run skips it rather
                                 # than paying the same refusal on every section.
                                 self.cooldowns.start(link)
@@ -449,6 +461,29 @@ class LLMClient:
             + ("; ".join(departures) or self._nothing_tried_reason(last_error))
         )
 
+    def _set_aside(self, link: Link, reason: str) -> None:
+        """Take one link out of the chain for good, and say so once.
+
+        No cooldown, because there is nothing to wait for: a key the provider will not accept
+        from this server — revoked, expired, or belonging to a project in a region the
+        provider does not serve — reads exactly the same in sixty seconds. A cooldown would
+        have it asked and refused again on every section of every run.
+
+        Logged at warning level, once per link per process, by *label and reason*: the label
+        names the provider and the key slot, which is what an operator needs to go and fix
+        the right variable, and the reason is one of our own phrases. Neither can contain a
+        credential — the key is kept out of ``Link``'s ``repr`` and the reason is built from
+        :data:`~sds_agent.llm.chain.CONFIG_ERROR_REASONS` rather than from provider text.
+        """
+        if self.cooldowns.disable(link, reason):
+            LOGGER.warning(
+                "provider chain: %s is set aside for the life of this process — %s. "
+                "The chain moves on; set a working key for %s to use it again.",
+                link.label,
+                reason,
+                link.key_var,
+            )
+
     def _nothing_tried_reason(self, last_error: BaseException | None) -> str:
         """Why no link was even attempted, which is not the same as every link failing.
 
@@ -463,6 +498,12 @@ class LLMClient:
         credentialled = [link for link in self.links() if not link.is_template]
         if not credentialled:
             return "no provider key is configured"
+        set_aside = [link.label for link in credentialled if self.cooldowns.disabled(link)]
+        if len(set_aside) == len(credentialled):
+            return (
+                "every provider key was refused by its provider and is set aside "
+                f"({', '.join(set_aside)})"
+            )
         resting = [link.label for link in credentialled if self.cooldowns.resting(link)]
         if len(resting) == len(credentialled):
             return f"every key is in cooldown after a quota refusal ({', '.join(resting)})"

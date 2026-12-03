@@ -370,7 +370,7 @@ async def stream_sds(
     yield StreamEvent(type="run_finished", message="run finished", data=finish_data(state))
 
 
-def finish_data(state: SDSState | None) -> dict[str, Any]:
+def finish_data(state: SDSState | None, *, reason: str = "") -> dict[str, Any]:
     """What ``run_finished`` carries.
 
     Everything a consumer needs to decide what to show without fetching the document: the
@@ -378,12 +378,20 @@ def finish_data(state: SDSState | None) -> dict[str, Any]:
     can have counted for nothing. ``passed`` and ``status`` are not the same claim — a sheet
     can meet every deterministic check and still need a human, because a section ran out of
     retries or the auditor raised something blocking — so both are reported.
+
+    **No state means ``failed``, and never ``unknown``.** It used to mean ``unknown``, and a
+    UI repeating the word put "Run finished — unknown" on the screen beside rows still
+    showing "running", which is the one thing a progress display must not do: there are two
+    outcomes a reader can act on and "unknown" is neither. A run that reached this function
+    with nothing to report did not finish, and ``reason`` says what is known about why —
+    short, and holding no provider text.
     """
     sheet = state.sds if state is not None else None
     report = state.final_compliance if state is not None else None
     return {
         "passed": bool(sheet and sheet.compliance.passed),
-        "status": report.status if report is not None else "unknown",
+        "status": report.status if report is not None else "failed",
+        "reason": reason,
         "sections": len(sheet.section_status) if sheet else 0,
         "unidentified_components": list(report.unidentified_components) if report else [],
         "components_without_concentration": (

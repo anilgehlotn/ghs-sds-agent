@@ -11,6 +11,8 @@ are the full graph: agents, verification, the auditor and L5, one at a time.
 
 import asyncio
 import json
+import logging
+import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -30,16 +32,20 @@ from sds_agent.api.models import (
     StoredRun,
 )
 from sds_agent.api.service import (
+    TEMPLATE_RERUN_NOTICE,
     GroundingProvider,
+    RunFailed,
     RunGate,
     RunStore,
     app_version,
+    failure_reason,
     provider_mode,
     provider_status,
+    template_settings,
 )
 from sds_agent.api.sse import KEEPALIVE_LINE, event_line, with_keepalive
 from sds_agent.config import Settings
-from sds_agent.graph import RunCapture, final_state, stream_sds
+from sds_agent.graph import RunCapture, StreamEvent, final_state, finish_data, stream_sds
 from sds_agent.models import Component, MixtureInput
 from sds_agent.render import RenderedRun, from_state, git_commit, git_dirty, sds_markdown
 from sds_agent.render.json_output import sds_json
@@ -49,6 +55,8 @@ MIXTURE_DIR = Path("eval/mixtures")
 
 DEFAULT_RUN_NAME = "mixture"
 """What a run is called when the caller does not name it."""
+
+LOGGER = logging.getLogger(__name__)
 
 DOCUMENT_EVENT = "run_document"
 """The SSE event carrying the finished document, sent after ``run_finished``.
@@ -162,7 +170,16 @@ def _register(app: FastAPI) -> None:
         gate while the old run was still calling the provider.
         """
         task = await app.state.gate.start(lambda: _run(app, mixture, name))
-        return _response(await asyncio.shield(task))
+        try:
+            return _response(await asyncio.shield(task))
+        except RunFailed as failed:
+            # 503, not 500: nothing here is wrong with the request, and a caller may
+            # reasonably try the same one again. The run id is given because the failure is
+            # recorded under it and ``GET /runs/{id}`` will say the same thing.
+            raise HTTPException(
+                status_code=503,
+                detail={"run_id": failed.run_id, "status": "failed", "reason": failed.reason},
+            ) from None
 
     @app.post("/sds/stream", tags=["sds"])
     async def sds_stream(
@@ -184,21 +201,92 @@ def _register(app: FastAPI) -> None:
 
     @app.get("/runs/{run_id}", response_model=StoredRun, tags=["sds"])
     async def stored_run(run_id: str) -> StoredRun:
-        """One finished run, read back from disk."""
+        """One finished run, read back from disk — or the record of one that failed.
+
+        A run that produced nothing is still a run that happened, and a client that watched
+        it happen must get an answer rather than a 404 that reads as "no such run".
+        """
         found = app.state.store.load(run_id)
-        if found is None:
-            raise HTTPException(status_code=404, detail=f"no stored run with id {run_id!r}")
-        document, markdown = found
-        return StoredRun(run_id=run_id, document=json.loads(document), markdown=markdown)
+        if found is not None:
+            document, markdown = found
+            return StoredRun(run_id=run_id, document=json.loads(document), markdown=markdown)
+        failure = app.state.store.load_failure(run_id)
+        if failure is not None:
+            return StoredRun(
+                run_id=run_id,
+                document={},
+                markdown="",
+                status="failed",
+                reason=str(failure.get("reason", "")),
+            )
+        raise HTTPException(status_code=404, detail=f"no stored run with id {run_id!r}")
 
 
 async def _run(app: FastAPI, mixture: MixtureInput, name: str) -> RenderedRun:
-    """One full run, start to stored document. Holds no gate of its own; the task does."""
+    """One full run, start to stored document. Holds no gate of its own; the task does.
+
+    A failure in the LLM path is answered with one re-run of the same mixture in template
+    mode, which needs no credential and makes no call. See :func:`_templated_rerun`.
+    """
     current = await app.state.grounding.get()
-    state = await asyncio.to_thread(final_state, mixture, grounding=current)
+    try:
+        state = await asyncio.to_thread(final_state, mixture, grounding=current)
+    except Exception as first:  # noqa: BLE001 - every failure gets the same second chance
+        return await _templated_rerun(app, mixture, name, first)
     run = from_state(state, name)
     app.state.store.save(run)
     return run
+
+
+async def _templated_rerun(
+    app: FastAPI, mixture: MixtureInput, name: str, first: BaseException
+) -> RenderedRun:
+    """Run the same mixture again with no LLM, and label what comes back.
+
+    **Why a whole second run rather than a repaired first one.** The failure can land
+    anywhere in the LLM path — a section agent, the auditor, L5's optional notes — and the
+    graph's state at that point is partial in a way that depends on where. Starting again
+    from the mixture is the only version of this with one outcome: the classification is
+    deterministic, so the hazards, the label and every number are identical, and what differs
+    is only who wrote the prose. That is a difference the sheet can state, and it does.
+
+    The original failure goes to the server log in full, with its traceback, and reaches the
+    response only as an exception class name through :func:`failure_reason`. A visitor cannot
+    act on a traceback and may not safely be shown one.
+    """
+    LOGGER.exception(
+        "run %r: the LLM path failed; re-running the same mixture in template mode",
+        name,
+        exc_info=first,
+    )
+    current = await app.state.grounding.get()
+    try:
+        state = await asyncio.to_thread(
+            final_state,
+            mixture,
+            grounding=current,
+            settings=template_settings(app.state.current_settings()),
+        )
+    except Exception as second:  # noqa: BLE001 - reported as a clean failure, not a trace
+        raise _failed(app, first, second) from second
+    run = from_state(state, name, prose_fallback=TEMPLATE_RERUN_NOTICE)
+    app.state.store.save(run)
+    return run
+
+
+def _failed(app: FastAPI, first: BaseException, second: BaseException) -> RunFailed:
+    """Give up on one run, cleanly: record it, log both failures, name the reason.
+
+    "Cleanly" is the whole of this function. The gate is released by the task that owns it
+    whichever way this ends, nothing that looks like a finished sheet is written, the run
+    keeps an id so it can still be asked about, and the caller is given a sentence built from
+    exception class names — which cannot contain a key, a prompt or a provider's own text.
+    """
+    reason = failure_reason(first, second)
+    run_id = str(uuid.uuid4())
+    LOGGER.error("run %s produced nothing: %s", run_id, reason, exc_info=second)
+    app.state.store.save_failure(run_id, reason)
+    return RunFailed(run_id, reason)
 
 
 async def _run_streamed(
@@ -211,35 +299,81 @@ async def _run_streamed(
     changes: the run finishes, the document is stored, and ``/runs/{run_id}`` can still serve
     it. That is what keeps the run gate honest — it is released when this returns, by which
     time the graph's worker threads really have stopped.
+
+    Every path out of here ends with a ``run_finished`` already on the queue — the graph's own
+    when a run finished, or one carrying ``status: failed`` and a reason when nothing could
+    be produced. A listener therefore never has to decide what silence meant, which is what
+    left the UI showing "Run finished — unknown" over rows stuck on "running".
     """
     try:
-        current = await app.state.grounding.get()
-        capture = RunCapture()
-        async for event in stream_sds(mixture, grounding=current, capture=capture):
-            await queue.put((event.type, event.model_dump(mode="json")))
-        if capture.state is None:  # pragma: no cover - the stream ended without a state
+        try:
+            await _stream_attempt(app, mixture, name, queue)
             return
-        run = from_state(capture.state, name)
-        app.state.store.save(run)
-        await queue.put(
-            (
-                DOCUMENT_EVENT,
-                {
-                    "run_id": run.run_id,
-                    "name": run.name,
-                    "status": run.status,
-                    "document": sds_json(run),
-                    "markdown": sds_markdown(run),
-                },
+        except Exception as first:  # noqa: BLE001 - every failure gets the same second chance
+            LOGGER.exception(
+                "run %r: the LLM path failed; re-running the same mixture in template mode",
+                name,
+                exc_info=first,
             )
-        )
-    except Exception:  # noqa: BLE001 - already announced to the client as an error event
-        # ``stream_sds`` yields an ``error`` event before it raises, so the client has been
-        # told. Re-raising here would only produce an unretrieved task exception, since the
-        # response may well have gone.
-        pass
+            try:
+                await _stream_attempt(app, mixture, name, queue, templated=True)
+                return
+            except Exception as second:  # noqa: BLE001 - reported as a clean failure
+                failed = _failed(app, first, second)
+                await queue.put(
+                    (
+                        "run_finished",
+                        StreamEvent(
+                            type="run_finished",
+                            message="run failed",
+                            data={
+                                **finish_data(None, reason=failed.reason),
+                                "run_id": failed.run_id,
+                            },
+                        ).model_dump(mode="json"),
+                    )
+                )
     finally:
         await queue.put(None)
+
+
+async def _stream_attempt(
+    app: FastAPI,
+    mixture: MixtureInput,
+    name: str,
+    queue: "asyncio.Queue[Any]",
+    *,
+    templated: bool = False,
+) -> None:
+    """One attempt at the run, forwarding its events, ending with the document.
+
+    Raises if the attempt produced no finished state, so that "the stream stopped early" and
+    "the graph raised" are the same thing to the caller: both mean there is no document, and
+    both are answered the same way.
+    """
+    current = await app.state.grounding.get()
+    capture = RunCapture()
+    settings = template_settings(app.state.current_settings()) if templated else None
+    async for event in stream_sds(mixture, grounding=current, capture=capture, settings=settings):
+        await queue.put((event.type, event.model_dump(mode="json")))
+    if capture.state is None:  # pragma: no cover - the stream ended without a state
+        raise RuntimeError("the run stream ended without a finished state")
+    run = from_state(
+        capture.state, name, **({"prose_fallback": TEMPLATE_RERUN_NOTICE} if templated else {})
+    )
+    app.state.store.save(run)
+    await queue.put(
+        (
+            DOCUMENT_EVENT,
+            {
+                "run_id": run.run_id,
+                "name": run.name,
+                "status": run.status,
+                "document": sds_json(run),
+                "markdown": sds_markdown(run),
+            },
+        )
+    )
 
 
 async def _drain(queue: "asyncio.Queue[Any]") -> AsyncIterator[Any]:

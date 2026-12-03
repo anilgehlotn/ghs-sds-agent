@@ -88,6 +88,17 @@ def parse_frame(frame: str) -> tuple[str, dict[str, Any]] | None:
 STATE_ORDER = {"running": 0, "retrying": 1, "failed": 2, "done": 3}
 """How a node's state reads. Only used for display; the API decides what happened."""
 
+VERIFICATION_NODES = frozenset({"verify", "auditor", "supervisor_final"})
+"""The nodes whose job is to find things, so that finding something is not a malfunction.
+
+These three report: L0–L3 in ``verify``, the auditor at L4, the thirteen checks at L5. Each
+announces what it found through ``validation_failed``, and a display that reads that event as
+"this step failed" says the auditor broke when the auditor worked — which is what happened,
+and what sent a reader looking for a crash that was a finding. A step that completes with
+findings is ``blocked``; one that completes without any ``passed``; and ``failed`` is kept for
+a step that did not complete at all.
+"""
+
 
 @dataclass
 class NodeProgress:
@@ -103,14 +114,32 @@ class NodeProgress:
     @property
     def icon(self) -> str:
         """A glyph for the state, so a long list can be scanned rather than read."""
-        return {"running": "⏳", "retrying": "🔁", "failed": "⚠️", "done": "✅"}.get(self.state, "•")
+        return {
+            "running": "⏳",
+            "retrying": "🔁",
+            "blocked": "🚫",
+            "failed": "⚠️",
+            "passed": "✅",
+            "done": "✅",
+        }.get(self.state, "•")
+
+    @property
+    def label(self) -> str:
+        """The state as the row says it, with the count when there is one to give.
+
+        "blocked" alone would send a reader to the findings table to learn how much there is
+        to read; the number is the first thing they want and it is already here.
+        """
+        if self.state == "blocked":
+            return f"blocked — {len(self.problems)} finding(s)"
+        return self.state
 
     def row(self) -> dict[str, Any]:
         """One table row."""
         return {
             "": self.icon,
             "step": self.node,
-            "state": self.state,
+            "state": self.label,
             "attempts": self.attempts or 1,
             "sections": ", ".join(str(number) for number in sorted(self.sections)) or "—",
             "latest": self.message,
@@ -141,12 +170,19 @@ class RunProgress:
         message = str(payload.get("message", ""))
         if kind == "run_finished":
             self.finished = dict(payload.get("data") or {})
+            # Whatever was still in flight is settled by the run ending, one way or the
+            # other. A row left reading "running" after the run is over is the display
+            # telling the reader something it knows to be untrue.
+            settled = "failed" if self.failed else "done"
             for progress in self.nodes.values():
                 if progress.state == "running":
-                    progress.state = "done"
+                    progress.state = settled
             return
         if kind == "error":
             self.error = message
+            for progress in self.nodes.values():
+                if progress.state == "running":
+                    progress.state = "failed"
             return
         if not node:
             return
@@ -156,14 +192,16 @@ class RunProgress:
             progress.message = message
             progress.attempts = int((payload.get("data") or {}).get("attempt", 0)) + 1
         elif kind == "node_finished":
-            progress.state = "done" if progress.state != "failed" else progress.state
+            progress.state = self._completed(progress)
             progress.message = message
         elif kind == "retry":
             progress.state = "retrying"
             progress.attempts = int((payload.get("data") or {}).get("attempt", progress.attempts))
             progress.message = message
         elif kind == "validation_failed":
-            progress.state = "failed"
+            # Recorded, and the state left alone: this event means the step found
+            # something, which it cannot have done without running, and whether that
+            # amounts to "blocked" is known only when the step completes.
             progress.problems.append(message)
             progress.message = message
         elif kind == "section_ready":
@@ -172,9 +210,43 @@ class RunProgress:
                 progress.sections.append(number)
                 self.sections_ready.add(number)
 
+    @staticmethod
+    def _completed(progress: NodeProgress) -> str:
+        """What a step's row says once the step has finished.
+
+        A verification step is the only kind that can be *blocked*: it exists to look for
+        problems, so finding some is the step working and is worth a word of its own. Every
+        other node either wrote what it was asked for or raised, and "done" is all there is
+        to say about it.
+        """
+        if progress.node not in VERIFICATION_NODES:
+            return "done"
+        return "blocked" if progress.problems else "passed"
+
     def rows(self) -> list[dict[str, Any]]:
         """The progress table, in the order the nodes first appeared."""
         return [progress.row() for progress in self.nodes.values()]
+
+    @property
+    def status(self) -> str:
+        """The verdict the stream reported, or ``failed`` when it never reported one.
+
+        Never ``unknown``. A run that said nothing about how it ended did not end well, and
+        a reader offered a third word has no way to act on it — which is what "Run finished
+        — unknown" did on the live demo. Read after a run, where the only question is which
+        of the three outcomes this was.
+        """
+        return str((self.finished or {}).get("status", "")) or "failed"
+
+    @property
+    def failed(self) -> bool:
+        """Whether this run produced no sheet at all. ``needs_review`` is not this."""
+        return self.status == "failed"
+
+    @property
+    def reason(self) -> str:
+        """The short reason a failed run gives for itself. Never a traceback."""
+        return str((self.finished or {}).get("reason", ""))
 
     @property
     def done(self) -> bool:
@@ -412,7 +484,14 @@ STATUS_TONES = {"approved": "ok", "needs_review": "danger"}
 SIGNAL_WORD_TONES = {"danger": "danger", "warning": "warning"}
 """The label's own signal word, lower-cased, mapped to its fixed colour."""
 
-NODE_TONES = {"done": "ok", "running": "neutral", "retrying": "warning", "failed": "danger"}
+NODE_TONES = {
+    "done": "ok",
+    "passed": "ok",
+    "running": "neutral",
+    "retrying": "warning",
+    "blocked": "danger",
+    "failed": "danger",
+}
 """One colour per node state, for the progress dots."""
 
 
@@ -729,6 +808,37 @@ TEMPLATE_ONLY_NOTICE = (
     "statements the rule engine selected, not from a model. The classification is unaffected."
 )
 """Shown when the chain has no credentialled link at all. Says so rather than looking normal."""
+
+DEMO_FAILURE_NOTICE = (
+    "Could not generate this sheet right now — please try again shortly, or see the GitHub README."
+)
+"""The only thing a visitor to the public demo is told when a run produced nothing.
+
+Calm, actionable, and complete: there is nothing a visitor can do with a stack trace, an
+exception class name or a provider's refusal, and showing one would be an invitation to read
+the deployment's internals rather than the project. The technical reason exists — it is in
+the server log in full, and in ``/runs/{id}`` as a sentence of exception types — so nothing
+is lost by keeping it out of here.
+
+Outside demo mode this is not used at all: see :func:`failure_notice`.
+"""
+
+
+def failure_notice(progress: "RunProgress", *, public_demo: bool) -> str:
+    """The one line to show when a run came back with no sheet, and ``""`` otherwise.
+
+    The two audiences want opposite things from this, which is why the flag is a parameter
+    rather than a setting read here. A visitor to the hosted demo wants to know whether to
+    try again. Whoever is running this locally is almost certainly the person who caused the
+    failure and needs the real words, so they get the reason the run gave and the error the
+    stream reported — a bug that hides behind a soothing sentence on a developer's own
+    machine is a bug that ships.
+    """
+    if not progress.failed:
+        return ""
+    if public_demo:
+        return DEMO_FAILURE_NOTICE
+    return progress.reason or progress.error or "The run produced no sheet, and gave no reason."
 
 
 def provider_rows(health: dict[str, Any]) -> list[dict[str, Any]]:

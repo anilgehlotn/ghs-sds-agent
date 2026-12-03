@@ -56,6 +56,39 @@ class ServerError(RuntimeError):
         super().__init__("503 Service Unavailable")
 
 
+class WrongRegion(RuntimeError):
+    """What the live demo met, word for word, when it first ran in Singapore.
+
+    The message is the real one. It is here verbatim because the bug this class exists to
+    pin was a *classification* bug — the chain read this as a refused request, raised, and
+    never tried the second key or the template — and a paraphrase could stop matching while
+    the real message still did not.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            "400 FAILED_PRECONDITION. {'error': {'code': 400, 'message': 'User location "
+            "is not supported for the API use.', 'status': 'FAILED_PRECONDITION'}}"
+        )
+
+
+class BadKey(RuntimeError):
+    """A key the provider will not accept: wrong, revoked or expired."""
+
+    def __init__(self) -> None:
+        super().__init__("401 UNAUTHENTICATED: API key not valid. Please pass a valid API key.")
+
+
+class Forbidden(RuntimeError):
+    """A key that exists and may not do this, which another key may be allowed to do."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "403 PERMISSION_DENIED: Generative Language API has not been used in project "
+            "12345 before or it is disabled."
+        )
+
+
 def chain_settings(**overrides: Any) -> Settings:
     """Settings with every key cleared, so only what a test sets is configured."""
     base: dict[str, Any] = {
@@ -383,6 +416,13 @@ def test_a_refused_request_is_not_a_reason_to_try_another_key(tmp_path) -> None:
             True,
             "the question was accepted; it is the answer that is broken",
         ),
+        (
+            WrongRegion(),
+            True,
+            "the Singapore failure: another key may be in a region the provider serves",
+        ),
+        (BadKey(), True, "a key the provider rejects is not a question the next one shares"),
+        (Forbidden(), True, "nor is an API this project has not enabled"),
         (ValueError("400 invalid argument"), False, "a bad request stays bad"),
         (KeyError("some bug of ours"), False, "our own bugs must surface"),
     ],
@@ -540,3 +580,161 @@ def _context() -> Any:
         mixture=MixtureInput(components=[Component(iupac_name="oxidane", concentration_pct=100.0)]),
         substances={},
     )
+
+
+# ------------------------------------------------------------------------------------------
+# A credential the provider will not accept
+# ------------------------------------------------------------------------------------------
+#
+# The live demo's first deployment ran in Singapore, where Gemini answered every call with
+# ``400 FAILED_PRECONDITION: User location is not supported for the API use.`` There is no
+# transport fault in that and no quota, so ``is_switchable`` said no: the chain raised, the
+# second key and the template were never reached, and the run ended with nothing on the page
+# but "Run finished — unknown". These are that failure, and the three like it.
+
+
+def test_a_region_the_provider_does_not_serve_hands_over_to_the_next_key(tmp_path) -> None:
+    """The Singapore failure. Key 2 may be in a project the provider does serve."""
+    settings = chain_settings(LLM_PROVIDER_CHAIN="gemini", GEMINI_API_KEY="a", GEMINI_API_KEY_2="b")
+    refused = FakeChatModel(answers=[WrongRegion()])
+    elsewhere = FakeChatModel(answers=[Answer(text="from the second key")])
+    llm = wired(settings, [refused, elsewhere], tmp_path)
+
+    assert ask(llm).text == "from the second key"
+    assert refused.call_count == 1, "not retried: the region will not have changed"
+    record = llm.records[0]
+    assert record.fell_back is True
+    assert record.fallback_reason == "gemini (key 1) location not supported by the provider"
+
+
+def test_both_keys_in_the_wrong_region_fall_through_to_the_template(tmp_path) -> None:
+    """The whole point of the chain ending in something that cannot fail.
+
+    ``AllProvidersExhausted`` is the signal the section agents absorb by writing templated
+    prose, so this is the difference between the demo showing a sheet and showing an error.
+    """
+    settings = chain_settings(
+        LLM_PROVIDER_CHAIN="gemini", GEMINI_API_KEY="KEYVALUE-1", GEMINI_API_KEY_2="KEYVALUE-2"
+    )
+    models = [FakeChatModel(answers=[WrongRegion()]) for _ in range(2)]
+    llm = wired(settings, models, tmp_path)
+
+    with pytest.raises(AllProvidersExhausted) as raised:
+        ask(llm)
+
+    assert "gemini (key 1) location not supported by the provider" in raised.value.reason
+    assert "gemini (key 2) location not supported by the provider" in raised.value.reason
+    assert "KEYVALUE" not in raised.value.reason, "no key value reaches the reason"
+    assert "FAILED_PRECONDITION" not in raised.value.reason, "nor does the provider's text"
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (BadKey(), "credential rejected by the provider"),
+        (Forbidden(), "the provider's API is not enabled for this key"),
+    ],
+)
+def test_a_rejected_credential_hands_over_to_the_next_link(
+    error: BaseException, reason: str, tmp_path
+) -> None:
+    """401 and 403 are about the key, and the next link has a different one."""
+    settings = chain_settings(LLM_PROVIDER_CHAIN="fake,fake")
+    rejected = FakeChatModel(answers=[error])
+    accepted = FakeChatModel(answers=[Answer(text="from the next link")])
+    llm = wired(settings, [rejected, accepted], tmp_path)
+
+    assert ask(llm).text == "from the next link"
+    assert rejected.call_count == 1, "a rejected key is not worth three more attempts"
+    assert llm.records[0].fallback_reason == f"fake {reason}"
+
+
+def test_a_refused_key_is_set_aside_for_good_and_never_asked_again(tmp_path) -> None:
+    """A region is not a quota: there is nothing to wait sixty seconds for.
+
+    Sixteen sections and an audit mean a dozen calls per run, and every one of them paying a
+    round trip to rediscover a refusal that cannot change is both slow and pointless. So the
+    link leaves the chain for the life of the process after the first refusal.
+    """
+    settings = chain_settings(LLM_PROVIDER_CHAIN="fake,fake")
+    refused = FakeChatModel(answers=[WrongRegion()])
+    working = FakeChatModel(answers=[Answer(text="one"), Answer(text="two"), Answer(text="three")])
+    llm = wired(settings, [refused, working], tmp_path)
+
+    for _ in range(3):
+        ask(llm)
+
+    assert refused.call_count == 1, "asked once, ever"
+    assert working.call_count == 3
+    assert llm.cooldowns.disabled(llm.links()[0]) == "location not supported by the provider"
+
+
+def test_a_refused_key_starts_no_cooldown(tmp_path) -> None:
+    """Set aside permanently, which is a different mechanism from resting.
+
+    It matters because the two have opposite recoveries: a cooldown expires and the link
+    comes back, and this one must not. Asserting ``resting`` is false is asserting that the
+    link cannot return at second sixty-one.
+    """
+    settings = chain_settings(LLM_PROVIDER_CHAIN="fake,fake")
+    llm = wired(
+        settings,
+        [FakeChatModel(answers=[WrongRegion()]), FakeChatModel(answers=[Answer(text="ok")])],
+        tmp_path,
+    )
+
+    ask(llm)
+
+    link = llm.links()[0]
+    assert llm.cooldowns.resting(link) is False, "no cooldown was started"
+    assert llm.cooldowns.resting(link, now=time.monotonic() + COOLDOWN_SECONDS + 1) is False
+    assert llm.cooldowns.disabled(link), "it is out of the chain by the other mechanism"
+
+
+def test_every_key_being_refused_says_so_rather_than_blaming_the_configuration(
+    tmp_path,
+) -> None:
+    """An operator reading the reason must be sent to the right thing.
+
+    "No provider key is configured" would send them to look at a key that is there, is
+    spelled correctly and is working elsewhere. The region is the fault, and the reason says
+    which keys were set aside and why.
+    """
+    settings = chain_settings(LLM_PROVIDER_CHAIN="fake,fake")
+    llm = wired(
+        settings,
+        [FakeChatModel(answers=[WrongRegion()]), FakeChatModel(answers=[WrongRegion()])],
+        tmp_path,
+    )
+
+    with pytest.raises(AllProvidersExhausted):
+        ask(llm)
+    with pytest.raises(AllProvidersExhausted) as again:
+        ask(llm)  # the second call finds the chain already empty, which is the point
+
+    assert "refused by its provider and is set aside" in again.value.reason
+    assert "not configured" not in again.value.reason
+
+
+def test_the_refusal_is_logged_once_and_without_the_key(
+    tmp_path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Once per link per process — and by variable name, never by value.
+
+    A line per call would be a dozen identical warnings per run for the life of the server,
+    which is how a log stops being read.
+    """
+    settings = chain_settings(LLM_PROVIDER_CHAIN="gemini", GEMINI_API_KEY="AIzaSECRETVALUE")
+    llm = wired(settings, [FakeChatModel(answers=[WrongRegion(), WrongRegion()])], tmp_path)
+
+    with caplog.at_level("WARNING", logger="sds_agent.llm.client"):
+        for _ in range(2):
+            with pytest.raises(AllProvidersExhausted):
+                ask(llm)
+
+    set_aside = [record for record in caplog.records if "set aside" in record.getMessage()]
+    assert len(set_aside) == 1, [record.getMessage() for record in set_aside]
+    message = set_aside[0].getMessage()
+    assert "gemini (key 1)" in message and "GEMINI_API_KEY" in message
+    assert "AIzaSECRETVALUE" not in message
+    assert "SECRET" not in message

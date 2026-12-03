@@ -25,6 +25,7 @@ import streamlit as st
 from sds_agent.ui import style, whatif
 from sds_agent.ui.client import ApiClient, unreachable_message
 from sds_agent.ui.data import (
+    DEMO_FAILURE_NOTICE,
     NODE_TONES,
     PUBLIC_DEMO_NOTICE,
     SIGNAL_WORD_TONES,
@@ -37,6 +38,7 @@ from sds_agent.ui.data import (
     dial_figure,
     document_payload,
     dominant_unit,
+    failure_notice,
     gap_rows,
     h_codes_of,
     has_live_provider,
@@ -284,7 +286,7 @@ def _step_rows(progress: RunProgress) -> str:
         if node.attempts > 1:
             detail = f"attempt {node.attempts}" + (f" — {detail}" if detail else "")
         rows.append(
-            style.step_html(node.node, node.state, detail, NODE_TONES.get(node.state, "unknown"))
+            style.step_html(node.node, node.label, detail, NODE_TONES.get(node.state, "unknown"))
         )
     return style.steps_html(rows)
 
@@ -292,8 +294,14 @@ def _step_rows(progress: RunProgress) -> str:
 def _run_section(
     client: ApiClient, components: list[whatif.Component], health: dict[str, Any]
 ) -> None:
-    """The button, the live progress rows, and the status banner."""
+    """The button, the live progress rows, and the status banner.
+
+    A run that produced nothing is drawn as one line and nothing else. On the public demo
+    that line is the only thing said about it; locally it is the real reason, and the rows
+    stay up because the person reading them is debugging.
+    """
     st.subheader("2 · Generate")
+    demo = bool(health.get("public_demo"))
     busy = bool(health.get("busy"))
     disabled = busy or not components
     with st.container(border=True):
@@ -301,24 +309,35 @@ def _run_section(
             st.info("The server is busy with another run; the button is disabled until it is free.")
 
         if st.button("Generate SDS", type="primary", disabled=disabled):
-            _stream_run(client, components)
+            _stream_run(client, components, demo=demo)
 
         progress: RunProgress | None = st.session_state.get("progress")
-        if progress is not None and progress.nodes:
+        if progress is None:
+            return
+
+        notice = failure_notice(progress, public_demo=demo) if progress.done else ""
+        if notice:
+            st.error(notice, icon=":material/error_outline:")
+        # Reset on the demo: a visitor given the calm line has no use for eight rows of
+        # internal step names, and leaving them up would contradict a line that says only
+        # "try again shortly". A local reader keeps them, because that is the diagnosis.
+        if progress.nodes and not (notice and demo):
             st.markdown(_step_rows(progress), unsafe_allow_html=True)
             if progress.sections_ready:
                 st.caption(
                     f"{len(progress.sections_ready)} of 16 sections written: "
                     + ", ".join(str(number) for number in sorted(progress.sections_ready))
                 )
-            if progress.error:
+            if progress.error and not demo:
                 st.error(progress.error)
 
-        if progress is not None and progress.finished is not None:
+        if progress.finished is not None and not notice:
             _banner(progress)
 
 
-def _stream_run(client: ApiClient, components: list[whatif.Component]) -> None:
+def _stream_run(
+    client: ApiClient, components: list[whatif.Component], *, demo: bool = False
+) -> None:
     """Call /sds/stream and redraw the progress rows as each event arrives."""
     progress = RunProgress()
     st.session_state["progress"] = progress
@@ -333,14 +352,24 @@ def _stream_run(client: ApiClient, components: list[whatif.Component]) -> None:
             live.markdown(_step_rows(progress), unsafe_allow_html=True)
     except (httpx.HTTPError, OSError) as error:
         status.update(label="The run could not be reached", state="error")
-        st.error(unreachable_message(error, client.base_url))
+        # ``unreachable_message`` names the command that starts the server and the exception
+        # class, which is right for the two-process local setup it was written for and wrong
+        # on the demo: there is one container, a visitor starts nothing, and an exception
+        # class name is the kind of internal this page undertakes not to print.
+        st.error(
+            DEMO_FAILURE_NOTICE if demo else unreachable_message(error, client.base_url),
+            icon=":material/error_outline:",
+        )
         return
 
     if progress.document is not None:
         st.session_state["document"] = progress.document
-    verdict = (progress.finished or {}).get("status", "unknown")
+    # ``RunProgress.status`` answers with one of the three outcomes and never with
+    # "unknown": a label reading "Run finished — unknown" is what this said when the chain
+    # raised instead of falling back, and it told a reader nothing they could use.
+    verdict = progress.status
     status.update(
-        label=f"Run finished — {verdict}",
+        label="Run failed" if progress.failed else f"Run finished — {verdict}",
         state="complete" if verdict == "approved" else "error",
         expanded=False,
     )
@@ -442,6 +471,12 @@ def _results(document: dict[str, Any]) -> None:
             "Download Markdown", data=markdown, file_name=f"{name}.md", mime="text/markdown"
         )
         st.caption(f"run id `{run_id}` — fetchable again from `/runs/{run_id}`")
+        prose = str((payload.get("manifest") or {}).get("prose", ""))
+        if prose:
+            # The manifest's own words, not the UI's: the sheet below says the same sentence
+            # under the same label, and two wordings for one fact is how a reader ends up
+            # unsure which of them to believe.
+            st.warning(f"Prose: {prose}", icon=":material/edit_note:")
 
         sheet, why, gaps, verification = st.tabs(
             ["Sheet", "Why? (derivations)", "Data gaps", "Verification L0–L5"]

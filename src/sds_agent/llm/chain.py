@@ -21,7 +21,10 @@ link*.
 
 **A refused key is set aside, not retried.** A 429 means the quota is gone for a while, so the
 link is put in cooldown for :data:`COOLDOWN_SECONDS` and the chain skips it until then rather
-than paying a timeout on every call for the rest of the run.
+than paying a timeout on every call for the rest of the run. A key the provider refuses
+*outright* — wrong, expired, unauthorised, or working from a region the provider does not
+serve — is set aside permanently instead, because nothing about it will be different in sixty
+seconds.
 
 Nothing here makes a network call or holds a secret: a :class:`Link` carries the *name* of the
 environment variable its key comes from, never the key.
@@ -98,6 +101,67 @@ same question. Unusable output says the question was accepted and this particula
 not answer it.
 """
 
+CONFIG_ERROR_REASONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "location not supported by the provider",
+        (
+            "failed_precondition",
+            "failed precondition",
+            "user location is not supported",
+            "location is not supported",
+        ),
+    ),
+    (
+        "the provider's API is not enabled for this key",
+        (
+            "accessnotconfigured",
+            "api has not been used",
+            "service_disabled",
+            "api not enabled",
+            "is not enabled",
+        ),
+    ),
+    (
+        "credential rejected by the provider",
+        (
+            "401",
+            "403",
+            "unauthorized",
+            "unauthenticated",
+            "permission_denied",
+            "permission denied",
+            "api key not valid",
+            "api_key_invalid",
+            "invalid api key",
+            "invalid_api_key",
+            "incorrect api key",
+            "expired",
+        ),
+    ),
+)
+"""Failures that say *this credential cannot work here*, and the words for each.
+
+These are the ones the chain was found not to handle. A demo deployed to Singapore met
+``400 FAILED_PRECONDITION: User location is not supported for the API use.`` — a refusal with
+no transport fault and no quota in it, so :func:`is_switchable` said no, the second key and
+the template were never tried, and the run died with a provider message in it.
+
+Two properties set them apart from everything above, and both matter.
+
+**Another link can fix them.** A different key may be in a served project, or belong to a
+vendor that serves this region, so the chain must move on rather than raise. That is the bug
+the Singapore run exposed.
+
+**They are permanent for that key on this server.** A quota resets; a region does not, and a
+revoked key does not. So the link is set aside for the life of the process by
+:meth:`Cooldowns.disable` instead of being put in a sixty-second cooldown that would have it
+asked again, and refused again, on the next section.
+
+Ordered, because one message can match two groups: a location refusal arrives as an HTTP 400
+whose body also carries ``PERMISSION_DENIED`` on some paths, and "the region is not served"
+is the more useful of the two things to tell an operator. The first match wins.
+"""
+
 QUOTA_MARKERS = (
     "429",
     "quota",
@@ -109,6 +173,29 @@ QUOTA_MARKERS = (
     "insufficient_quota",
 )
 """The subset that means "this credential is spent for now", which starts a cooldown."""
+
+
+def config_error_reason(error: BaseException) -> str:
+    """Why this credential cannot work here, in a few words — or ``""`` if it can.
+
+    The words are ours, not the provider's: they are printed in a manifest, in a sheet and in
+    a public UI, and a provider message can carry a request id, a project number or the
+    request body. "location not supported by the provider" is the whole of what a reader
+    needs.
+
+    Truthy means *permanent for this link*, which is the decision the client makes from it:
+    switch away, and never come back to this one.
+    """
+    text = f"{type(error).__name__} {error}".casefold()
+    for reason, markers in CONFIG_ERROR_REASONS:
+        if any(marker in text for marker in markers):
+            return reason
+    return ""
+
+
+def is_config_error(error: BaseException) -> bool:
+    """True when the provider refused the credential itself rather than the request."""
+    return bool(config_error_reason(error))
 
 
 def is_unusable_output(error: BaseException) -> bool:
@@ -132,8 +219,9 @@ def is_unusable_output(error: BaseException) -> bool:
 def is_switchable(error: BaseException) -> bool:
     """True when another provider or key could answer where this one did not.
 
-    Three things qualify: a credential problem, a transport or quota failure, and a model
-    that answered with something unusable. What does **not** qualify is a failure of ours.
+    Three things qualify: a credential the provider will not accept here, a transport or
+    quota failure, and a model that answered with something unusable. What does **not**
+    qualify is a failure of ours.
 
     A bare :class:`pydantic.ValidationError` reaching here is one of ours — something built a
     model wrongly, outside the provider call — so it is false. A validation failure *of a
@@ -147,7 +235,7 @@ def is_switchable(error: BaseException) -> bool:
 
     if isinstance(error, ValidationError):
         return False
-    if is_unusable_output(error):
+    if is_config_error(error) or is_unusable_output(error):
         return True
     text = f"{type(error).__name__} {error}".casefold()
     return any(marker in text for marker in SWITCHABLE_MARKERS)
@@ -306,7 +394,13 @@ def model_for(provider: str, settings: Settings) -> str:
 
 @dataclass
 class Cooldowns:
-    """Which links are resting, and until when.
+    """Which links are unavailable, and for how long.
+
+    Two kinds of unavailable, because a chain meets two kinds of refusal. A quota refusal is
+    temporary, so the link *rests* for :data:`COOLDOWN_SECONDS` and is then asked again. A
+    refusal of the credential itself — expired, unauthorised, or a region the provider does
+    not serve — will read the same in sixty seconds as it does now, so the link is
+    :meth:`disable`\\ d for the life of the process and never asked again.
 
     Shared by every call on one client and touched from the worker threads LangGraph runs
     agents on, so the clock reads and writes are taken under a lock. ``monotonic`` rather
@@ -316,6 +410,7 @@ class Cooldowns:
 
     seconds: float = COOLDOWN_SECONDS
     _until: dict[tuple[str, int, int], float] = field(default_factory=dict, init=False)
+    _disabled: dict[tuple[str, int, int], str] = field(default_factory=dict, init=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False)
 
     @staticmethod
@@ -340,8 +435,27 @@ class Cooldowns:
             until = self._until.get(self._id(link))
             return until is not None and (now if now is not None else time.monotonic()) < until
 
+    def disable(self, link: Link, reason: str) -> bool:
+        """Set this link aside for good, returning True only the first time.
+
+        The return value is how the caller logs this once rather than once per section: a
+        permanently refused key would otherwise print the same line for every call in every
+        run for the life of the process.
+        """
+        with self._lock:
+            key = self._id(link)
+            if key in self._disabled:
+                return False
+            self._disabled[key] = reason
+            return True
+
+    def disabled(self, link: Link) -> str:
+        """Why this link was set aside permanently, or ``""`` if it was not."""
+        with self._lock:
+            return self._disabled.get(self._id(link), "")
+
     def available(self, links: Sequence[Link]) -> Iterator[Link]:
-        """The links worth trying now: every one not resting, and always the template."""
+        """The links worth trying now: every one not set aside, and always the template."""
         for link in links:
-            if link.is_template or not self.resting(link):
+            if link.is_template or not (self.disabled(link) or self.resting(link)):
                 yield link
