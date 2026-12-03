@@ -128,9 +128,10 @@ The two designed-for misses, both real holes:
 - **`cross_section_12_contradicts`** (expected L2) — Section 12 was made to say the product is
   not hazardous to the aquatic environment on a mixture classified H400 and H411, and
   `L2.aquatic.ecotoxicity` passed it, because the rule checks that the field is *determined*,
-  never what it says. That same content-blind hole explains three of the five not-designed-for
-  faults (`prose_soothing_on_corrosive`, `prose_drain_disposal`, `prose_induce_vomiting`). The
-  other two need something else: `cite_unsupported_claim` cites a real provision on its real
+  never what it says. Two of the five not-designed-for faults pass the same way
+  (`prose_soothing_on_corrosive`, `prose_drain_disposal`) and a third has no rule at all
+  (`prose_induce_vomiting`); one forbidden-phrase list per hazard class would catch all three.
+  The last two need something else: `cite_unsupported_claim` cites a real provision on its real
   page that does not support the sentence, which needs the LLM claim-support judge, and
   `prose_stable_no_reactions` is only wrong because of chemistry the system does not model.
 
