@@ -7,6 +7,12 @@ API's own answer instead — the margins are formatted by the renderer's own `ma
 status banner repeats L5's verdict and reasons, and the what-if panel sends concentrations and
 shows what came back.
 
+The look is a dark dashboard: cards of tiles, a small muted label above each big number, and
+one fixed meaning per colour (orange-red blocking, yellow undetermined, green verified, white
+neutral, grey hatching for a value the run did not determine). All of it lives in
+:mod:`sds_agent.ui.style`, injected once below; this module decides layout and nothing about
+appearance. A figure the API did not send is drawn hatched rather than as a zero.
+
 Run it with ``uv run sds-agent ui``, which needs ``uv run sds-agent serve`` in another
 terminal.
 """
@@ -16,18 +22,31 @@ from typing import Any
 import httpx
 import streamlit as st
 
-from sds_agent.ui import whatif
+from sds_agent.ui import style, whatif
 from sds_agent.ui.client import ApiClient, unreachable_message
 from sds_agent.ui.data import (
+    NODE_TONES,
+    SIGNAL_WORD_TONES,
+    STATUS_TONES,
     RunProgress,
     banner_for,
     check_rows,
+    data_gap_count,
+    dial_figure,
     document_payload,
+    dominant_unit,
     gap_rows,
+    h_codes_of,
     hazard_views,
     input_rows,
     issue_rows,
+    margin_groups,
+    margin_label,
+    not_determined_count,
+    signal_word_of,
+    tightest_margin,
 )
+from sds_agent.ui.style import Tile
 
 PAGE_TITLE = "GHS SDS agent"
 MIXTURE_SOURCE_EVAL = "An evaluation mixture"
@@ -37,6 +56,7 @@ MIXTURE_SOURCE_CUSTOM = "Enter components"
 def main() -> None:
     """Draw the whole page."""
     st.set_page_config(page_title=PAGE_TITLE, page_icon="🧪", layout="wide")
+    style.inject()
     client = ApiClient()
     st.title("🧪 GHS Safety Data Sheet agent")
     st.caption(
@@ -45,6 +65,7 @@ def main() -> None:
     )
 
     health = _sidebar(client)
+    _summary(st.session_state.get("progress"), st.session_state.get("document"))
     components = _mixture_picker(client)
     _run_section(client, components, health)
     if st.session_state.get("document"):
@@ -85,6 +106,64 @@ def _sidebar(client: ApiClient) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------------------
+# The top row of tiles
+# ------------------------------------------------------------------------------------------
+
+
+def _summary(progress: RunProgress | None, document: dict[str, Any] | None) -> None:
+    """Status, signal word, H-code count, undetermined fields, data gaps.
+
+    Drawn only once a run has reported: before that there are no figures, and a row of tiles
+    reading zero would be a claim about a mixture nobody has classified yet. Each tile is
+    hatched when the run gave no value for it.
+    """
+    if progress is None or progress.finished is None:
+        return
+
+    status = str((progress.finished or {}).get("status", "")) or None
+    signal_word = signal_word_of(document)
+    codes = h_codes_of(document)
+    undetermined = not_determined_count(document)
+    gaps = data_gap_count(document)
+
+    tiles = [
+        Tile(
+            label="L5 status",
+            value=status.replace("_", " ") if status else None,
+            tone=STATUS_TONES.get(status or "", "unknown"),
+            sub="the verification verdict",
+            small=True,
+        ),
+        Tile(
+            label="Signal word",
+            value=signal_word,
+            tone=SIGNAL_WORD_TONES.get((signal_word or "").casefold(), "neutral"),
+            sub="from the label the engine built",
+            small=True,
+        ),
+        Tile(
+            label="H-codes",
+            value=str(len(codes)) if document else None,
+            tone="danger" if codes else "neutral",
+            sub=" ".join(codes) if codes else "none assigned",
+        ),
+        Tile(
+            label="Not determined",
+            value=str(undetermined) if undetermined is not None else None,
+            tone="warning" if undetermined else "neutral",
+            sub="fields the run could not fill",
+        ),
+        Tile(
+            label="Data gaps",
+            value=str(gaps) if document else None,
+            tone="warning" if gaps else "ok",
+            sub="recorded, never guessed at",
+        ),
+    ]
+    st.markdown(style.tiles_html(tiles), unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------------------------------
 # Choosing a mixture
 # ------------------------------------------------------------------------------------------
 
@@ -92,63 +171,64 @@ def _sidebar(client: ApiClient) -> dict[str, Any]:
 def _mixture_picker(client: ApiClient) -> list[whatif.Component]:
     """An evaluation mixture, or a table the user edits."""
     st.subheader("1 · The mixture")
-    source = st.radio(
-        "Where from?",
-        [MIXTURE_SOURCE_EVAL, MIXTURE_SOURCE_CUSTOM],
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-
-    if source == MIXTURE_SOURCE_EVAL:
-        try:
-            mixtures = client.mixtures()
-        except (httpx.HTTPError, OSError) as error:
-            st.error(unreachable_message(error, client.base_url))
-            return []
-        if not mixtures:
-            st.warning("The server offers no mixtures.")
-            return []
-        labels = {f"{entry['id']} — {entry['name']}": entry for entry in mixtures}
-        chosen = st.selectbox("Evaluation mixture", list(labels), key="mixture_choice")
-        entry = labels[chosen]
-        st.session_state["run_name"] = entry["id"]
-        if entry.get("description"):
-            st.caption(entry["description"])
-        components = whatif.from_payload(entry.get("components") or [])
-    else:
-        st.session_state["run_name"] = "custom"
-        edited = st.data_editor(
-            st.session_state.get(
-                "custom_rows",
-                [
-                    {"iupac_name": "hydrogen chloride", "concentration_pct": 11.5},
-                    {"iupac_name": "oxidane", "concentration_pct": 88.5},
-                ],
-            ),
-            num_rows="dynamic",
-            width="stretch",
-            column_config={
-                "iupac_name": st.column_config.TextColumn(
-                    "Component (IUPAC name)",
-                    help="The systematic name. A name the resolver does not know is reported, "
-                    "not guessed at.",
-                ),
-                "concentration_pct": st.column_config.NumberColumn(
-                    "Concentration (% w/w)", min_value=0.0, max_value=100.0, step=0.1
-                ),
-            },
-            key="component_editor",
+    with st.container(border=True):
+        source = st.radio(
+            "Where from?",
+            [MIXTURE_SOURCE_EVAL, MIXTURE_SOURCE_CUSTOM],
+            horizontal=True,
+            label_visibility="collapsed",
         )
-        st.session_state["custom_rows"] = edited
-        components = whatif.from_payload(list(edited))
 
-    if components:
-        st.caption(
-            " · ".join(
-                f"{component.label} {component.concentration_pct}%" for component in components
+        if source == MIXTURE_SOURCE_EVAL:
+            try:
+                mixtures = client.mixtures()
+            except (httpx.HTTPError, OSError) as error:
+                st.error(unreachable_message(error, client.base_url))
+                return []
+            if not mixtures:
+                st.warning("The server offers no mixtures.")
+                return []
+            labels = {f"{entry['id']} — {entry['name']}": entry for entry in mixtures}
+            chosen = st.selectbox("Evaluation mixture", list(labels), key="mixture_choice")
+            entry = labels[chosen]
+            st.session_state["run_name"] = entry["id"]
+            if entry.get("description"):
+                st.caption(entry["description"])
+            components = whatif.from_payload(entry.get("components") or [])
+        else:
+            st.session_state["run_name"] = "custom"
+            edited = st.data_editor(
+                st.session_state.get(
+                    "custom_rows",
+                    [
+                        {"iupac_name": "hydrogen chloride", "concentration_pct": 11.5},
+                        {"iupac_name": "oxidane", "concentration_pct": 88.5},
+                    ],
+                ),
+                num_rows="dynamic",
+                width="stretch",
+                column_config={
+                    "iupac_name": st.column_config.TextColumn(
+                        "Component (IUPAC name)",
+                        help="The systematic name. A name the resolver does not know is "
+                        "reported, not guessed at.",
+                    ),
+                    "concentration_pct": st.column_config.NumberColumn(
+                        "Concentration (% w/w)", min_value=0.0, max_value=100.0, step=0.1
+                    ),
+                },
+                key="component_editor",
             )
-            + f"  —  total {whatif.total(components):g}%"
-        )
+            st.session_state["custom_rows"] = edited
+            components = whatif.from_payload(list(edited))
+
+        if components:
+            st.caption(
+                " · ".join(
+                    f"{component.label} {component.concentration_pct}%" for component in components
+                )
+                + f"  —  total {whatif.total(components):g}%"
+            )
     return components
 
 
@@ -157,48 +237,69 @@ def _mixture_picker(client: ApiClient) -> list[whatif.Component]:
 # ------------------------------------------------------------------------------------------
 
 
+def _step_rows(progress: RunProgress) -> str:
+    """The live progress as slim rows with a coloured status dot.
+
+    The dot's colour comes from the state the stream reported and from nothing else; a state
+    the UI does not recognise is drawn grey rather than assumed to be success.
+    """
+    rows = []
+    for node in progress.nodes.values():
+        detail = node.message
+        if node.sections:
+            detail = f"sections {', '.join(str(number) for number in sorted(node.sections))}" + (
+                f" — {detail}" if detail else ""
+            )
+        if node.attempts > 1:
+            detail = f"attempt {node.attempts}" + (f" — {detail}" if detail else "")
+        rows.append(
+            style.step_html(node.node, node.state, detail, NODE_TONES.get(node.state, "unknown"))
+        )
+    return style.steps_html(rows)
+
+
 def _run_section(
     client: ApiClient, components: list[whatif.Component], health: dict[str, Any]
 ) -> None:
-    """The button, the live progress table, and the status banner."""
+    """The button, the live progress rows, and the status banner."""
     st.subheader("2 · Generate")
     busy = bool(health.get("busy"))
     disabled = busy or not components
-    if busy:
-        st.info("The server is busy with another run; the button is disabled until it is free.")
+    with st.container(border=True):
+        if busy:
+            st.info("The server is busy with another run; the button is disabled until it is free.")
 
-    if st.button("Generate SDS", type="primary", disabled=disabled):
-        _stream_run(client, components)
+        if st.button("Generate SDS", type="primary", disabled=disabled):
+            _stream_run(client, components)
 
-    progress: RunProgress | None = st.session_state.get("progress")
-    if progress is not None and progress.nodes:
-        with st.expander("Run progress", expanded=not st.session_state.get("document")):
-            st.dataframe(progress.rows(), width="stretch", hide_index=True)
+        progress: RunProgress | None = st.session_state.get("progress")
+        if progress is not None and progress.nodes:
+            st.markdown(_step_rows(progress), unsafe_allow_html=True)
             if progress.sections_ready:
                 st.caption(
                     f"{len(progress.sections_ready)} of 16 sections written: "
                     + ", ".join(str(number) for number in sorted(progress.sections_ready))
                 )
-        if progress.error:
-            st.error(progress.error)
+            if progress.error:
+                st.error(progress.error)
 
-    if progress is not None and progress.finished is not None:
-        _banner(progress)
+        if progress is not None and progress.finished is not None:
+            _banner(progress)
 
 
 def _stream_run(client: ApiClient, components: list[whatif.Component]) -> None:
-    """Call /sds/stream and redraw the progress table as each event arrives."""
+    """Call /sds/stream and redraw the progress rows as each event arrives."""
     progress = RunProgress()
     st.session_state["progress"] = progress
     st.session_state["document"] = None
     name = str(st.session_state.get("run_name", "mixture"))
 
     status = st.status("Running the graph…", expanded=True)
-    table = status.empty()
+    live = status.empty()
     try:
         for event, payload in client.stream_sds(whatif.payload(components), name=name):
             progress.apply(event, payload)
-            table.dataframe(progress.rows(), width="stretch", hide_index=True)
+            live.markdown(_step_rows(progress), unsafe_allow_html=True)
     except (httpx.HTTPError, OSError) as error:
         status.update(label="The run could not be reached", state="error")
         st.error(unreachable_message(error, client.base_url))
@@ -212,19 +313,75 @@ def _stream_run(client: ApiClient, components: list[whatif.Component]) -> None:
         state="complete" if verdict == "approved" else "error",
         expanded=False,
     )
+    if progress.document is not None:
+        # The top row of tiles is drawn above this section, so it was already drawn — empty —
+        # before the first event arrived. One rerun redraws the page from the finished
+        # document that is now in the session, which is where every figure on it comes from.
+        st.rerun()
 
 
 def _banner(progress: RunProgress) -> None:
-    """The verdict, in L5's own words."""
-    banner = banner_for(progress.finished, st.session_state.get("document"))
-    box = {"success": st.success, "warning": st.warning, "error": st.error}[banner.level]
-    box(banner.headline)
+    """The verdict, in L5's own words, as a coloured pill above its reasons."""
+    document = st.session_state.get("document")
+    banner = banner_for(progress.finished, document)
+    status = str((progress.finished or {}).get("status", "")) or "unknown"
+    tone = STATUS_TONES.get(status, "unknown")
+    st.markdown(
+        style.pill_tile_html("Verdict", status.replace("_", " "), tone, banner.headline),
+        unsafe_allow_html=True,
+    )
     for line in banner.components:
         st.warning(line)
     if banner.reasons:
         with st.expander(f"Why it needs review ({len(banner.reasons)} reason(s))", expanded=True):
             for reason in banner.reasons:
                 st.markdown(f"- {reason}")
+    _hazard_card(document)
+
+
+def _hazard_card(document: dict[str, Any] | None) -> None:
+    """Each classified hazard as a bar, grouped by the unit its margin is measured in.
+
+    The groups matter. A margin in percentage points is a concentration difference, one in
+    per cent of threshold is a ratio, and one in per cent of estimate runs the other way —
+    drawing all three to a single scale would invite the reader to compare lengths that mean
+    different things. Each group is therefore scaled against its own largest margin, and the
+    heading says so, so what a full bar means is stated rather than guessed at.
+    """
+    derivations = document_payload(document).get("derivations") or []
+    if not derivations:
+        return
+    groups, missing = margin_groups(derivations)
+    st.markdown("**Hazards and how far each sits from its threshold**")
+    with st.container(border=True):
+        for group in groups:
+            heading = (
+                f"Measured in {group.unit_words} — a full bar is the largest of them, "
+                f"{group.full_label}"
+            )
+            st.markdown(
+                style.group_html(
+                    heading,
+                    [style.bar_html(bar.label, bar.fraction, bar.tone) for bar in group.bars],
+                ),
+                unsafe_allow_html=True,
+            )
+        if missing:
+            st.markdown(
+                style.group_html(
+                    "No numeric margin — drawn hatched, not as zero",
+                    [style.bar_html(bar.label, None, "unknown") for bar in missing],
+                ),
+                unsafe_allow_html=True,
+            )
+        st.markdown(
+            style.source_html(
+                "Every figure is the margin the API returned, in the unit it returned it in. "
+                "Margins in different units measure different quantities and are never "
+                "compared or scaled against one another."
+            ),
+            unsafe_allow_html=True,
+        )
 
 
 # ------------------------------------------------------------------------------------------
@@ -242,37 +399,38 @@ def _results(document: dict[str, Any]) -> None:
     run_id = str(document.get("run_id", ""))
     name = str(document.get("name") or "sds")
 
-    left, right = st.columns(2)
-    left.download_button(
-        "Download JSON",
-        data=json.dumps(payload, indent=2, ensure_ascii=False),
-        file_name=f"{name}.json",
-        mime="application/json",
-    )
-    right.download_button(
-        "Download Markdown", data=markdown, file_name=f"{name}.md", mime="text/markdown"
-    )
-    st.caption(f"run id `{run_id}` — fetchable again from `/runs/{run_id}`")
-
-    sheet, why, gaps, verification = st.tabs(
-        ["Sheet", "Why? (derivations)", "Data gaps", "Verification L0–L5"]
-    )
-    with sheet:
-        st.markdown(markdown)
-    with why:
-        _why(payload)
-    with gaps:
-        rows = gap_rows(payload.get("data_gaps") or [])
-        st.caption(
-            "What is missing, what it costs the classification, and how to close it. Nothing "
-            "in the sheet was guessed to fill one of these."
+    with st.container(border=True):
+        left, right = st.columns(2)
+        left.download_button(
+            "Download JSON",
+            data=json.dumps(payload, indent=2, ensure_ascii=False),
+            file_name=f"{name}.json",
+            mime="application/json",
         )
-        if rows:
-            st.dataframe(rows, width="stretch", hide_index=True)
-        else:
-            st.success("No data gap was recorded for this mixture.")
-    with verification:
-        _verification(payload.get("verification") or {})
+        right.download_button(
+            "Download Markdown", data=markdown, file_name=f"{name}.md", mime="text/markdown"
+        )
+        st.caption(f"run id `{run_id}` — fetchable again from `/runs/{run_id}`")
+
+        sheet, why, gaps, verification = st.tabs(
+            ["Sheet", "Why? (derivations)", "Data gaps", "Verification L0–L5"]
+        )
+        with sheet:
+            st.markdown(markdown)
+        with why:
+            _why(payload)
+        with gaps:
+            rows = gap_rows(payload.get("data_gaps") or [])
+            st.caption(
+                "What is missing, what it costs the classification, and how to close it. "
+                "Nothing in the sheet was guessed to fill one of these."
+            )
+            if rows:
+                st.dataframe(rows, width="stretch", hide_index=True)
+            else:
+                st.success("No data gap was recorded for this mixture.")
+        with verification:
+            _verification(payload.get("verification") or {})
 
 
 def _why(payload: dict[str, Any]) -> None:
@@ -290,10 +448,10 @@ def _why(payload: dict[str, Any]) -> None:
             st.markdown(
                 f"- **Rule:** `{view.rule_id}`\n"
                 f"- **Computation:** {view.computation}\n"
-                f"- **Margin to threshold:** {view.margin}\n"
-                f"- **Confidence:** {view.confidence}\n"
-                f"- **Citation:** {view.citation}"
+                f"- **Margin to threshold:** {view.margin_label}\n"
+                f"- **Confidence:** {view.confidence}"
             )
+            st.markdown(style.source_html(f"Source — {view.citation}"), unsafe_allow_html=True)
             rows = input_rows(view)
             if rows:
                 st.dataframe(rows, width="stretch", hide_index=True)
@@ -302,7 +460,12 @@ def _why(payload: dict[str, Any]) -> None:
 def _verification(verification: dict[str, Any]) -> None:
     """The L5 checks and every L0 to L5 finding."""
     status = str(verification.get("status", "unknown"))
-    st.metric("L5 status", status)
+    st.markdown(
+        style.pill_tile_html(
+            "L5 status", status.replace("_", " "), STATUS_TONES.get(status, "unknown")
+        ),
+        unsafe_allow_html=True,
+    )
     checks = check_rows(verification)
     if checks:
         st.markdown("**L5 compliance checks**")
@@ -337,74 +500,145 @@ def _whatif(client: ApiClient, components: list[whatif.Component]) -> None:
         st.info("Two components with concentrations are needed to rebalance one against another.")
         return
 
-    st.caption(
-        "The concentrations must sum to 100 %, so moving one means another gives way. Pick "
-        "which. Every classification below comes from `POST /classify` — the rule engine "
-        "alone, no agents and no model."
-    )
-    labels = {components[index].label: index for index in movable}
-    moving_label = st.selectbox("Move", list(labels), key="whatif_moving")
-    moving = labels[moving_label]
+    with st.container(border=True):
+        st.caption(
+            "The concentrations must sum to 100 %, so moving one means another gives way. Pick "
+            "which. Every classification below comes from `POST /classify` — the rule engine "
+            "alone, no agents and no model."
+        )
+        labels = {components[index].label: index for index in movable}
+        picker, absorb = st.columns(2)
+        with picker:
+            moving_label = st.selectbox("Move", list(labels), key="whatif_moving")
+        moving = labels[moving_label]
 
-    others = {components[index].label: index for index in movable if index != moving}
-    default = whatif.default_absorber(components, moving)
-    default_label = components[default].label if default is not None else next(iter(others))
-    absorber_label = st.selectbox(
-        "Absorbed by",
-        list(others),
-        index=list(others).index(default_label) if default_label in others else 0,
-        key="whatif_absorber",
-        help="Water by default where there is any: it is what a formulator tops up with.",
-    )
-    absorber = others[absorber_label]
+        others = {components[index].label: index for index in movable if index != moving}
+        default = whatif.default_absorber(components, moving)
+        default_label = components[default].label if default is not None else next(iter(others))
+        with absorb:
+            absorber_label = st.selectbox(
+                "Absorbed by",
+                list(others),
+                index=list(others).index(default_label) if default_label in others else 0,
+                key="whatif_absorber",
+                help="Water by default where there is any: it is what a formulator tops up with.",
+            )
+        absorber = others[absorber_label]
 
-    low, high = whatif.slider_bounds(components, moving, absorber)
-    current = components[moving].concentration_pct or 0.0
-    value = st.slider(
-        f"{moving_label} (% w/w)",
-        min_value=float(low),
-        max_value=float(high),
-        value=float(current),
-        step=whatif.STEP_PCT,
-        key="whatif_value",
-        help=f"Stops at {high:g} %, where {absorber_label} would reach 0 %.",
-    )
+        low, high = whatif.slider_bounds(components, moving, absorber)
+        current = components[moving].concentration_pct or 0.0
+        value = st.slider(
+            f"{moving_label} (% w/w)",
+            min_value=float(low),
+            max_value=float(high),
+            value=float(current),
+            step=whatif.STEP_PCT,
+            key="whatif_value",
+            help=f"Stops at {high:g} %, where {absorber_label} would reach 0 %.",
+        )
 
-    moved = whatif.rebalance(components, moving, value, absorber)
-    st.caption(
-        " · ".join(f"{component.label} {component.concentration_pct:g}%" for component in moved)
-        + f"  —  total {whatif.total(moved):g}%  ·  {absorber_label} absorbs the difference"
-    )
+        moved = whatif.rebalance(components, moving, value, absorber)
+        st.caption(
+            " · ".join(f"{component.label} {component.concentration_pct:g}%" for component in moved)
+            + f"  —  total {whatif.total(moved):g}%  ·  {absorber_label} absorbs the difference"
+        )
 
-    try:
-        original = _classify_cached(client, whatif.payload(components))
-        current_answer = _classify_cached(client, whatif.payload(moved))
-    except (httpx.HTTPError, OSError) as error:
-        st.error(unreachable_message(error, client.base_url))
+        try:
+            original = _classify_cached(client, whatif.payload(components))
+            current_answer = _classify_cached(client, whatif.payload(moved))
+        except (httpx.HTTPError, OSError) as error:
+            st.error(unreachable_message(error, client.base_url))
+            return
+
+        before = whatif.codes_of(original)
+        after = whatif.codes_of(current_answer)
+        # The margin column carries the whole sentence, not the figure: a number in a cell
+        # headed "margin" says neither what it measures nor what it is measured against.
+        labels = {
+            str(row.get("h_code")): margin_label(row)
+            for row in current_answer.get("derivations") or []
+        }
+        changes = whatif.compare_codes(before, after, labels)
+
+        figure, dial = st.columns([1, 1])
+        with figure:
+            st.markdown(
+                style.tiles_html(
+                    [
+                        Tile(
+                            label="H-codes at this concentration",
+                            value=str(len(after)),
+                            tone="danger" if after else "neutral",
+                            sub=" ".join(after) or "none assigned",
+                        )
+                    ]
+                ),
+                unsafe_allow_html=True,
+            )
+        with dial:
+            _margin_gauge(current_answer)
+
+        st.dataframe(
+            [
+                {
+                    "": change.icon,
+                    "H-code": change.h_code,
+                    "at this concentration": change.state,
+                    "margin, with its unit and threshold": change.margin or "—",
+                }
+                for change in changes
+            ],
+            width="stretch",
+            hide_index=True,
+        )
+        st.caption(
+            f"Original: {' '.join(before) or 'none'} · now: {' '.join(after) or 'none'} · "
+            f"{current_answer.get('elapsed_ms', 0):.1f} ms per classification"
+        )
+
+        _sweep(client, components, moving, absorber, moving_label, low, high)
+
+
+def _margin_gauge(answer: dict[str, Any]) -> None:
+    """The tightest margin as a dial — within one unit, and saying which unit that is.
+
+    Only derivations sharing a unit are ranked against each other: "tightest" has no meaning
+    across units, because a margin of 0.4 percentage points and one of +130 % of threshold
+    are not two sizes of the same thing. The unit shown is the one most of this answer's
+    derivations use, the dial is scaled against the largest margin in that unit, and both
+    facts are printed under it. Rules that report no margin are skipped.
+    """
+    derivations = answer.get("derivations") or []
+    unit = dominant_unit(derivations)
+    if unit is None:
+        if derivations:
+            st.markdown(
+                style.source_html(
+                    "No derivation in this answer reports a numeric margin, so there is no "
+                    "dial to draw."
+                ),
+                unsafe_allow_html=True,
+            )
         return
-
-    before = whatif.codes_of(original)
-    after = whatif.codes_of(current_answer)
-    changes = whatif.compare_codes(before, after, whatif.margins_of(current_answer))
-    st.dataframe(
-        [
-            {
-                "": change.icon,
-                "H-code": change.h_code,
-                "at this concentration": change.state,
-                "margin": change.margin or "—",
-            }
-            for change in changes
-        ],
-        width="stretch",
-        hide_index=True,
+    row = tightest_margin(derivations, unit=unit)
+    if row is None:  # pragma: no cover - dominant_unit only names a unit that has rows
+        return
+    groups, _ = margin_groups(derivations)
+    group = next(one for one in groups if one.unit == unit)
+    margin = float(row["margin_pct"])
+    st.markdown(
+        style.gauge_html(
+            margin, dial_figure(row), "danger", maximum=group.full or style.GAUGE_FULL
+        ),
+        unsafe_allow_html=True,
     )
-    st.caption(
-        f"Original: {' '.join(before) or 'none'} · now: {' '.join(after) or 'none'} · "
-        f"{current_answer.get('elapsed_ms', 0):.1f} ms per classification"
+    st.markdown(
+        style.source_html(
+            f"Tightest of the {len(group.bars)} margin(s) measured in {group.unit_words} — "
+            f"{margin_label(row)}. A full dial is the largest of them, {group.full_label}."
+        ),
+        unsafe_allow_html=True,
     )
-
-    _sweep(client, components, moving, absorber, moving_label, low, high)
 
 
 def _sweep(

@@ -301,6 +301,14 @@ class HazardView:
     computation: str
     citation: str
     margin: str
+    margin_label: str = ""
+    """The margin as a full sentence — H-code, figure, unit and threshold.
+
+    ``margin`` is the figure alone, as Appendix A prints it in a context that has already
+    named the hazard; this is what the screen shows, where a figure has to carry its own
+    label.
+    """
+
     inputs: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -329,6 +337,7 @@ def hazard_views(derivations: Sequence[dict[str, Any]]) -> list[HazardView]:
                 computation=str(row.get("computation", "")),
                 citation=str(row.get("citation", "")),
                 margin=margin_text(row.get("margin_pct"), str(row.get("margin_unit", ""))),
+                margin_label=margin_label(row),
                 inputs=[dict(item) for item in row.get("inputs") or []],
             )
         )
@@ -391,3 +400,291 @@ def issue_rows(verification: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             )
     return rows
+
+
+# ------------------------------------------------------------------------------------------
+# The dashboard tiles
+# ------------------------------------------------------------------------------------------
+
+STATUS_TONES = {"approved": "ok", "needs_review": "danger"}
+"""The two verdicts L5 reports. Anything else is drawn as unknown, not guessed at."""
+
+SIGNAL_WORD_TONES = {"danger": "danger", "warning": "warning"}
+"""The label's own signal word, lower-cased, mapped to its fixed colour."""
+
+NODE_TONES = {"done": "ok", "running": "neutral", "retrying": "warning", "failed": "danger"}
+"""One colour per node state, for the progress dots."""
+
+
+def classification_of(document: dict[str, Any] | None) -> dict[str, Any]:
+    """Section 2's classification block inside a ``run_document`` event.
+
+    This is where the hazards and the label live in a finished document, and it is the only
+    place the UI reads them from: the top-row tiles and the rendered sheet then cannot
+    disagree, because both come from the same block the rule engine wrote.
+    """
+    sections = document_payload(document).get("document")
+    if not isinstance(sections, dict):
+        return {}
+    section_2 = sections.get("section_2")
+    found = section_2.get("classification") if isinstance(section_2, dict) else None
+    return dict(found) if isinstance(found, dict) else {}
+
+
+def signal_word_of(document: dict[str, Any] | None) -> str | None:
+    """The label's signal word, or ``None`` when the label carries none.
+
+    A mixture can be classified and still have no signal word, and that is not the same thing
+    as a missing one; either way the UI has nothing to print, so the tile is hatched.
+    """
+    label = classification_of(document).get("label") or {}
+    word = str(label.get("signal_word") or "").strip()
+    return word or None
+
+
+def h_codes_of(document: dict[str, Any] | None) -> list[str]:
+    """The H-codes of a finished document, from Section 2's hazard list."""
+    hazards = classification_of(document).get("hazards") or []
+    return [str(hazard.get("h_code")) for hazard in hazards if hazard.get("h_code")]
+
+
+def not_determined_count(document: dict[str, Any] | None) -> int | None:
+    """How many fields the run could not determine, as the verification report counted it."""
+    count = verification_of(document).get("not_determined_count")
+    return int(count) if isinstance(count, int) else None
+
+
+def data_gap_count(document: dict[str, Any] | None) -> int:
+    """How many data gaps the run recorded."""
+    return len(document_payload(document).get("data_gaps") or [])
+
+
+# ------------------------------------------------------------------------------------------
+# Margins, each kept inside its own unit
+# ------------------------------------------------------------------------------------------
+
+NOT_APPLICABLE = "not_applicable"
+"""The unit a rule records when it reached its result without a numeric threshold."""
+
+COMPARABLE_UNITS = ("percent_of_threshold", "percentage_points", "percent_of_estimate")
+"""The units that carry a number, in the order the UI prefers when it must choose one.
+
+**Margins in different units are different quantities and are never compared or drawn to a
+common scale.** ``+0.4 percentage points`` is a concentration difference, ``+130 % of
+threshold`` is a ratio and ``+260 % of estimate`` runs in the opposite direction — the
+hazard is worse as the number falls. Ranking them against each other, or drawing them to one
+bar length, would state a relation the engine never computed. Everything below therefore
+works one unit at a time: :func:`margin_groups` splits the derivations by unit before it
+scales anything, and :func:`tightest_margin` requires the caller to name the unit it means.
+"""
+
+MARGIN_PHRASING: dict[str, str] = {
+    "percent_of_threshold": (
+        "the weighted sum sits {margin:g} % above the threshold this rule compares it against"
+    ),
+    "percentage_points": "{margin:g} percentage points above the {limit} cut-off",
+    "percent_of_estimate": ("the category cutoff lies {margin:g} % above the computed ATE_mix"),
+}
+"""How each margin reads in full, in words. ``{limit}`` is filled from the rule's own inputs.
+
+A bare number is not a statement about anything: ``+0.4`` next to a bar says neither what it
+measures nor what it is measured against. Each of these names the quantity, and the H-code is
+prefixed by :func:`margin_label`, so no figure on the page stands on its own.
+"""
+
+NOT_APPLICABLE_PHRASING = (
+    "this rule reaches its result without a numeric threshold, so it reports no margin"
+)
+
+DIAL_SUFFIX: dict[str, str] = {
+    "percent_of_threshold": "%",
+    "percentage_points": "pp",
+    "percent_of_estimate": "%",
+}
+"""The shortest honest suffix for the figure inside a dial, where a sentence will not fit.
+
+Short, but never absent: the caption under the dial carries the full wording, and the figure
+itself still says which quantity it is so it cannot be read as the other one.
+"""
+
+UNIT_WORDS: dict[str, str] = {
+    "percent_of_threshold": "% of threshold",
+    "percentage_points": "percentage points",
+    "percent_of_estimate": "% above the computed ATE_mix",
+}
+"""The short name of each unit, for a group heading. The same wording the sheet uses."""
+
+
+def margin_unit_of(derivation: dict[str, Any]) -> str:
+    """One derivation's margin unit, defaulting to ``not_applicable``.
+
+    A row carrying no numeric margin is ``not_applicable`` whatever it says, because there is
+    nothing to place on a scale.
+    """
+    unit = str(derivation.get("margin_unit") or NOT_APPLICABLE)
+    if not isinstance(derivation.get("margin_pct"), int | float):
+        return NOT_APPLICABLE
+    return unit if unit in COMPARABLE_UNITS else NOT_APPLICABLE
+
+
+def threshold_limit(derivation: dict[str, Any]) -> str | None:
+    """The cut-off a ``percentage_points`` margin is measured from, worded, or ``None``.
+
+    Only this unit has a threshold the response states unambiguously: a single-component rule
+    compares one concentration with one limit, and that limit is the ``value`` on its inputs.
+    A summation rule's margin is measured against the sum's own threshold rather than against
+    any one component's limit, and the ATE rule's cutoff is one of several numbers on the
+    inputs — so for those this returns ``None`` and the wording names the threshold in words
+    instead of printing a figure the data does not single out.
+    """
+    if margin_unit_of(derivation) != "percentage_points":
+        return None
+    limits = {
+        float(item["value"])
+        for item in derivation.get("inputs") or []
+        if isinstance(item.get("value"), int | float)
+    }
+    if len(limits) != 1:
+        return None
+    return f"{limits.pop():g} % w/w"
+
+
+def dial_figure(derivation: dict[str, Any]) -> str:
+    """The margin as it fits inside a dial: a signed figure and its unit's short suffix."""
+    unit = margin_unit_of(derivation)
+    if unit == NOT_APPLICABLE:
+        return "—"
+    return f"{float(derivation['margin_pct']):+.0f} {DIAL_SUFFIX[unit]}"
+
+
+def margin_label(derivation: dict[str, Any]) -> str:
+    """One margin as a full sentence: the H-code, the figure, its unit and its threshold.
+
+    This is the only wording the UI prints beside a bar or a gauge. Nothing here is computed —
+    the figure is the API's ``margin_pct`` and the limit is the API's input ``value``.
+    """
+    h_code = str(derivation.get("h_code", "")) or "this hazard"
+    unit = margin_unit_of(derivation)
+    if unit == NOT_APPLICABLE:
+        return f"{h_code} — {NOT_APPLICABLE_PHRASING}"
+    margin = float(derivation["margin_pct"])
+    limit = threshold_limit(derivation)
+    phrase = MARGIN_PHRASING[unit].format(margin=margin, limit=limit or "rule's own")
+    return f"{h_code} — {phrase}"
+
+
+@dataclass(frozen=True)
+class MarginBar:
+    """One hazard's margin, drawn only against others measured the same way.
+
+    ``fraction`` is the bar's length within its own unit group and is never a figure the
+    reader is shown; ``label`` is. A bar with ``fraction`` ``None`` carries no number at all
+    and is hatched.
+    """
+
+    h_code: str
+    unit: str
+    margin_pct: float | None
+    fraction: float | None
+    label: str
+    text: str
+    """The margin as ``margin_text`` words it, for the places that show a column of them."""
+
+    tone: str = "danger"
+
+
+@dataclass(frozen=True)
+class MarginGroup:
+    """Every margin measured in one unit, scaled against the largest of them.
+
+    ``full`` says what a full bar means, so the scale is stated rather than assumed, and it is
+    the group's own largest margin: there is no natural maximum shared by these units, and
+    inventing one would be the same mistake as comparing across them.
+    """
+
+    unit: str
+    unit_words: str
+    full: float
+    full_label: str
+    bars: list[MarginBar]
+
+
+def _bar(derivation: dict[str, Any], unit: str, full: float) -> MarginBar:
+    """One bar, scaled only against ``full``, which is its own unit group's largest."""
+    margin = derivation.get("margin_pct")
+    numeric = isinstance(margin, int | float)
+    value = float(margin) if numeric else None
+    return MarginBar(
+        h_code=str(derivation.get("h_code", "")),
+        unit=unit,
+        margin_pct=value,
+        fraction=(abs(value) / full if full > 0 else 0.0) if value is not None else None,
+        label=margin_label(derivation),
+        text=margin_text(value, str(derivation.get("margin_unit", ""))),
+    )
+
+
+def margin_groups(
+    derivations: Sequence[dict[str, Any]],
+) -> tuple[list[MarginGroup], list[MarginBar]]:
+    """The derivations as one group of bars per unit, plus the ones with no margin at all.
+
+    Each group is scaled against its own largest margin and nothing else, so no bar's length
+    can be read against a bar in another group. The groups come back in
+    :data:`COMPARABLE_UNITS` order; the second element is every ``not_applicable`` row, which
+    belongs to no scale and is drawn hatched.
+    """
+    groups = []
+    for unit in COMPARABLE_UNITS:
+        rows = [row for row in derivations if margin_unit_of(row) == unit]
+        if not rows:
+            continue
+        full = max(abs(float(row["margin_pct"])) for row in rows)
+        groups.append(
+            MarginGroup(
+                unit=unit,
+                unit_words=UNIT_WORDS[unit],
+                full=full,
+                full_label=margin_text(full, unit),
+                bars=[_bar(row, unit, full) for row in rows],
+            )
+        )
+    missing = [
+        _bar(row, NOT_APPLICABLE, 0.0)
+        for row in derivations
+        if margin_unit_of(row) == NOT_APPLICABLE
+    ]
+    return groups, missing
+
+
+def dominant_unit(derivations: Sequence[dict[str, Any]]) -> str | None:
+    """Which unit the most derivations are measured in, or ``None`` if none carries a margin.
+
+    Used where one figure has room to be shown and the unit has to be chosen rather than
+    offered. Ties go to the earlier entry in :data:`COMPARABLE_UNITS`, so the choice is the
+    same every time the same answer comes back.
+    """
+    counts = [
+        (sum(1 for row in derivations if margin_unit_of(row) == unit), -index, unit)
+        for index, unit in enumerate(COMPARABLE_UNITS)
+    ]
+    best = max(counts)
+    return best[2] if best[0] else None
+
+
+def tightest_margin(derivations: Sequence[dict[str, Any]], *, unit: str) -> dict[str, Any] | None:
+    """The derivation closest to its threshold **among those measured in ``unit``**.
+
+    ``unit`` is required and the rows are filtered by it before anything is compared, which is
+    what keeps a 0.4 percentage-point margin from being called tighter than a +130 % of
+    threshold one: those two numbers do not describe the same quantity, and the smaller is not
+    the nearer. ``not_applicable`` rows are skipped, having nothing to be close to.
+
+    A selection, not a computation: the row returned is one the API sent, unchanged.
+    """
+    if unit not in COMPARABLE_UNITS:
+        return None
+    rows = [row for row in derivations if margin_unit_of(row) == unit]
+    if not rows:
+        return None
+    return min(rows, key=lambda row: abs(float(row["margin_pct"])))
