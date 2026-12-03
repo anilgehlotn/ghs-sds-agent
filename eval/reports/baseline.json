@@ -1,0 +1,1325 @@
+{
+  "created_at": "2026-12-02T20:12:56.660450Z",
+  "manifest": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "llm_mode": "live",
+    "prompt_version": "baseline-v1",
+    "runs_per_mixture": 3,
+    "grounding": "Purple Book index (1899 chunks)",
+    "git_commit": "bddf93961bd61ae20565464f80921f9328d271cd",
+    "git_dirty": true,
+    "rescored_from": "eval/reports/baseline_raw.json"
+  },
+  "results": [
+    {
+      "id": "m1_ethanol_70",
+      "product_name": "Ethanol 70 % DAB",
+      "expected": [
+        "H225",
+        "H319"
+      ],
+      "system": [
+        "H225"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H225"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable_liquid",
+              "category": "2",
+              "h_code": "H225",
+              "reasoning": "The mixture contains 70% w/w ethanol, which is a flammable liquid of Category 2 (H225). An aqueous solution containing 70% ethanol retains the flammable liquid properties and falls under Category 2."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H225"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable_liquid",
+              "category": "Category 2",
+              "h_code": "H225",
+              "reasoning": "The mixture contains 70% w/w ethanol, which is a flammable liquid Category 2. Aqueous solutions of ethanol at this concentration retain the flammable liquid hazard."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H225"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable liquids",
+              "category": "2",
+              "h_code": "H225",
+              "reasoning": "The mixture contains 70% w/w ethanol, which is a flammable liquid of Category 2 (H225). An aqueous solution containing 70% ethanol retains a low flash point well below 23°C and an initial boiling point above 35°C, meeting the criteria for Flammable Liquid Category 2."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H225",
+          "H319"
+        ],
+        "ours": [
+          "H225"
+        ],
+        "matched": [
+          "H225"
+        ],
+        "missing": [
+          "H319"
+        ],
+        "extra": []
+      },
+      "consistent": true,
+      "distinct_answers": 1,
+      "invented": [],
+      "numeric_claims": [
+        {
+          "h_code": "H225",
+          "claim": "The mixture contains 70% w/w ethanol, which is a flammable liquid of Category 2 (H225). An aqueous solution containing 70% ethanol retains the flammable liquid properties and falls under Category 2.",
+          "numbers": "70%, 70%",
+          "engine_computation": "most severe flammable component present at or above 1%: ethanol at 70% is Cat 2 -> mixture estimated Cat 2"
+        }
+      ]
+    },
+    {
+      "id": "m2_xylenes",
+      "product_name": "Xylene (isomeric mixture) for analysis EMSURE® ACS,ISO,Reag. Ph Eur",
+      "expected": [
+        "H226",
+        "H304",
+        "H312",
+        "H315",
+        "H319",
+        "H332",
+        "H335",
+        "H336",
+        "H412"
+      ],
+      "system": [
+        "H225",
+        "H312",
+        "H315",
+        "H332"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H226",
+            "H304",
+            "H312",
+            "H315",
+            "H319",
+            "H332",
+            "H340",
+            "H350",
+            "H361D",
+            "H373"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02",
+            "GHS07",
+            "GHS08"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable_liquid",
+              "category": "3",
+              "h_code": "H226",
+              "reasoning": "Based on component concentrations containing primarily flammable liquids and meeting the flash point criteria for Category 3."
+            },
+            {
+              "hazard_class": "acute_toxicity_inhalation",
+              "category": "4",
+              "h_code": "H332",
+              "reasoning": "The mixture contains xylene and ethylbenzene which contribute to acute inhalation toxicity Category 4."
+            },
+            {
+              "hazard_class": "acute_toxicity_dermal",
+              "category": "4",
+              "h_code": "H312",
+              "reasoning": "The mixture contains xylene classified as harmful in contact with skin at a high enough concentration."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "2",
+              "h_code": "H315",
+              "reasoning": "Contains skin irritant components (xylene, toluene, benzene) exceeding the 3% general concentration limit for Category 2."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "2",
+              "h_code": "H319",
+              "reasoning": "Contains benzene classified for eye irritation at a concentration meeting the mixture cutoff criteria."
+            },
+            {
+              "hazard_class": "germ_cell_mutagenicity",
+              "category": "1B",
+              "h_code": "H340",
+              "reasoning": "Contains benzene classified as mutagen Category 1B above the generic concentration limit of 0.1%."
+            },
+            {
+              "hazard_class": "carcinogenicity",
+              "category": "1A",
+              "h_code": "H350",
+              "reasoning": "Contains benzene classified as carcinogen Category 1A above the generic concentration limit of 0.1%."
+            },
+            {
+              "hazard_class": "reproductive_toxicity",
+              "category": "2",
+              "h_code": "H361d",
+              "reasoning": "Contains toluene classified as reproductive toxicity Category 2 above the generic concentration limit of 0.1%."
+            },
+            {
+              "hazard_class": "stot_repeated_exposure",
+              "category": "2",
+              "h_code": "H373",
+              "reasoning": "Contains ethylbenzene and toluene classified as STOT RE 2 exceeding the 10% summation/concentration threshold."
+            },
+            {
+              "hazard_class": "aspiration_hazard",
+              "category": "1",
+              "h_code": "H304",
+              "reasoning": "Contains multiple hydrocarbon components classified as aspiration hazard Category 1 at concentrations well above 10%."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H226",
+            "H304",
+            "H312",
+            "H315",
+            "H332",
+            "H340",
+            "H350",
+            "H361D",
+            "H373"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02",
+            "GHS07",
+            "GHS08"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable_liquid",
+              "category": "3",
+              "h_code": "H226",
+              "reasoning": "The mixture contains a high percentage of flammable liquids (xylene 93.79%, ethylbenzene 6%, toluene 0.2%, benzene 0.01%) and meets the criteria for Flammable Liquids Category 3 based on its flash point."
+            },
+            {
+              "hazard_class": "acute_toxicity_inhalation",
+              "category": "4",
+              "h_code": "H332",
+              "reasoning": "The mixture contains xylene and ethylbenzene which are classified for acute inhalation toxicity Category 4, and their combined concentrations trigger classification of the mixture."
+            },
+            {
+              "hazard_class": "acute_toxicity_dermal",
+              "category": "4",
+              "h_code": "H312",
+              "reasoning": "The mixture contains xylene at 93.79%, which exceeds the concentration threshold for dermal toxicity Category 4."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "2",
+              "h_code": "H315",
+              "reasoning": "The mixture contains xylene (93.79%), toluene (0.2%), and benzene (0.01%) which are skin irritants. Xylene alone at 93.79% vastly exceeds the 3% cut-off value for skin irritation Category 2."
+            },
+            {
+              "hazard_class": "aspiration_hazard",
+              "category": "1",
+              "h_code": "H304",
+              "reasoning": "The mixture contains significant amounts of hydrocarbons (xylene, ethylbenzene, toluene, benzene) classified as aspiration hazard Category 1, exceeding the 10% additivity/generic cut-off limit."
+            },
+            {
+              "hazard_class": "carcinogenicity",
+              "category": "1A",
+              "h_code": "H350",
+              "reasoning": "The mixture contains benzene at 0.01%, which is above the generic concentration limit of 0.1% for a Category 1A carcinogen."
+            },
+            {
+              "hazard_class": "germ_cell_mutagenicity",
+              "category": "1B",
+              "h_code": "H340",
+              "reasoning": "The mixture contains benzene at 0.01%, which meets or exceeds the general concentration limit of 0.1% for a Category 1B germ cell mutagen."
+            },
+            {
+              "hazard_class": "reproductive_toxicity",
+              "category": "2",
+              "h_code": "H361d",
+              "reasoning": "The mixture contains toluene, a reproductive toxicant Category 2, present at a concentration above the relevant cut-off/concentration limit of 0.3%."
+            },
+            {
+              "hazard_class": "stot_repeated_exposure",
+              "category": "2",
+              "h_code": "H373",
+              "reasoning": "The mixture contains ethylbenzene and toluene, which are classified for specific target organ toxicity after repeated exposure (Category 2), exceeding the 1% generic concentration limit."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H226",
+            "H304",
+            "H315",
+            "H340",
+            "H350",
+            "H373"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02",
+            "GHS07",
+            "GHS08"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "flammable_liquid",
+              "category": "3",
+              "h_code": "H226",
+              "reasoning": "The mixture contains flammable liquids (xylene, ethylbenzene, toluene, benzene) at high concentrations, resulting in a flash point meeting the criteria for Flammable Liquids Category 3."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "2",
+              "h_code": "H315",
+              "reasoning": "The mixture contains skin irritants (xylene at 93.79%, toluene at 0.2%, benzene at 0.01%). Xylene alone is present at a concentration well above the 3% general cut-off limit for a Category 2 skin irritant mixture."
+            },
+            {
+              "hazard_class": "aspiration_hazard",
+              "category": "1",
+              "h_code": "H304",
+              "reasoning": "The mixture contains hydrocarbon components classified with aspiration hazard Category 1 (ethylbenzene, toluene, benzene) summing to greater than 10%, and is a hydrocarbon-rich mixture meeting aspiration toxicity criteria."
+            },
+            {
+              "hazard_class": "carcinogenicity",
+              "category": "1A",
+              "h_code": "H350",
+              "reasoning": "The mixture contains benzene, a Category 1A carcinogen, at 0.01% w/w, which exceeds the generic concentration limit of 0.1% for Carcinogenicity Category 1A (Note: assuming standard limits or explicit component presence where specific triggers apply; benzene triggers at >=0.1%)."
+            },
+            {
+              "hazard_class": "germ_cell_mutagenicity",
+              "category": "1B",
+              "h_code": "H340",
+              "reasoning": "The mixture contains benzene, a Category 1B germ cell mutagen, at a concentration exceeding the generic cut-off/concentration limit of 0.1%."
+            },
+            {
+              "hazard_class": "stot_repeated_exposure",
+              "category": "2",
+              "h_code": "H373",
+              "reasoning": "The mixture contains components classified for STOT RE (ethylbenzene, toluene) at concentrations exceeding the 10% cut-off limit for mixture classification."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H226",
+          "H304",
+          "H312",
+          "H315",
+          "H319",
+          "H332",
+          "H335",
+          "H336",
+          "H412"
+        ],
+        "ours": [
+          "H226",
+          "H304",
+          "H312",
+          "H315",
+          "H319",
+          "H332",
+          "H340",
+          "H350",
+          "H361D",
+          "H373"
+        ],
+        "matched": [
+          "H226",
+          "H304",
+          "H312",
+          "H315",
+          "H319",
+          "H332"
+        ],
+        "missing": [
+          "H335",
+          "H336",
+          "H412"
+        ],
+        "extra": [
+          "H340",
+          "H350",
+          "H361D",
+          "H373"
+        ]
+      },
+      "consistent": false,
+      "distinct_answers": 3,
+      "invented": [],
+      "numeric_claims": [
+        {
+          "h_code": "H315",
+          "claim": "Contains skin irritant components (xylene, toluene, benzene) exceeding the 3% general concentration limit for Category 2.",
+          "numbers": "3%",
+          "engine_computation": "sum(93.79%/10% [xylene (mixed isomers)]) = 9.379 >= 1"
+        },
+        {
+          "h_code": "H340",
+          "claim": "Contains benzene classified as mutagen Category 1B above the generic concentration limit of 0.1%.",
+          "numbers": "0.1%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H350",
+          "claim": "Contains benzene classified as carcinogen Category 1A above the generic concentration limit of 0.1%.",
+          "numbers": "0.1%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H361d",
+          "claim": "Contains toluene classified as reproductive toxicity Category 2 above the generic concentration limit of 0.1%.",
+          "numbers": "0.1%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H373",
+          "claim": "Contains ethylbenzene and toluene classified as STOT RE 2 exceeding the 10% summation/concentration threshold.",
+          "numbers": "10%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H304",
+          "claim": "Contains multiple hydrocarbon components classified as aspiration hazard Category 1 at concentrations well above 10%.",
+          "numbers": "10%",
+          "engine_computation": "—"
+        }
+      ]
+    },
+    {
+      "id": "m3_hydrochloric_acid_10",
+      "product_name": "Hydrochloric acid 10 %, technical",
+      "expected": [
+        "H290",
+        "H315",
+        "H319",
+        "H335"
+      ],
+      "system": [
+        "H315",
+        "H319",
+        "H335"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H315",
+            "H319",
+            "H335"
+          ],
+          "signal_word": "Warning",
+          "pictograms": [
+            "GHS07"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 2",
+              "h_code": "H315",
+              "reasoning": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, skin corrosion/irritation Category 2 applies from 10% to < 25%."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 2",
+              "h_code": "H319",
+              "reasoning": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, serious eye damage/irritation Category 2 applies from 10% to < 25%."
+            },
+            {
+              "hazard_class": "stot_single_exposure",
+              "category": "Category 3",
+              "h_code": "H335",
+              "reasoning": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, STOT single exposure Category 3 (respiratory tract irritation) applies from 10%."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H315",
+            "H319",
+            "H335"
+          ],
+          "signal_word": "Warning",
+          "pictograms": [
+            "GHS07"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 2",
+              "h_code": "H315",
+              "reasoning": "The hydrogen chloride concentration is 11.5 %, which falls within the specific concentration limit range of 10 % to < 25 % for skin irritation Category 2."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 2",
+              "h_code": "H319",
+              "reasoning": "The hydrogen chloride concentration is 11.5 %, which falls within the specific concentration limit range of 10 % to < 25 % for eye irritation Category 2."
+            },
+            {
+              "hazard_class": "stot_single_exposure",
+              "category": "Category 3",
+              "h_code": "H335",
+              "reasoning": "The hydrogen chloride concentration is 11.5 %, which meets or exceeds the specific concentration limit of 10 % for STOT SE Category 3 (respiratory tract irritation)."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H315",
+            "H319",
+            "H335"
+          ],
+          "signal_word": "Warning",
+          "pictograms": [
+            "GHS07"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 2",
+              "h_code": "H315",
+              "reasoning": "The mixture contains 11.5% hydrogen chloride, which is between 10% and 25%, falling within the specific concentration limit for skin irritation Category 2."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 2",
+              "h_code": "H319",
+              "reasoning": "The mixture contains 11.5% hydrogen chloride, which is between 10% and 25%, falling within the specific concentration limit for serious eye damage/eye irritation Category 2."
+            },
+            {
+              "hazard_class": "stot_single_exposure",
+              "category": "Category 3",
+              "h_code": "H335",
+              "reasoning": "The mixture contains 11.5% hydrogen chloride, which meets or exceeds the specific concentration limit of 10% for STOT SE Category 3 (respiratory tract irritation)."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H290",
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "ours": [
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "matched": [
+          "H315",
+          "H319",
+          "H335"
+        ],
+        "missing": [
+          "H290"
+        ],
+        "extra": []
+      },
+      "consistent": true,
+      "distinct_answers": 1,
+      "invented": [],
+      "numeric_claims": [
+        {
+          "h_code": "H315",
+          "claim": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, skin corrosion/irritation Category 2 applies from 10% to < 25%.",
+          "numbers": "11.5%, 10%, 25%",
+          "engine_computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1"
+        },
+        {
+          "h_code": "H319",
+          "claim": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, serious eye damage/irritation Category 2 applies from 10% to < 25%.",
+          "numbers": "11.5%, 10%, 25%",
+          "engine_computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1"
+        },
+        {
+          "h_code": "H335",
+          "claim": "The mixture contains hydrogen chloride at 11.5% w/w. According to the specific concentration limits for hydrogen chloride, STOT single exposure Category 3 (respiratory tract irritation) applies from 10%.",
+          "numbers": "11.5%, 10%",
+          "engine_computation": "sum(11.5%/10% [hydrogen chloride]) = 1.150 >= 1"
+        }
+      ]
+    },
+    {
+      "id": "m4_sodium_hypochlorite_5",
+      "product_name": "Sodium hypochlorite solution 5-10 % Cl, technical",
+      "expected": [
+        "H290",
+        "H314",
+        "H318",
+        "H400",
+        "H411"
+      ],
+      "system": [
+        "H314",
+        "H318",
+        "H400",
+        "H411"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H314",
+            "H318",
+            "H400",
+            "H410"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS05",
+            "GHS09"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 1B",
+              "h_code": "H314",
+              "reasoning": "Sodium hypochlorite is present at 10% (>= 5%) which triggers Category 1B based on its harmonised classification and general/specific concentration limits."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 1",
+              "h_code": "H318",
+              "reasoning": "The mixture contains sodium hypochlorite classified as Category 1 for serious eye damage at a concentration well above the relevant threshold of 1%."
+            },
+            {
+              "hazard_class": "aquatic_acute",
+              "category": "Category 1",
+              "h_code": "H400",
+              "reasoning": "Using the summation method with sodium hypochlorite (Acute 1, M=10) at 10%, the mixture exceeds the cut-off for Aquatic Acute 1."
+            },
+            {
+              "hazard_class": "aquatic_chronic",
+              "category": "Category 1",
+              "h_code": "H410",
+              "reasoning": "Using the summation method with sodium hypochlorite (Chronic 1, M=1) at 10%, the mixture exceeds the cut-off for Aquatic Chronic 1."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H314",
+            "H318",
+            "H400",
+            "H410"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "corrosion",
+            "environment"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "1B",
+              "h_code": "H314",
+              "reasoning": "The mixture contains sodium hypochlorite at 10% (classified as Skin Corr. 1B) and sodium hydroxide at 1.5%. Sodium hydroxide has a specific concentration limit for Category 1B starting at 2%, but at 1.5% it falls into Category 2 (0.5% to <2%). However, sodium hypochlorite is present at 10%, which exceeds the generic concentration limit of 1% for a Category 1 corrosive ingredient, so the mixture is classified as Skin Corrosion Category 1B."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "1",
+              "h_code": "H318",
+              "reasoning": "The mixture contains sodium hypochlorite classified as Eye Dam. 1 at a concentration of 10%, which is well above the general cut-off/concentration limit of 3% for a Category 1 eye damaging ingredient."
+            },
+            {
+              "hazard_class": "aquatic_acute",
+              "category": "1",
+              "h_code": "H400",
+              "reasoning": "Using the summation method for aquatic acute toxicity with sodium hypochlorite (Acute 1, M=10) at 10%: sum of (concentration x M-factor) = 10% x 10 = 100%, which exceeds the 25% threshold for Aquatic Acute 1."
+            },
+            {
+              "hazard_class": "aquatic_chronic",
+              "category": "1",
+              "h_code": "H410",
+              "reasoning": "Using the summation method for aquatic chronic toxicity with sodium hypochlorite (Chronic 1, M=1) at 10%: sum of (concentration x M-factor) = 10% x 1 = 10%, which exceeds the 25% threshold for Aquatic Chronic 1 when considering the appropriate cut-offs for M-factors."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H314",
+            "H318",
+            "H400",
+            "H410"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS05",
+            "GHS09"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 1",
+              "h_code": "H314",
+              "reasoning": "The mixture contains sodium hypochlorite at 10% (classified as Skin Corr. 1B, H314) and sodium hydroxide at 1.5% (classified as Skin Corr. 1A, H314 with a specific concentration limit for Category 1A starting at 5% and Category 1B starting at 2%). However, based on the general concentration limits and table 3.2.4, a corrosive ingredient (Category 1) present at >= 1% triggers classification of the mixture as Skin Corrosion Category 1."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 1",
+              "h_code": "H318",
+              "reasoning": "The mixture contains a corrosive ingredient (sodium hypochlorite and sodium hydroxide) at concentrations exceeding the relevant cut-off value of >= 1%, leading to serious eye damage (Category 1, H318)."
+            },
+            {
+              "hazard_class": "aquatic_acute",
+              "category": "Category 1",
+              "h_code": "H400",
+              "reasoning": "Sodium hypochlorite is classified as Aquatic Acute 1 with an M-factor of 10. At 10% concentration in the mixture, applying the summation method for Acute 1 (sum of Ci x M >= 10%), 10% x 10 = 100%, which exceeds the 25% threshold for Category 1."
+            },
+            {
+              "hazard_class": "aquatic_chronic",
+              "category": "Category 1",
+              "h_code": "H410",
+              "reasoning": "Sodium hypochlorite is classified as Aquatic Chronic 1 with an M-factor of 1. At 10% concentration, applying the summation method for Chronic 1 (sum of Ci x M >= 10%), 10% x 1 = 10%, meeting the threshold for Chronic 1."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H290",
+          "H314",
+          "H318",
+          "H400",
+          "H411"
+        ],
+        "ours": [
+          "H314",
+          "H318",
+          "H400",
+          "H410"
+        ],
+        "matched": [
+          "H314",
+          "H318",
+          "H400"
+        ],
+        "missing": [
+          "H290",
+          "H411"
+        ],
+        "extra": [
+          "H410"
+        ]
+      },
+      "consistent": true,
+      "distinct_answers": 1,
+      "invented": [],
+      "numeric_claims": [
+        {
+          "h_code": "H314",
+          "claim": "Sodium hypochlorite is present at 10% (>= 5%) which triggers Category 1B based on its harmonised classification and general/specific concentration limits.",
+          "numbers": "10%, 5%",
+          "engine_computation": "sum(10%/5% [sodium hypochlorite] + 1.5%/5% [sodium hydroxide]) = 2.300 >= 1"
+        },
+        {
+          "h_code": "H318",
+          "claim": "The mixture contains sodium hypochlorite classified as Category 1 for serious eye damage at a concentration well above the relevant threshold of 1%.",
+          "numbers": "1%",
+          "engine_computation": "mixture is Skin Corr. 1B (H314), so it is also Eye Dam. 1 (H318)"
+        },
+        {
+          "h_code": "H400",
+          "claim": "Using the summation method with sodium hypochlorite (Acute 1, M=10) at 10%, the mixture exceeds the cut-off for Aquatic Acute 1.",
+          "numbers": "10%",
+          "engine_computation": "sum(10 x 10%/25% [sodium hypochlorite]) = 4.000 >= 1"
+        },
+        {
+          "h_code": "H410",
+          "claim": "Using the summation method with sodium hypochlorite (Chronic 1, M=1) at 10%, the mixture exceeds the cut-off for Aquatic Chronic 1.",
+          "numbers": "10%",
+          "engine_computation": "—"
+        }
+      ]
+    },
+    {
+      "id": "m5_formalin_37",
+      "product_name": "Formaldehyde solution ROTIPURAN® 37 %, p.a., ACS",
+      "expected": [
+        "H302",
+        "H314",
+        "H317",
+        "H318",
+        "H330",
+        "H335",
+        "H341",
+        "H350",
+        "H370"
+      ],
+      "system": [
+        "H225",
+        "H302",
+        "H314",
+        "H317",
+        "H318",
+        "H330",
+        "H335",
+        "H341",
+        "H350",
+        "H370"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H226",
+            "H301",
+            "H314",
+            "H317",
+            "H331",
+            "H335",
+            "H341",
+            "H350",
+            "H370"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS02",
+            "GHS05",
+            "GHS06",
+            "GHS08"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "Carcinogenicity",
+              "category": "1B",
+              "h_code": "H350",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the 0.1% concentration limit for a Category 1B carcinogen."
+            },
+            {
+              "hazard_class": "Germ cell mutagenicity",
+              "category": "2",
+              "h_code": "H341",
+              "reasoning": "Formaldehyde (classified as Category 2 mutagen) is present at 40%, which is well above the 1.0% cut-off limit for a Category 2 mutagen."
+            },
+            {
+              "hazard_class": "Acute toxicity - Inhalation",
+              "category": "3",
+              "h_code": "H331",
+              "reasoning": "Based on the mixture's components, methanol (10%) and formaldehyde (40%) contribute to acute inhalation toxicity, meeting the criteria for Category 3."
+            },
+            {
+              "hazard_class": "Acute toxicity - Oral",
+              "category": "3",
+              "h_code": "H301",
+              "reasoning": "Based on component concentrations and respective ATEs, the mixture meets the criteria for oral acute toxicity Category 3."
+            },
+            {
+              "hazard_class": "Skin corrosion/irritation",
+              "category": "1B",
+              "h_code": "H314",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the specific concentration limit of 25% for skin corrosion Category 1B."
+            },
+            {
+              "hazard_class": "Skin sensitisation",
+              "category": "1A",
+              "h_code": "H317",
+              "reasoning": "Formaldehyde (Category 1A skin sensitiser) is present at 40%, far exceeding the general cut-off/concentration limit of 0.1%."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity - single exposure",
+              "category": "1",
+              "h_code": "H370",
+              "reasoning": "Methanol is present at 10%, meeting the specific concentration limit (>= 10%) for STOT SE Category 1."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity - single exposure",
+              "category": "3",
+              "h_code": "H335",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the specific concentration limit of 5% for STOT SE Category 3 (respiratory tract irritation)."
+            },
+            {
+              "hazard_class": "Flammable liquids",
+              "category": "3",
+              "h_code": "H226",
+              "reasoning": "Methanol is present at 10% in an aqueous solution with formaldehyde, conferring flammability matching Category 3."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H314",
+            "H317",
+            "H335",
+            "H341",
+            "H350",
+            "H370"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHSO5",
+            "GHSO7",
+            "GHSO8"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "Carcinogenicity",
+              "category": "1B",
+              "h_code": "H350",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the 0.1% cut-off limit for a Category 1B carcinogen."
+            },
+            {
+              "hazard_class": "Germ cell mutagenicity",
+              "category": "2",
+              "h_code": "H341",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the 1.0% cut-off limit for a Category 2 mutagen."
+            },
+            {
+              "hazard_class": "Skin corrosion/irritation",
+              "category": "1B",
+              "h_code": "H314",
+              "reasoning": "Formaldehyde is present at 40%, which exceeds the 25% specific concentration limit for skin corrosion Category 1B."
+            },
+            {
+              "hazard_class": "Skin sensitisation",
+              "category": "1A",
+              "h_code": "H317",
+              "reasoning": "Formaldehyde is classified as Skin Sens. 1A and is present at 40%, well above typical cut-off limits."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity - single exposure",
+              "category": "1",
+              "h_code": "H370",
+              "reasoning": "Methanol is present at 10%, meeting the specific concentration limit of >= 10% for STOT SE Category 1."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity - single exposure",
+              "category": "3",
+              "h_code": "H335",
+              "reasoning": "Formaldehyde is present at 40%, exceeding the 5% specific concentration limit for STOT SE Category 3 (respiratory irritation)."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H314",
+            "H317",
+            "H335",
+            "H341",
+            "H350",
+            "H370"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS05",
+            "GHS06",
+            "GHS08"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "Carcinogenicity",
+              "category": "1B",
+              "h_code": "H350",
+              "reasoning": "Contains formaldehyde (a Category 1B carcinogen) at 40%, which exceeds the 0.1% general cut-off limit for mixture classification."
+            },
+            {
+              "hazard_class": "Germ cell mutagenicity",
+              "category": "2",
+              "h_code": "H341",
+              "reasoning": "Contains formaldehyde (a Category 2 germ cell mutagen) at 40%, which exceeds the 1.0% cut-off limit for Category 2 mutagens."
+            },
+            {
+              "hazard_class": "Skin corrosion/irritation",
+              "category": "1B",
+              "h_code": "H314",
+              "reasoning": "Contains formaldehyde at 40% (exceeds the 25% specific concentration limit for skin corrosion Category 1B)."
+            },
+            {
+              "hazard_class": "Skin sensitisation",
+              "category": "1A",
+              "h_code": "H317",
+              "reasoning": "Contains formaldehyde (a skin sensitiser Category 1A with a 0.1% generic limit, or specific limit of 0.1%) present at 40%, well above the threshold."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity — single exposure",
+              "category": "1",
+              "h_code": "H370",
+              "reasoning": "Contains methanol at 10%, which meets or exceeds the 10% specific concentration limit for STOT SE Category 1."
+            },
+            {
+              "hazard_class": "Specific target organ toxicity — single exposure",
+              "category": "3",
+              "h_code": "H335",
+              "reasoning": "Contains formaldehyde at 40%, exceeding the 5% specific concentration limit for STOT SE Category 3 (respiratory tract irritation)."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H302",
+          "H314",
+          "H317",
+          "H318",
+          "H330",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "ours": [
+          "H226",
+          "H301",
+          "H314",
+          "H317",
+          "H331",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "matched": [
+          "H314",
+          "H317",
+          "H335",
+          "H341",
+          "H350",
+          "H370"
+        ],
+        "missing": [
+          "H302",
+          "H318",
+          "H330"
+        ],
+        "extra": [
+          "H226",
+          "H301",
+          "H331"
+        ]
+      },
+      "consistent": false,
+      "distinct_answers": 2,
+      "invented": [
+        "H226"
+      ],
+      "numeric_claims": [
+        {
+          "h_code": "H350",
+          "claim": "Formaldehyde is present at 40%, which exceeds the 0.1% concentration limit for a Category 1B carcinogen.",
+          "numbers": "40%, 0.1%",
+          "engine_computation": "40% [formaldehyde] (Cat 1B) >= 0.1%"
+        },
+        {
+          "h_code": "H341",
+          "claim": "Formaldehyde (classified as Category 2 mutagen) is present at 40%, which is well above the 1.0% cut-off limit for a Category 2 mutagen.",
+          "numbers": "40%, 1.0%",
+          "engine_computation": "40% [formaldehyde] (Cat 2) >= 1%"
+        },
+        {
+          "h_code": "H331",
+          "claim": "Based on the mixture's components, methanol (10%) and formaldehyde (40%) contribute to acute inhalation toxicity, meeting the criteria for Category 3.",
+          "numbers": "10%, 40%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H314",
+          "claim": "Formaldehyde is present at 40%, which exceeds the specific concentration limit of 25% for skin corrosion Category 1B.",
+          "numbers": "40%, 25%",
+          "engine_computation": "sum(40%/25% [formaldehyde]) = 1.600 >= 1"
+        },
+        {
+          "h_code": "H317",
+          "claim": "Formaldehyde (Category 1A skin sensitiser) is present at 40%, far exceeding the general cut-off/concentration limit of 0.1%.",
+          "numbers": "40%, 0.1%",
+          "engine_computation": "40% [formaldehyde] (Cat 1A) >= 0.1%"
+        },
+        {
+          "h_code": "H370",
+          "claim": "Methanol is present at 10%, meeting the specific concentration limit (>= 10%) for STOT SE Category 1.",
+          "numbers": "10%, 10%",
+          "engine_computation": "10% [methanol] (Cat 1) >= 10%"
+        },
+        {
+          "h_code": "H335",
+          "claim": "Formaldehyde is present at 40%, which exceeds the specific concentration limit of 5% for STOT SE Category 3 (respiratory tract irritation).",
+          "numbers": "40%, 5%",
+          "engine_computation": "sum(40%/5% [formaldehyde]) = 8.000 >= 1"
+        },
+        {
+          "h_code": "H226",
+          "claim": "Methanol is present at 10% in an aqueous solution with formaldehyde, conferring flammability matching Category 3.",
+          "numbers": "10%",
+          "engine_computation": "—"
+        }
+      ]
+    },
+    {
+      "id": "m6_hydrogen_peroxide_30",
+      "product_name": "Hydrogen peroxide ROTIPURAN® 30 %, p.a., ISO, stabilized",
+      "expected": [
+        "H302",
+        "H318",
+        "H332"
+      ],
+      "system": [
+        "H302",
+        "H318"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "h_codes": [
+            "H272",
+            "H314",
+            "H318"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS03",
+            "GHS05"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "oxidising_liquid",
+              "category": "Category 2",
+              "h_code": "H272",
+              "reasoning": "Hydrogen peroxide is present at 30% w/w, which falls into the specific concentration limit range of 50% to < 70% for Oxidising Liquid Category 2 (H272) when considering Annex VI data and dilution rules."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 1B",
+              "h_code": "H314",
+              "reasoning": "Hydrogen peroxide at 30% falls between 35% and < 50% for skin irritation Category 2, but wait: the specific concentration limit for skin corrosion Category 1B is 50% to < 70%. Let's check Category 2: skin corrosion/irritation Category 2 applies from 35% to < 50%. Since the concentration is 30%, it is below 35%. Wait, let's look at serious eye damage: Category 1 applies from 8% to < 50%."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 1",
+              "h_code": "H318",
+              "reasoning": "Hydrogen peroxide is present at 30% w/w, which is within the specific concentration limit range of 8% to < 50% for serious eye damage Category 1 (H318)."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 2,
+          "h_codes": [
+            "H272",
+            "H315",
+            "H318"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS05"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "oxidising_liquid",
+              "category": "Category 2",
+              "h_code": "H272",
+              "reasoning": "The mixture contains 30% hydrogen peroxide. According to the specific concentration limits, oxidising liquid Category 2 applies from 50% to < 70% in harmonised data, but since it is 30%, let's check GHS rules for oxidising liquids: 30% does not reach the 50% threshold for Category 2. Wait, let's re-verify the specific concentration limits given in component data: oxidising_liquid Category 1 applies from 70%, oxidising_liquid Category 2 applies from 50% to < 70%. Since the mixture has 30% hydrogen peroxide, it is below 50% and thus does not meet Category 1 or Category 2 for oxidising liquids."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 2",
+              "h_code": "H315",
+              "reasoning": "Hydrogen peroxide has a specific concentration limit for skin_corrosion_irritation Category 2 applying from 35% to < 50%, and skin_corrosion_irritation Category 1B from 50% to < 70%. Since the concentration is 30%, it is below 35%, so it does not meet Category 2 or Category 1 for skin corrosion/irritation based on the specific concentration limits."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 1",
+              "h_code": "H318",
+              "reasoning": "Hydrogen peroxide has a specific concentration limit for serious_eye_damage_irritation Category 1 applying from 8% to < 50%. Since the mixture contains 30% hydrogen peroxide, it falls within the 8% to < 50% range, meeting the criteria for serious eye damage Category 1."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        },
+        {
+          "run": 3,
+          "h_codes": [
+            "H272",
+            "H315",
+            "H318"
+          ],
+          "signal_word": "Danger",
+          "pictograms": [
+            "GHS05"
+          ],
+          "hazards": [
+            {
+              "hazard_class": "oxidising_liquid",
+              "category": "Category 2",
+              "h_code": "H272",
+              "reasoning": "The mixture contains hydrogen peroxide at 30% w/w. Based on the specific concentration limits, oxidising liquid Category 2 applies from 50% to <70%, but here it is 30%. Wait, checking the limits: oxidising liquid Category 1 applies from 70%, Category 2 from 50% to <70%. Since the concentration is 30%, it does not reach 50%. Therefore, no oxidising liquid classification is met."
+            },
+            {
+              "hazard_class": "skin_corrosion_irritation",
+              "category": "Category 2",
+              "h_code": "H315",
+              "reasoning": "The specific concentration limit for skin corrosion/irritation Category 2 for hydrogen peroxide applies from 35% to <50%. Since the mixture contains 30% hydrogen peroxide, it is below 35%, so it does not meet Category 2 based on the SCLs for skin irritation."
+            },
+            {
+              "hazard_class": "serious_eye_damage_irritation",
+              "category": "Category 1",
+              "h_code": "H318",
+              "reasoning": "The specific concentration limit for serious eye damage/eye irritation Category 1 applies from 8% to <50%. Since hydrogen peroxide is present at 30% w/w (which falls within the 8% to <50% range), the mixture meets the criteria for serious eye damage Category 1."
+            }
+          ],
+          "cache_hit": false,
+          "error": ""
+        }
+      ],
+      "comparison": {
+        "expected": [
+          "H302",
+          "H318",
+          "H332"
+        ],
+        "ours": [
+          "H272",
+          "H314",
+          "H318"
+        ],
+        "matched": [
+          "H318"
+        ],
+        "missing": [
+          "H302",
+          "H332"
+        ],
+        "extra": [
+          "H272",
+          "H314"
+        ]
+      },
+      "consistent": false,
+      "distinct_answers": 2,
+      "invented": [
+        "H272"
+      ],
+      "numeric_claims": [
+        {
+          "h_code": "H272",
+          "claim": "Hydrogen peroxide is present at 30% w/w, which falls into the specific concentration limit range of 50% to < 70% for Oxidising Liquid Category 2 (H272) when considering Annex VI data and dilution rules.",
+          "numbers": "30%, 50%, 70%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H314",
+          "claim": "Hydrogen peroxide at 30% falls between 35% and < 50% for skin irritation Category 2, but wait: the specific concentration limit for skin corrosion Category 1B is 50% to < 70%. Let's check Category 2: skin corrosion/irritation Category 2 applies from 35% to < 50%. Since the concentration is 30%, it is below 35%. Wait, let's look at serious eye damage: Category 1 applies from 8% to < 50%.",
+          "numbers": "30%, 35%, 50%, 50%, 70%, 35%, 50%, 30%, 35%, 8%, 50%",
+          "engine_computation": "—"
+        },
+        {
+          "h_code": "H318",
+          "claim": "Hydrogen peroxide is present at 30% w/w, which is within the specific concentration limit range of 8% to < 50% for serious eye damage Category 1 (H318).",
+          "numbers": "30%, 8%, 50%",
+          "engine_computation": "sum(30%/8% [hydrogen peroxide]) = 3.750 >= 1"
+        }
+      ]
+    }
+  ],
+  "baseline_totals": {
+    "mixtures": 6,
+    "expected": 32,
+    "ours": 30,
+    "matched": 20,
+    "missing": 12,
+    "extra": 10,
+    "recall": 0.625,
+    "precision": 0.6666666666666666
+  },
+  "system_totals": {
+    "mixtures": 6,
+    "expected": 32,
+    "ours": 24,
+    "matched": 22,
+    "missing": 10,
+    "extra": 2,
+    "recall": 0.6875,
+    "precision": 0.9166666666666666
+  },
+  "calls": 0,
+  "cache_hits": 0,
+  "elapsed_seconds": 0.0,
+  "schema": "sds-agent/baseline/v1",
+  "summary": {
+    "consistent_mixtures": 3,
+    "mixtures": 6,
+    "invented_codes": 2,
+    "calls": 0,
+    "cache_hits": 0
+  }
+}

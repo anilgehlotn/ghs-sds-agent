@@ -1,0 +1,67 @@
+{
+  "key": "fa349d3dbd2ebc800ceebd4dfd5677b89bb1174d1267b71996075ba14983d671",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "skin_contact": {
+      "text": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water or shower.",
+      "citation_ids": [
+        "P303+P361+P353"
+      ]
+    },
+    "eye_contact": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "ingestion": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "symptoms_and_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "immediate_medical_attention": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "suitable_media": {
+      "text": "In case of fire: Use ... to extinguish.",
+      "citation_ids": [
+        "P370+P378"
+      ]
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "containment_and_cleanup": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

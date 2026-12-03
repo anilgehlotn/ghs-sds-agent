@@ -1,0 +1,75 @@
+{
+  "key": "a63aa1efa166256d7519770a07aa1edc7031453805c9813fd765765ead5c2cac",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "Remove person to fresh air and keep comfortable for breathing.",
+      "citation_ids": [
+        "P304+P340"
+      ]
+    },
+    "skin_contact": {
+      "text": "Take off immediately all contaminated clothing. Immediately rinse with water for several minutes.",
+      "citation_ids": [
+        "P302+P361+P354"
+      ]
+    },
+    "eye_contact": {
+      "text": "Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "citation_ids": [
+        "P305+P354+P338"
+      ]
+    },
+    "ingestion": {
+      "text": "Rinse mouth. Do NOT induce vomiting.",
+      "citation_ids": [
+        "P301+P330+P331"
+      ]
+    },
+    "symptoms_and_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "immediate_medical_attention": {
+      "text": "Get emergency medical help immediately.",
+      "citation_ids": [
+        "P308+P316"
+      ]
+    },
+    "suitable_media": {
+      "text": "In case of fire: Use ... to extinguish.",
+      "citation_ids": [
+        "P370+P378"
+      ]
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "containment_and_cleanup": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

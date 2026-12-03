@@ -1,0 +1,79 @@
+{
+  "key": "02dba85cd67f3a094431073cba72bc8cf973f35fb8914e9b775e1a738dc6ac85",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.",
+      "citation_ids": [
+        "P304+P340"
+      ]
+    },
+    "skin_contact": {
+      "text": "IF ON SKIN: Take off immediately all contaminated clothing. Immediately rinse with water for several minutes.",
+      "citation_ids": [
+        "P302+P361+P354"
+      ]
+    },
+    "eye_contact": {
+      "text": "IF IN EYES: Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "citation_ids": [
+        "P305+P354+P338"
+      ]
+    },
+    "ingestion": {
+      "text": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting.",
+      "citation_ids": [
+        "P301+P330+P331"
+      ]
+    },
+    "symptoms_and_effects": {
+      "text": "Causes severe skin burns and eye damage.",
+      "citation_ids": [
+        "Table 3.2.5"
+      ]
+    },
+    "immediate_medical_attention": {
+      "text": "Get emergency medical help immediately.",
+      "citation_ids": [
+        "P316"
+      ]
+    },
+    "suitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "Avoid release to the environment.",
+      "citation_ids": [
+        "P273"
+      ]
+    },
+    "containment_and_cleanup": {
+      "text": "Collect spillage.",
+      "citation_ids": [
+        "P391"
+      ]
+    }
+  }
+}

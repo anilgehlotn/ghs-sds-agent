@@ -1,15 +1,15 @@
 # Evaluation — six mixtures against frozen ground truth
 
-Generated 2026-12-02T18:38:45.290915+00:00 in 3.56 s.
+Generated 2026-12-02T20:15:05.225469+00:00 in 118.38 s.
 
 **This run**
 
-- **Mode:** template (emergency_response: template, handling_exposure: template, identification_hazards: template, tox_eco_reg: template)
+- **Mode:** llm (emergency_response: gemini/gemini-3.5-flash-lite, handling_exposure: gemini/gemini-3.5-flash-lite, identification_hazards: template, tox_eco_reg: gemini/gemini-3.5-flash-lite)
 - **Grounding:** Purple Book index (1899 chunks)
-- **LLM settings:** provider `template`, model `none`, cache mode `cached`
+- **LLM settings:** provider `gemini`, model `gemini-3.5-flash-lite`, cache mode `cached`
 - **Rule pack:** un-ghs-rev11-clp-aligned
 - **Data versions:** EU CLP Annex VI ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025); UN GHS Rev. 11 (2025); substances substances.json@8b01139c556c64e8
-- **Code:** 60ebdec2cabc06319ab5fdb4aed83819a10d59a4 (uncommitted changes)
+- **Code:** bddf93961bd61ae20565464f80921f9328d271cd (uncommitted changes)
 - **Mismatch categories:** `eval/mismatch_categories.yaml`
 
 Ground truth comes from real supplier safety data sheets, frozen before the rule engine was built; `eval/ground_truth/` holds one record per mixture with its source. Nothing in this report is tuned: the engine, the curated data and the ground truth are all unchanged by it.
@@ -175,12 +175,12 @@ Several of the source sheets use older editions of Annex 3 than the Rev. 11 data
 
 | Mixture | L5 status | Failed checks | L0 | L1 | L2 | L3 | Blocking L4 | Advisory L4 | Data gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m1_ethanol_70 | approved | none | 0 | 0 | 0 | 0 | 0 | 9 | 1 |
-| m2_xylenes | approved | none | 0 | 0 | 0 | 0 | 0 | 7 | 5 |
-| m3_hydrochloric_acid_10 | approved | none | 0 | 0 | 0 | 0 | 0 | 7 | 0 |
-| m4_sodium_hypochlorite_5 | approved | none | 0 | 0 | 0 | 0 | 0 | 7 | 0 |
-| m5_formalin_37 | approved | none | 0 | 0 | 0 | 0 | 0 | 7 | 2 |
-| m6_hydrogen_peroxide_30 | approved | none | 0 | 0 | 0 | 0 | 0 | 8 | 2 |
+| m1_ethanol_70 | approved | none | 0 | 0 | 1 | 0 | 0 | 3 | 1 |
+| m2_xylenes | needs_review | none | 0 | 0 | 1 | 0 | 1 | 0 | 5 |
+| m3_hydrochloric_acid_10 | needs_review | none | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
+| m4_sodium_hypochlorite_5 | approved | none | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
+| m5_formalin_37 | approved | none | 0 | 0 | 1 | 0 | 0 | 0 | 2 |
+| m6_hydrogen_peroxide_30 | needs_review | none | 0 | 0 | 0 | 0 | 3 | 0 | 2 |
 
 ## Section completeness (reported separately)
 
@@ -188,12 +188,12 @@ Fields carrying a value against fields stating an absence, per section, counting
 
 | Mixture | Filled | Fields | §1 | §2 | §3 | §4 | §5 | §6 | §7 | §8 | §9 | §10 | §11 | §12 | §13 | §14 | §15 | §16 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m1_ethanol_70 | 34 | 77 | 1/5 | 1/1 | 2/2 | 3/6 | 3/4 | 1/3 | 3/3 | 3/5 | 0/17 | 2/6 | 1/1 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
-| m2_xylenes | 47 | 87 | 1/5 | 1/1 | 4/4 | 5/6 | 3/4 | 1/3 | 3/3 | 4/5 | 0/17 | 2/6 | 6/6 | 0/5 | 1/1 | 0/5 | 3/3 | 13/13 |
-| m3_hydrochloric_acid_10 | 35 | 79 | 1/5 | 1/1 | 2/2 | 5/6 | 2/4 | 1/3 | 2/3 | 4/5 | 0/17 | 0/6 | 3/3 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
-| m4_sodium_hypochlorite_5 | 42 | 82 | 1/5 | 2/2 | 3/3 | 6/6 | 2/4 | 3/3 | 2/3 | 4/5 | 0/17 | 0/6 | 3/3 | 1/5 | 1/1 | 0/5 | 3/3 | 11/11 |
-| m5_formalin_37 | 52 | 91 | 1/5 | 3/3 | 3/3 | 6/6 | 3/4 | 1/3 | 3/3 | 4/5 | 0/17 | 2/6 | 11/11 | 0/5 | 1/1 | 0/5 | 3/3 | 11/11 |
-| m6_hydrogen_peroxide_30 | 31 | 79 | 1/5 | 1/1 | 2/2 | 4/6 | 2/4 | 1/3 | 1/3 | 2/5 | 0/17 | 0/6 | 3/3 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
+| m1_ethanol_70 | 26 | 76 | 1/5 | 1/1 | 2/2 | 1/6 | 1/4 | 0/3 | 2/3 | 4/5 | 0/17 | 0/6 | 0/0 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
+| m2_xylenes | 40 | 86 | 1/5 | 1/1 | 4/4 | 4/6 | 2/4 | 0/3 | 2/3 | 4/5 | 0/17 | 0/6 | 5/5 | 0/5 | 1/1 | 0/5 | 3/3 | 13/13 |
+| m3_hydrochloric_acid_10 | 32 | 79 | 1/5 | 1/1 | 2/2 | 5/6 | 0/4 | 0/3 | 2/3 | 4/5 | 0/17 | 0/6 | 3/3 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
+| m4_sodium_hypochlorite_5 | 37 | 80 | 1/5 | 2/2 | 3/3 | 6/6 | 0/4 | 2/3 | 2/3 | 4/5 | 0/17 | 0/6 | 1/1 | 1/5 | 1/1 | 0/5 | 3/3 | 11/11 |
+| m5_formalin_37 | 44 | 90 | 1/5 | 3/3 | 3/3 | 5/6 | 1/4 | 0/3 | 2/3 | 4/5 | 0/17 | 0/6 | 10/10 | 0/5 | 1/1 | 0/5 | 3/3 | 11/11 |
+| m6_hydrogen_peroxide_30 | 29 | 79 | 1/5 | 1/1 | 2/2 | 4/6 | 1/4 | 0/3 | 1/3 | 2/5 | 0/17 | 0/6 | 3/3 | 0/5 | 1/1 | 0/5 | 3/3 | 10/10 |
 
 ## Extra case — a component the resolver does not know
 

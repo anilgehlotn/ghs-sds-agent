@@ -1,0 +1,63 @@
+{
+  "key": "7cc21fd43524517aae21bd3dff2850831138dba1e10114dad54604f2a3e78be7",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "HandlingExposureOutput"
+  },
+  "response": {
+    "safe_handling": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "storage_conditions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatibilities": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "engineering_controls": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "eye_protection": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "skin_protection": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "respiratory_protection": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "reactivity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "chemical_stability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "hazardous_reactions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "conditions_to_avoid": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatible_materials": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "decomposition_products": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

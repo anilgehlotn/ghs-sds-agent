@@ -1,0 +1,51 @@
+{
+  "key": "c5c3591c31659c9b084da5346f53006929448a7d6de90d37cd51b3be9602ddd7",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ToxEcoRegOutput"
+  },
+  "response": {
+    "toxicological_summaries": [
+      {
+        "text": "Harmful if swallowed.",
+        "citation_ids": [
+          "P301+P317"
+        ]
+      },
+      {
+        "text": "Causes serious eye damage.",
+        "citation_ids": [
+          "P305+P354+P338"
+        ]
+      }
+    ],
+    "ecotoxicity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "persistence_degradability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "bioaccumulation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "mobility": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "other_effects": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "disposal_methods": {
+      "text": "Dispose of contents/container to...",
+      "citation_ids": [
+        "P501"
+      ]
+    }
+  }
+}

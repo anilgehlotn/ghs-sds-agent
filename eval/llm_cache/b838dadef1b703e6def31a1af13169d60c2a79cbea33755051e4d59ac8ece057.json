@@ -1,0 +1,74 @@
+{
+  "key": "b838dadef1b703e6def31a1af13169d60c2a79cbea33755051e4d59ac8ece057",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "EmergencyResponseOutput"
+  },
+  "response": {
+    "inhalation": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "skin_contact": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "eye_contact": {
+      "text": "IF IN EYES: Immediately rinse with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.",
+      "citation_ids": [
+        "P305+P354+P338"
+      ]
+    },
+    "ingestion": {
+      "text": "IF SWALLOWED: Get emergency medical help. Rinse mouth.",
+      "citation_ids": [
+        "P301+P317",
+        "P330"
+      ]
+    },
+    "symptoms_and_effects": {
+      "text": "Causes serious eye damage.",
+      "citation_ids": [
+        "UN GHS Rev.11 §A4.3.4, p. 415"
+      ]
+    },
+    "immediate_medical_attention": {
+      "text": "Get emergency medical help.",
+      "citation_ids": [
+        "P317"
+      ]
+    },
+    "suitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "unsuitable_media": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "specific_hazards": {
+      "text": "This section covers the requirements for fighting a fire caused by the substance or mixture or arising in its vicinity.",
+      "citation_ids": [
+        "UN GHS Rev.11 §A4.3.5, p. 415"
+      ]
+    },
+    "protective_equipment": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "personal_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "environmental_precautions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "containment_and_cleanup": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

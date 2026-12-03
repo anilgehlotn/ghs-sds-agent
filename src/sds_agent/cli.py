@@ -7,6 +7,7 @@
     uv run sds-agent serve --port 8000
     uv run sds-agent eval
     uv run sds-agent faults
+    uv run sds-agent baseline
     uv run sds-agent ui
 
 Each input produces ``<stem>.json`` and ``<stem>.md`` in the output folder. The exit status is
@@ -27,6 +28,9 @@ from sds_agent.models import Component, MixtureInput
 
 EVAL_REPORT_DIR = Path("eval/reports")
 """Where the evaluation writes its two report files. Committed, unlike run output."""
+
+BASELINE_RUNS = 3
+"""How many times the baseline classifies each mixture. Three is enough to see drift."""
 
 EVAL_FAULTS = Path("eval/faults.yaml")
 """The committed fault declarations, with the layer each was expected to be caught at."""
@@ -187,6 +191,44 @@ def evaluate(out_dir: Path, *, categories: Path, quiet: bool = False) -> int:
     return EXIT_NEEDS_REVIEW if uncategorised or failed_cases else EXIT_OK
 
 
+def run_baseline(
+    out_dir: Path,
+    *,
+    runs: int,
+    mode: str | None,
+    quiet: bool = False,
+    from_raw: Path | None = None,
+) -> int:
+    """Run the LLM-only baseline and write its reports.
+
+    ``--mode live`` is the honest default for the repeat runs: three identical prompts share
+    one cache key, so a cached repeat would answer from the first call and consistency would
+    look perfect whatever the model does.
+
+    ``--from-raw`` rescores the saved answers and makes no calls at all, which is how a
+    reviewer with no key reproduces the numbers — and how a correction to the analysis is
+    applied without paying for the answers again.
+    """
+    from sds_agent.config import Settings
+    from sds_agent.evaluation.baseline import (
+        evaluate_baseline,
+        rescore_from_raw,
+        summarise_baseline,
+        write_baseline,
+    )
+
+    if from_raw:
+        report, raw = rescore_from_raw(Path(from_raw))
+    else:
+        settings = Settings(LLM_MODE=mode) if mode else Settings()
+        report, raw = evaluate_baseline(runs=runs, settings=settings)
+    written = write_baseline(report, raw, out_dir)
+    if not quiet:
+        print(summarise_baseline(report))
+        print(f"-> {written['json']}, {written['markdown']}, {written['raw']}")
+    return EXIT_OK
+
+
 def launch_ui(host: str, port: int, *, api: str) -> int:
     """Run the Streamlit UI, pointed at an API that must already be running.
 
@@ -327,6 +369,38 @@ def build_parser() -> argparse.ArgumentParser:
         "--quiet", "-q", action="store_true", help="write the reports and print nothing"
     )
 
+    baseline_parser = subcommands.add_parser(
+        "baseline", help="classify the six mixtures with the model alone, and score it"
+    )
+    baseline_parser.add_argument(
+        "--out",
+        "-o",
+        type=Path,
+        default=EVAL_REPORT_DIR,
+        help=f"folder to write the reports into (default: {EVAL_REPORT_DIR})",
+    )
+    baseline_parser.add_argument(
+        "--runs",
+        type=int,
+        default=BASELINE_RUNS,
+        help=f"classifications per mixture, to measure consistency (default: {BASELINE_RUNS})",
+    )
+    baseline_parser.add_argument(
+        "--mode",
+        choices=("live", "cached", "replay"),
+        default="live",
+        help="cache mode; live by default so repeat runs are real calls",
+    )
+    baseline_parser.add_argument(
+        "--from-raw",
+        type=Path,
+        default=None,
+        help="rescore the saved answers (eval/reports/baseline_raw.json) and make no calls",
+    )
+    baseline_parser.add_argument(
+        "--quiet", "-q", action="store_true", help="write the reports and print nothing"
+    )
+
     ui_parser = subcommands.add_parser("ui", help="run the Streamlit UI over a running API")
     ui_parser.add_argument(
         "--api",
@@ -351,6 +425,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return evaluate(args.out, categories=args.categories, quiet=args.quiet)
     if args.command == "faults":
         return inject_faults(args.out, faults=args.faults, quiet=args.quiet)
+    if args.command == "baseline":
+        return run_baseline(
+            args.out,
+            runs=args.runs,
+            mode=args.mode,
+            quiet=args.quiet,
+            from_raw=args.from_raw,
+        )
     if args.command == "ui":
         return launch_ui(args.host, args.port, api=args.api)
     if args.command != "generate":  # pragma: no cover - argparse rejects anything else

@@ -1,0 +1,14 @@
+{
+  "key": "455198f50e689f7c5e2e32fc98e2e523f0803cbfb4e5bc517ffe9138a341853f",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ComplianceNotes"
+  },
+  "response": {
+    "notes": [
+      "The respiratory protection recommendation in Section 8 maps to hearing protection phrasing from the precautionary statement text, which should be manually verified for appropriateness in an aqueous acid environment."
+    ]
+  }
+}

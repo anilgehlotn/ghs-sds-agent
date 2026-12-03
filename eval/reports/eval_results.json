@@ -1,23 +1,23 @@
 {
-  "created_at": "2026-12-02T18:38:45.290915Z",
+  "created_at": "2026-12-02T20:15:05.225469Z",
   "manifest": {
-    "mode": "template",
+    "mode": "llm",
     "models": {
       "identification_hazards": "template",
-      "emergency_response": "template",
-      "handling_exposure": "template",
-      "tox_eco_reg": "template"
+      "emergency_response": "gemini/gemini-3.5-flash-lite",
+      "handling_exposure": "gemini/gemini-3.5-flash-lite",
+      "tox_eco_reg": "gemini/gemini-3.5-flash-lite"
     },
     "grounding": "Purple Book index (1899 chunks)",
-    "llm_provider": "template",
-    "llm_model": null,
+    "llm_provider": "gemini",
+    "llm_model": "gemini-3.5-flash-lite",
     "llm_mode": "cached",
     "rule_pack": "un-ghs-rev11-clp-aligned",
     "data_versions": {
       "annex_vi": "ATP 23 (Commission Delegated Regulation (EU) 2025/1222 of 20 June 2025)",
       "ghs": "UN GHS Rev. 11 (2025)",
       "substance_snapshot_id": "substances.json@8b01139c556c64e8",
-      "git_commit": "60ebdec2cabc06319ab5fdb4aed83819a10d59a4",
+      "git_commit": "bddf93961bd61ae20565464f80921f9328d271cd",
       "git_dirty": true
     }
   },
@@ -100,9 +100,10 @@
         "failed_checks": [],
         "needs_review_sections": [],
         "blocking_audit_findings": 0,
-        "advisory_audit_findings": 9,
+        "advisory_audit_findings": 3,
         "issues_by_layer": {
-          "L4": 9
+          "L2": 1,
+          "L4": 3
         },
         "data_gaps": 1,
         "unidentified_components": [],
@@ -131,32 +132,32 @@
         {
           "section": 4,
           "fields": 6,
-          "filled": 3,
-          "not_determined": 3
+          "filled": 1,
+          "not_determined": 5
         },
         {
           "section": 5,
           "fields": 4,
-          "filled": 3,
-          "not_determined": 1
+          "filled": 1,
+          "not_determined": 3
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 1,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 3
         },
         {
           "section": 7,
           "fields": 3,
-          "filled": 3,
-          "not_determined": 0
+          "filled": 2,
+          "not_determined": 1
         },
         {
           "section": 8,
           "fields": 5,
-          "filled": 3,
-          "not_determined": 2
+          "filled": 4,
+          "not_determined": 1
         },
         {
           "section": 9,
@@ -167,13 +168,13 @@
         {
           "section": 10,
           "fields": 6,
-          "filled": 2,
-          "not_determined": 4
+          "filled": 0,
+          "not_determined": 6
         },
         {
           "section": 11,
-          "fields": 1,
-          "filled": 1,
+          "fields": 0,
+          "filled": 0,
           "not_determined": 0
         },
         {
@@ -207,9 +208,9 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 1.55,
-      "fields_filled": 34,
-      "fields_total": 77
+      "elapsed_seconds": 9.401,
+      "fields_filled": 26,
+      "fields_total": 76
     },
     {
       "id": "m2_xylenes",
@@ -328,14 +329,15 @@
         ]
       },
       "verification": {
-        "status": "approved",
+        "status": "needs_review",
         "deterministic_passed": true,
         "failed_checks": [],
         "needs_review_sections": [],
-        "blocking_audit_findings": 0,
-        "advisory_audit_findings": 7,
+        "blocking_audit_findings": 1,
+        "advisory_audit_findings": 0,
         "issues_by_layer": {
-          "L4": 7
+          "L2": 1,
+          "L4": 1
         },
         "data_gaps": 5,
         "unidentified_components": [],
@@ -364,26 +366,26 @@
         {
           "section": 4,
           "fields": 6,
-          "filled": 5,
-          "not_determined": 1
+          "filled": 4,
+          "not_determined": 2
         },
         {
           "section": 5,
           "fields": 4,
-          "filled": 3,
-          "not_determined": 1
+          "filled": 2,
+          "not_determined": 2
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 1,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 3
         },
         {
           "section": 7,
           "fields": 3,
-          "filled": 3,
-          "not_determined": 0
+          "filled": 2,
+          "not_determined": 1
         },
         {
           "section": 8,
@@ -400,13 +402,13 @@
         {
           "section": 10,
           "fields": 6,
-          "filled": 2,
-          "not_determined": 4
+          "filled": 0,
+          "not_determined": 6
         },
         {
           "section": 11,
-          "fields": 6,
-          "filled": 6,
+          "fields": 5,
+          "filled": 5,
           "not_determined": 0
         },
         {
@@ -440,9 +442,9 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.348,
-      "fields_filled": 47,
-      "fields_total": 87
+      "elapsed_seconds": 6.869,
+      "fields_filled": 40,
+      "fields_total": 86
     },
     {
       "id": "m3_hydrochloric_acid_10",
@@ -536,14 +538,14 @@
         ]
       },
       "verification": {
-        "status": "approved",
+        "status": "needs_review",
         "deterministic_passed": true,
         "failed_checks": [],
         "needs_review_sections": [],
-        "blocking_audit_findings": 0,
-        "advisory_audit_findings": 7,
+        "blocking_audit_findings": 1,
+        "advisory_audit_findings": 1,
         "issues_by_layer": {
-          "L4": 7
+          "L4": 2
         },
         "data_gaps": 0,
         "unidentified_components": [],
@@ -578,14 +580,14 @@
         {
           "section": 5,
           "fields": 4,
-          "filled": 2,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 4
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 1,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 3
         },
         {
           "section": 7,
@@ -648,8 +650,8 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.28,
-      "fields_filled": 35,
+      "elapsed_seconds": 9.324,
+      "fields_filled": 32,
       "fields_total": 79
     },
     {
@@ -751,9 +753,9 @@
         "failed_checks": [],
         "needs_review_sections": [],
         "blocking_audit_findings": 0,
-        "advisory_audit_findings": 7,
+        "advisory_audit_findings": 3,
         "issues_by_layer": {
-          "L4": 7
+          "L4": 3
         },
         "data_gaps": 0,
         "unidentified_components": [],
@@ -788,14 +790,14 @@
         {
           "section": 5,
           "fields": 4,
-          "filled": 2,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 4
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 3,
-          "not_determined": 0
+          "filled": 2,
+          "not_determined": 1
         },
         {
           "section": 7,
@@ -823,8 +825,8 @@
         },
         {
           "section": 11,
-          "fields": 3,
-          "filled": 3,
+          "fields": 1,
+          "filled": 1,
           "not_determined": 0
         },
         {
@@ -858,9 +860,9 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.335,
-      "fields_filled": 42,
-      "fields_total": 82
+      "elapsed_seconds": 0.867,
+      "fields_filled": 37,
+      "fields_total": 80
     },
     {
       "id": "m5_formalin_37",
@@ -1024,9 +1026,9 @@
         "failed_checks": [],
         "needs_review_sections": [],
         "blocking_audit_findings": 0,
-        "advisory_audit_findings": 7,
+        "advisory_audit_findings": 0,
         "issues_by_layer": {
-          "L4": 7
+          "L2": 1
         },
         "data_gaps": 2,
         "unidentified_components": [],
@@ -1055,26 +1057,26 @@
         {
           "section": 4,
           "fields": 6,
-          "filled": 6,
-          "not_determined": 0
+          "filled": 5,
+          "not_determined": 1
         },
         {
           "section": 5,
           "fields": 4,
-          "filled": 3,
-          "not_determined": 1
+          "filled": 1,
+          "not_determined": 3
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 1,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 3
         },
         {
           "section": 7,
           "fields": 3,
-          "filled": 3,
-          "not_determined": 0
+          "filled": 2,
+          "not_determined": 1
         },
         {
           "section": 8,
@@ -1091,13 +1093,13 @@
         {
           "section": 10,
           "fields": 6,
-          "filled": 2,
-          "not_determined": 4
+          "filled": 0,
+          "not_determined": 6
         },
         {
           "section": 11,
-          "fields": 11,
-          "filled": 11,
+          "fields": 10,
+          "filled": 10,
           "not_determined": 0
         },
         {
@@ -1131,9 +1133,9 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.73,
-      "fields_filled": 52,
-      "fields_total": 91
+      "elapsed_seconds": 45.123,
+      "fields_filled": 44,
+      "fields_total": 90
     },
     {
       "id": "m6_hydrogen_peroxide_30",
@@ -1211,14 +1213,14 @@
         ]
       },
       "verification": {
-        "status": "approved",
+        "status": "needs_review",
         "deterministic_passed": true,
         "failed_checks": [],
         "needs_review_sections": [],
-        "blocking_audit_findings": 0,
-        "advisory_audit_findings": 8,
+        "blocking_audit_findings": 3,
+        "advisory_audit_findings": 0,
         "issues_by_layer": {
-          "L4": 8
+          "L4": 3
         },
         "data_gaps": 2,
         "unidentified_components": [],
@@ -1253,14 +1255,14 @@
         {
           "section": 5,
           "fields": 4,
-          "filled": 2,
-          "not_determined": 2
+          "filled": 1,
+          "not_determined": 3
         },
         {
           "section": 6,
           "fields": 3,
-          "filled": 1,
-          "not_determined": 2
+          "filled": 0,
+          "not_determined": 3
         },
         {
           "section": 7,
@@ -1323,8 +1325,8 @@
           "not_determined": 0
         }
       ],
-      "elapsed_seconds": 0.173,
-      "fields_filled": 31,
+      "elapsed_seconds": 7.326,
+      "fields_filled": 29,
       "fields_total": 79
     }
   ],
@@ -1562,10 +1564,10 @@
         "hydrogen chloride"
       ],
       "h_codes": [],
-      "elapsed_seconds": 0.021
+      "elapsed_seconds": 39.265
     }
   ],
   "categories_path": "eval/mismatch_categories.yaml",
-  "elapsed_seconds": 3.56,
+  "elapsed_seconds": 118.38,
   "schema": "sds-agent/eval-results/v1"
 }

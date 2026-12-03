@@ -28,6 +28,7 @@ from sds_agent.render.markdown import (
     commit_note,
     margin_text,
     passed_banner,
+    retry_note,
 )
 from sds_agent.verification.compliance import CHECK_IDS
 from tests.unit.render.conftest import render_mixture
@@ -391,6 +392,48 @@ def test_appendix_c_separates_blocking_from_advisory_findings(run: RenderedRun) 
     assert run.compliance.blocking_audit_findings == []
     for finding in run.compliance.advisory_audit_findings:
         assert f"`{finding.rule_id}`" in appendix
+
+
+def test_the_manifest_and_the_header_record_the_retries(run: RenderedRun) -> None:
+    """A sheet accepted first time and one accepted on a third attempt are different objects.
+
+    The counts lived in the graph state and reached neither output, so a reader could not tell
+    that a section had been rejected twice before it was accepted.
+    """
+    manifest = run.manifest()
+    assert manifest["retries"] == run.retries
+    assert f"- **Retries:** {retry_note(run.retries)}" in sds_markdown(run)
+
+    retried = replace(run, retries={"tox_eco_reg": 1, "emergency_response": 2})
+    text = sds_markdown(retried)
+    assert "emergency_response retried 2×, tox_eco_reg retried 1×" in text
+    assert retried.manifest()["retries"] == {"emergency_response": 2, "tox_eco_reg": 1}
+
+
+def test_no_retries_is_said_rather_than_left_out() -> None:
+    """Otherwise a reader cannot tell "none" from "not recorded"."""
+    assert retry_note({}).startswith("none —")
+    assert "first attempt" in retry_note({})
+
+
+def test_the_retries_come_from_the_run_not_from_the_renderer(run: RenderedRun) -> None:
+    """``from_state`` reads ``retry_counts``, and drops the agents that needed none."""
+    from sds_agent.render import from_state
+
+    class FakeState:
+        """A finished state with two agents retried and one not."""
+
+        def __init__(self, real: RenderedRun) -> None:
+            self.sds = real.sds
+            self.classification = real.classification
+            self.final_compliance = real.compliance
+            self.substances = {}
+            self.grounding = "none, in a test"
+            self.retry_counts = {"tox_eco_reg": 2, "handling_exposure": 0}
+            self.input = real.sds.section_3
+
+    rendered = from_state(FakeState(run), "x")
+    assert rendered.retries == {"tox_eco_reg": 2}, "an agent that needed none is left out"
 
 
 def test_the_manifest_and_the_header_record_the_grounding_state(run: RenderedRun) -> None:

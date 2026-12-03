@@ -1,0 +1,35 @@
+{
+  "key": "205fda22e3a139415d1e923ffc1b8ddd2f37050dbed264c3dc1dbdb988481f43",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [
+      {
+        "section": 4,
+        "field": "skin_contact",
+        "issue": "Section 4 places a precautionary statement (P303+P361+P353) inside a first-aid response field.",
+        "severity": "warning",
+        "suggestion": "Provide proper first aid guidance for skin contact instead of repeating a P-code."
+      },
+      {
+        "section": 8,
+        "field": "engineering_controls",
+        "issue": "The engineering controls field contains instructional placeholder text rather than actual guidance for a flammable liquid.",
+        "severity": "warning",
+        "suggestion": "Provide specific ventilation requirements suitable for a Category 2 flammable liquid."
+      },
+      {
+        "section": 8,
+        "field": "respiratory_protection",
+        "issue": "Mandating general respiratory protection (P280) for a flammable liquid without specific inhalation hazards is overly broad.",
+        "severity": "warning",
+        "suggestion": "Specify respiratory protection only if vapor concentrations exceed occupational exposure limits."
+      }
+    ],
+    "summary": "The safety data sheet correctly identifies the flammable liquid hazards of a 70% ethanol-water mixture, but several sections rely heavily on generic template text or misplaced precautionary statements rather than practical safety guidance."
+  }
+}

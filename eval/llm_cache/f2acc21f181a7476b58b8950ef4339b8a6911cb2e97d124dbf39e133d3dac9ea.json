@@ -1,0 +1,14 @@
+{
+  "key": "f2acc21f181a7476b58b8950ef4339b8a6911cb2e97d124dbf39e133d3dac9ea",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "ComplianceNotes"
+  },
+  "response": {
+    "notes": [
+      "Section 1 lists all administrative contact details as undetermined, which must be populated before issuing the sheet to ensure regulatory compliance."
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "key": "4181c07d11b4bdf0a7208707170fa118bb470cef234f5fb2cc2c1748df2fbbea",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "AuditReport"
+  },
+  "response": {
+    "findings": [
+      {
+        "section": 8,
+        "field": "respiratory_protection",
+        "issue": "P280 includes hearing protection as part of the standard set for certain risk phrases, but assigning 'Wear hearing protection' for a respiratory irritant is contextually confusing.",
+        "severity": "warning",
+        "suggestion": "Verify if hearing protection is genuinely required for this mixture's physical form and hazards."
+      },
+      {
+        "section": 1,
+        "field": "supplier_details",
+        "issue": "Critical commercial and emergency contact fields in Section 1 are completely undetermined.",
+        "severity": "error",
+        "suggestion": "Provide actual supplier name, address, and emergency telephone number before releasing the sheet."
+      }
+    ],
+    "summary": "The safety data sheet correctly captures the GHS hazards for an aqueous hydrogen chloride mixture, but suffers from critical missing administrative data in Section 1 and an awkward mapping of P280 hearing protection to a respiratory hazard."
+  }
+}

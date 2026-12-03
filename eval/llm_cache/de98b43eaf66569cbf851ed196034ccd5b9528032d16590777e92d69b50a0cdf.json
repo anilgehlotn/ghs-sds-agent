@@ -1,0 +1,80 @@
+{
+  "key": "de98b43eaf66569cbf851ed196034ccd5b9528032d16590777e92d69b50a0cdf",
+  "metadata": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "v1",
+    "schema": "HandlingExposureOutput"
+  },
+  "response": {
+    "safe_handling": {
+      "text": "Keep away from heat, hot surfaces, sparks, open flames and other ignition sources. No smoking. Keep container tightly closed. Ground and bond container and receiving equipment. Use explosion-proof electrical, ventilating, and lighting equipment. Use only non-sparking tools. Take precautionary measures against static discharge.",
+      "citation_ids": [
+        "P210",
+        "P233",
+        "P240",
+        "P241",
+        "P242",
+        "P243"
+      ]
+    },
+    "storage_conditions": {
+      "text": "Store in a well-ventilated place. Keep cool.",
+      "citation_ids": [
+        "P403+P235"
+      ]
+    },
+    "incompatibilities": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "engineering_controls": {
+      "text": "Engineering control measures that are needed to minimize exposure to, and risks associated with the hazards of, the substance or mixture should be included in this section.",
+      "citation_ids": [
+        "A4.3.8"
+      ]
+    },
+    "eye_protection": {
+      "text": "Wear eye protection.",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "skin_protection": {
+      "text": "Wear protective gloves and protective clothing.",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "respiratory_protection": {
+      "text": "Wear respiratory protection.",
+      "citation_ids": [
+        "P280"
+      ]
+    },
+    "reactivity": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "chemical_stability": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "hazardous_reactions": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "conditions_to_avoid": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "incompatible_materials": {
+      "text": "No data available.",
+      "citation_ids": []
+    },
+    "decomposition_products": {
+      "text": "No data available.",
+      "citation_ids": []
+    }
+  }
+}

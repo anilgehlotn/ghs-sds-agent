@@ -47,6 +47,19 @@ class Settings(BaseSettings):
     LLM_MAX_CONCURRENCY: int = 2
     LLM_TEMPERATURE: float = 0.0
 
+    LLM_CACHE_DIR: str = "data/llm_cache"
+    """Where cached provider responses are read from and written to.
+
+    Pointing it at a committed directory is how a reviewer reproduces a reported run without a
+    key: ``LLM_MODE=replay LLM_CACHE_DIR=eval/llm_cache`` reads the answers a reported number
+    came from and never reaches a provider. The default is the local, git-ignored cache, so
+    nothing changes for an ordinary run.
+
+    The literal is repeated in ``llm.cache.CACHE_DIR``, which is the default for a
+    ``ResponseCache`` built directly; a test holds the two equal, because importing one from
+    the other would make ``config`` depend on the LLM layer that depends on it.
+    """
+
     LOG_LEVEL: str = "INFO"
 
     @field_validator(

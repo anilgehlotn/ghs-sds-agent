@@ -183,6 +183,19 @@ def passed_banner(not_determined: int) -> str:
     )
 
 
+def retry_note(retries: dict[str, int]) -> str:
+    """How many attempts each agent needed, for the header.
+
+    Said even when the answer is none: "no retries" is information about the run, and a header
+    that mentioned retries only when they happened would leave a reader unsure whether the
+    absence meant none or meant unrecorded.
+    """
+    if not retries:
+        return "none — every section was accepted on the first attempt"
+    parts = ", ".join(f"{name} retried {count}×" for name, count in sorted(retries.items()))
+    return f"{parts} (a retry follows a failed verification check, and is bounded)"
+
+
 def _header(run: RenderedRun) -> str:
     """Title, status banner and what produced the document."""
     manifest = run.manifest()
@@ -212,6 +225,7 @@ def _header(run: RenderedRun) -> str:
                 else ""
             ),
             f"- **Grounding:** {manifest['grounding']}",
+            f"- **Retries:** {retry_note(manifest['retries'])}",
             f"- **Rule pack:** {manifest['rule_pack']}",
             f"- **Data versions:** EU CLP Annex VI {ANNEX_VI_VERSION}; {GHS_VERSION}; "
             f"code {commit_note(manifest['data_versions']['git_commit'], run.dirty)}",

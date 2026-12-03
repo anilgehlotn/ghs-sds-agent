@@ -98,11 +98,21 @@ def check_configuration(settings: Settings) -> None:
     """Fail now if the configured providers cannot work, rather than mid-run.
 
     Called when the graph is built, so a missing key is reported before any work is done.
+
+    **``replay`` needs no key**, and requiring one defeated the mode's whole purpose: replay
+    serves answers from the cache and raises :class:`~sds_agent.llm.cache.ReplayMiss` rather
+    than call anything, so a reviewer holding a committed cache can re-derive a reported number
+    with no credentials at all. The model is still required in every mode, because it is part
+    of the cache key: a missing or different model id turns every lookup into a miss, and
+    "wrong model" is a better error than "nothing cached".
     """
+    replaying = settings.LLM_MODE == "replay"
     if settings.LLM_PROVIDER not in NO_KEY_PROVIDERS:
-        require_api_key(settings.LLM_PROVIDER, settings)
+        if not replaying:
+            require_api_key(settings.LLM_PROVIDER, settings)
         require_model(settings.LLM_PROVIDER, settings.LLM_MODEL)
     fallback = settings.LLM_FALLBACK_PROVIDER
     if fallback is not None and fallback not in NO_KEY_PROVIDERS:
-        require_api_key(fallback, settings)
+        if not replaying:
+            require_api_key(fallback, settings)
         require_model(fallback, settings.LLM_FALLBACK_MODEL)
