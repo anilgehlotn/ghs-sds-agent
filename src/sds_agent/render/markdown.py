@@ -196,6 +196,37 @@ def retry_note(retries: dict[str, int]) -> str:
     return f"{parts} (a retry follows a failed verification check, and is bounded)"
 
 
+TEMPLATE_WRITER = "template"
+"""The provenance of prose the rule engine's own statements produced."""
+
+
+def provenance_summary(models: dict[str, str]) -> str:
+    """One line saying who wrote the prose: "3 by gemini (key 1), 1 templated".
+
+    Built from the manifest's own ``models`` map, so the sheet, the JSON and the UI cannot
+    disagree about it — all three call this with the same dict.
+
+    Templated groups are named last and never folded into a total, because "an LLM wrote
+    this document" and "the rule engine's statements wrote part of it" are different claims
+    about the same sheet, and the second is the one a reader must not have to infer.
+    """
+    counts: dict[str, int] = {}
+    for value in models.values():
+        writer = str(value).split("/", 1)[0].strip()
+        counts[writer] = counts.get(writer, 0) + 1
+    templated = counts.pop(TEMPLATE_WRITER, 0)
+    parts = [f"{count} by {writer}" for writer, count in sorted(counts.items())]
+    if templated:
+        parts.append(f"{templated} templated")
+    if not parts:
+        return "no section group recorded a writer"
+    line = ", ".join(parts)
+    if templated:
+        line += " — templated prose comes from the statements the rule engine selected, "
+        line += "not from a model"
+    return line
+
+
 def _header(run: RenderedRun) -> str:
     """Title, status banner and what produced the document."""
     manifest = run.manifest()
@@ -224,6 +255,7 @@ def _header(run: RenderedRun) -> str:
                 if run.models
                 else ""
             ),
+            f"- **Prose written by:** {provenance_summary(run.models)}",
             f"- **Grounding:** {manifest['grounding']}",
             f"- **Retries:** {retry_note(manifest['retries'])}",
             f"- **Rule pack:** {manifest['rule_pack']}",

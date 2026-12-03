@@ -13,6 +13,24 @@ from pydantic import BaseModel, ConfigDict, Field
 from sds_agent.models import Component, MixtureClassification
 
 
+class ProviderStatus(BaseModel):
+    """One link of the provider chain, as the outside world may see it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    provider: str
+    """``gemini``, ``groq``, ``template`` — the vendor, not the credential."""
+
+    slot: int = 0
+    """Which key slot, 1-based. ``0`` for a link that needs no key."""
+
+    key_var: str = ""
+    """The *name* of the environment variable the key would come from. Never its value."""
+
+    configured: bool = False
+    """Whether that variable holds something. The only thing said about a key, ever."""
+
+
 class HealthResponse(BaseModel):
     """What this server is, and whether it can take a run right now."""
 
@@ -34,6 +52,17 @@ class HealthResponse(BaseModel):
 
     busy: bool
     """True while a full run holds the run gate; a new run would wait, not fail."""
+
+    providers: list["ProviderStatus"] = Field(default_factory=list)
+    """Each link of the provider chain, and whether its key is configured.
+
+    Names and a yes/no, never a key or any part of one. A public demo has to be able to say
+    "Gemini key 2 is not set" without that sentence being a credential leak, and a reader
+    looking at a templated sheet has to be able to see why.
+    """
+
+    public_demo: bool = False
+    """True on the hosted demo, which shows a notice about what does and does not run there."""
 
 
 class MixtureSummary(BaseModel):

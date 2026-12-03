@@ -1,0 +1,22 @@
+# Nothing secret, nothing large and nothing machine-local goes into a build context.
+# The Space image clones from GitHub and never uses this file; the local build used to test
+# that image does, and this is what keeps a key out of a layer by construction.
+.env
+.env.*
+!.env.example
+.venv/
+out/
+data/llm_cache/
+data/index/
+data/cache/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.DS_Store
+.streamlit/secrets.toml

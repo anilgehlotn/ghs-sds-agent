@@ -58,6 +58,9 @@ from sds_agent.models import (
 )
 from sds_agent.models.sds import SectionValue
 
+TEMPLATE_PROVIDER = "template"
+"""Recorded as the writer when every credentialled link was spent."""
+
 PROMPT_DIR = Path(__file__).parent / "prompts"
 PROMPT_VERSION = "v1"
 """Bumped when a prompt file changes; recorded in the manifest and in the cache key."""
@@ -188,13 +191,42 @@ class ProseAgent:
         chunks: list[GroundingChunk],
         feedback: list[VerificationIssue] | None,
     ) -> Any:
-        """The prose for this agent, from the LLM or from the statements."""
+        """The prose for this agent, from the LLM or — if no credential could answer — the
+        statements the rule engine selected.
+
+        ``AllProvidersExhausted`` is the one failure that does not end the run. It means
+        every key in the chain was spent or unreachable, which on a free tier is a Tuesday,
+        not a bug; the template link exists exactly so the document still completes. What it
+        must not do is complete *quietly*, so the fallback is recorded as a call of its own
+        and the manifest, the sheet and the UI all say the prose was templated and why.
+
+        Every other error still propagates. A schema failure or a refused request is ours to
+        fix, and a run that papered over it with templated prose would hide the bug behind
+        output that looks the same.
+        """
+        from sds_agent.llm.client import AllProvidersExhausted, LLMCallRecord
+
         if self.client is None:
             return TEMPLATE_BUILDERS[self.name](context.classification)
         messages = self.build_messages(context, chunks, feedback)
-        return run_async(
-            self.client.structured(messages, self.schema, prompt_version=self.prompt_version)
-        )
+        try:
+            return run_async(
+                self.client.structured(messages, self.schema, prompt_version=self.prompt_version)
+            )
+        except AllProvidersExhausted as exhausted:
+            self.client.records.append(
+                LLMCallRecord(
+                    provider=TEMPLATE_PROVIDER,
+                    model=TEMPLATE_PROVIDER,
+                    prompt_version=self.prompt_version,
+                    schema_name=self.schema.__name__,
+                    cache_hit=False,
+                    attempts=0,
+                    fell_back=True,
+                    fallback_reason=exhausted.reason,
+                )
+            )
+            return TEMPLATE_BUILDERS[self.name](context.classification)
 
     def build_messages(
         self,
