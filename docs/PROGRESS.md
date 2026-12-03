@@ -424,11 +424,17 @@
   provisions actually cited in the prose: 1, 4, 5, 2, 7 and 2 per mixture — grounding reaching
   the output, which template mode cannot show at all, because its prose cites Annex 3 only.
 
-  **What the baseline knows that it was not told.** Three of m2's four "missing" codes are ones
-  it got *right* without the data supporting them — H226, H304 and H319 are in the ground truth
-  and in no Annex VI row this system holds, so the model is drawing on knowledge of xylene
-  beyond its briefing, and drawing on it correctly. Two of its four extras come from the same
-  faculty misfiring: H340 and H350 are justified by *"benzene … above the generic concentration
+  **What the baseline knows that it was not told — and what it simply read better.** Three of
+  m2's four "missing" codes are ones it got *right*, but for two different reasons, and the
+  first correction belongs here. **H226 was in its briefing**: xylene's Annex VI entry
+  601-022-00-9 is Flam. Liq. 3 / H226, both sides were shown it, and the baseline used it where
+  our `physical.classify_flammable_liquid` estimate overrode it with the most severe component
+  (ethylbenzene, Cat 2) and produced H225. On that code the LLM-only run read the data better
+  than the rule engine did, which is a point against our flammability rule rather than for the
+  model's recall. **H304 and H319 are the genuine case**: both are in the ground truth and in no
+  Annex VI row this system holds, so there the model is drawing on knowledge of xylene beyond
+  its briefing, and drawing on it correctly. Two of its four extras come from that same faculty
+  misfiring: H340 and H350 are justified by *"benzene … above the generic concentration
   limit of 0.1 %"* when benzene is at **0.01 %**, ten times below it, a number that was in the
   prompt. **Nothing in the output distinguishes the two cases.** Both arrive as a hazard class,
   a category, an H-code and a confident line of reasoning; the correct recall and the invented
@@ -592,6 +598,14 @@ could be misled.
 
 - If `import sds_agent` fails after a dependency change, the editable install is stale:
   `uv sync --reinstall-package sds-agent`.
+- **`sds-agent baseline --mode replay` against a cache with no baseline entries writes a 0 %
+  report instead of failing.** The committed `eval/llm_cache` holds the section agents'
+  responses, not the baseline's, so every run records a `ReplayMiss` in
+  `results[].runs[].error` and the runner then reports `baseline 0/32 matched (recall 0%) …
+  0 call(s)` as though that were a measurement. A reviewer following that path reads a 0 %
+  baseline for a run that never happened. `--from-raw eval/reports/baseline_raw.json`
+  reproduces the real figures and is what #19's README documents. The fix is for the runner to
+  refuse to write a report when every run errored. **To be fixed in #22.**
 - The resolver cannot return CAS 1330-20-7 from the name `dimethylbenzene`. PubChem has no
   compound record for a mixture of isomers and standardises the substance to one constituent,
   so m2's xylene resolves to CAS 108-38-3. The Annex VI row (601-022-00-9) covers both CAS
@@ -653,7 +667,8 @@ could be misled.
   guessed — the run does record a `flash_point_c` gap, but beside a classification it then
   publishes, so the gap qualifies a hazard instead of replacing it. #16 measured the cost:
   three of the twelve ground-truth mismatches, in both directions. m2 is called Flam. Liq. 2
-  where a measured flash point gives Cat 3 (H225 instead of H226), and m5 — 37 % formaldehyde
+  where xylene's own Annex VI entry and the supplier both give Cat 3 (H225 instead of H226) —
+  no measured flash point for the mixture exists here either way — and m5 — 37 % formaldehyde
   in water with 10 % methanol — is called flammable where the supplier classifies no
   flammability at all, which puts H225 and GHS02 on a sheet that should carry neither. Either
   the class is reported as not determined with a data gap and no hazard, or the estimate stays
