@@ -11,6 +11,11 @@ short_description: Multi-agent GHS Safety Data Sheet generator with a determinis
 
 # GHS Safety Data Sheet agent — live demo
 
+> **The live deployment is on Render, not a Hugging Face Space:**
+> <https://ghs-sds-agent-us.onrender.com/>, built from `Dockerfile.local` in this directory.
+> HF Spaces was not used because Docker Spaces need a paid plan for this account. The Space
+> front matter and `Dockerfile` below are kept for that route should it ever be taken.
+
 Give it a mixture of IUPAC names and concentrations and it returns a GHS-compliant Safety
 Data Sheet, all sixteen sections, as JSON and as Markdown. **The classification, the H-codes,
 the signal word and every margin come from a deterministic rule engine, never from the

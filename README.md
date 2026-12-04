@@ -2,6 +2,13 @@
 
 # ghs-sds-agent
 
+## Quick links
+
+- **Live demo:** <https://ghs-sds-agent-us.onrender.com/>
+- **Demo video:** <https://drive.google.com/file/d/1iVVD-cOJoolqWFewq7Md7S25MRHZjMvw/view?usp=sharing>
+- **Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Evaluation:** [`eval/reports/eval_results.md`](eval/reports/eval_results.md)
+
 Give it the components of a chemical mixture as full IUPAC names with optional concentrations;
 it returns a GHS Safety Data Sheet — all 16 sections — as JSON and Markdown. A deterministic
 rule engine classifies the mixture; LangGraph agents resolve the substance data, write the
@@ -153,7 +160,10 @@ Run on `gemini-3.5-flash-lite` (free tier); manifest in
 
 ## Live demo
 
-TODO(deploy): add the Space URL once the Space is created.
+**<https://ghs-sds-agent-us.onrender.com/>**
+
+It is hosted on Render's free tier, so the first request after the instance has gone idle may
+take about 50 s while it wakes up.
 
 The hosted demo runs the real system: the deterministic rule engine does the classification,
 and the section agents write the prose through a provider chain — Gemini's two key slots,
@@ -163,6 +173,10 @@ Purple Book provision citations are not verified — L3 records that as a warnin
 moves no verdict, so a demo run can still come back `approved`. The model is a free tier, so
 a spent quota falls back to templated prose, which the page, the sheet and the JSON manifest
 all say outright.
+
+Render builds [`deploy/hf-space/Dockerfile.local`](deploy/hf-space/Dockerfile.local) with
+`PORT=7860` and the health check `/_stcore/health`, and needs `GEMINI_API_KEY` and
+`GEMINI_API_KEY_2` set as environment variables there — never in the repo.
 
 For the whole thing — grounding, the committed evaluation, the replayable real-model run —
 run it locally per [Quickstart](#quickstart).
@@ -186,6 +200,9 @@ m4_sodium_hypochlorite_5: verification passed, 40 field(s) not determined — 0 
 0 blocking and 7 advisory auditor finding(s), 0 data gap(s), grounding: none, index not built
 -> out/m4_sodium_hypochlorite_5.json, out/m4_sodium_hypochlorite_5.md
 ```
+
+The mixture is named after the product (sodium hypochlorite solution); the composition uses
+the midpoint of the supplier's stated range.
 
 `grounding: none, index not built` is the honest header on a machine without the index; the
 sheet is still produced, the agents are simply offered no passages. Six finished sheets are
@@ -387,7 +404,7 @@ answer from the first call and make the consistency measurement meaningless.
 
 ## Deliverables
 
-- **Demo video:** TODO(#21): add the public link.
+- **Demo video:** <https://drive.google.com/file/d/1iVVD-cOJoolqWFewq7Md7S25MRHZjMvw/view?usp=sharing>
 - **Architecture note:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **Evaluation:** [eval_results](eval/reports/eval_results.md) ·
   [baseline](eval/reports/baseline.md) ·
